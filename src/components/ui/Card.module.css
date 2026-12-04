@@ -1,0 +1,25 @@
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  background: var(--bg);
+}
+
+.default {
+  background: var(--bg);
+}
+
+.ice-aqua {
+  background: var(--brand-ice-aqua);
+  border-color: color-mix(in srgb, var(--brand-aqua-teal) 25%, var(--border));
+}
+
+.mint-green {
+  background: var(--brand-mint-green);
+  border-color: color-mix(in srgb, var(--brand-aqua-teal) 25%, var(--border));
+}
+
+.blush-pink {
+  background: var(--brand-blush-pink);
+  border-color: color-mix(in srgb, var(--brand) 25%, var(--border));
+}

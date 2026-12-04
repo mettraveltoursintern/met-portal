@@ -1,0 +1,88 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--border-control);
+  box-shadow: 0 4px 12px rgba(17, 20, 28, 0.08);
+  transform: translateY(-2px);
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  color: var(--brand-action);
+}
+
+.badge {
+  position: absolute;
+  left: var(--space-md);
+  bottom: var(--space-md);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: rgba(17, 20, 28, 0.72);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 500;
+  backdrop-filter: blur(2px);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: flex-start;
+  padding: var(--space-lg);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-subheading);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.title .icon {
+  color: var(--brand);
+  flex: none;
+}
+
+.description {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* ---- thumbnail tints per variant (abstract, not real brand assets) ---- */
+
+.promise {
+  background: linear-gradient(135deg, var(--brand-soft), var(--brand-blush-pink));
+}
+
+.palette {
+  background: linear-gradient(135deg, var(--brand-ice-aqua), var(--brand-mint-green));
+}
+
+.identity {
+  background: linear-gradient(135deg, var(--brand-ice-aqua), var(--bg));
+}

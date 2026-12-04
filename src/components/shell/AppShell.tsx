@@ -1,0 +1,51 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { Sidebar } from "./Sidebar";
+import { Topbar } from "./Topbar";
+import styles from "./AppShell.module.css";
+import mobileStyles from "./MobileNav.module.css";
+
+/**
+ * App shell: sidebar + topbar + scrollable content. Below 900px the
+ * sidebar becomes an off-canvas drawer, per master brief 4.2.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const [isNavOpen, setIsNavOpen] = useState(false);
+
+  return (
+    <div className={styles.app}>
+      <div
+        className={`${mobileStyles.sidebarWrap} ${isNavOpen ? mobileStyles.isOpen : ""}`}
+      >
+        <Sidebar />
+      </div>
+
+      {isNavOpen && (
+        <button
+          type="button"
+          className={mobileStyles.scrim}
+          aria-label="Close navigation"
+          onClick={() => setIsNavOpen(false)}
+        />
+      )}
+
+      <div className={styles.main}>
+        <div className={mobileStyles.mobileTopbar}>
+          <button
+            type="button"
+            className={mobileStyles.menuButton}
+            aria-label={isNavOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={isNavOpen}
+            onClick={() => setIsNavOpen((open) => !open)}
+          >
+            {isNavOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+        <Topbar />
+        <main className={styles.content}>{children}</main>
+      </div>
+    </div>
+  );
+}
