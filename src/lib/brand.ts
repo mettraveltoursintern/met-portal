@@ -66,3 +66,21 @@ export const identityItems: IdentityItem[] = [
   { id: "business-card", label: "Business Card" },
   { id: "letterhead", label: "Letterhead" },
 ];
+
+/**
+ * Headquarters contact info — taken directly from the "Contact Us"
+ * page of the MET Brand Guidelines PDF (real, MET-supplied), not from
+ * the AI-generated UI reference or the original internal mockup (a5),
+ * both of which show different, unconfirmed details for this same
+ * page. This is the one part of the Clark HQ page that is verified;
+ * everything else on that page (the office photo, the staff contact
+ * directory, service-level figures) is a placeholder.
+ */
+export const headquarters = {
+  address:
+    "Bldg. 7212, Clark General Aviation Area, Clark Civil Aviation Complex, CFZ, Pampanga, Philippines 2023",
+  region: "Clark Freeport Zone",
+  phones: ["+63 999 381 3634", "0919 747 8043"],
+  emails: ["admin@metholiday.ph", "marketing@metholiday.ph"],
+  facebookUrl: "https://www.facebook.com/profile.php?id=61575609287406",
+};
