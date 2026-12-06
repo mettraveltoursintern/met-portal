@@ -4,10 +4,23 @@ import { useMemo, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { CertificateCard } from "@/components/data/CertificateCard";
+import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { accreditationDocuments } from "@/lib/fixtures/accreditations";
 import styles from "./page.module.css";
+
+const statusLabel: Record<string, string> = {
+  active: "Active / Valid",
+  expiring: "Expiring Soon",
+  expired: "Expired",
+};
+
+const statusTone: Record<string, "success" | "attention"> = {
+  active: "success",
+  expiring: "attention",
+  expired: "attention",
+};
 
 type ViewMode = "grid" | "list";
 
@@ -102,10 +115,41 @@ export default function AccreditationsPage() {
           ))}
         </div>
       ) : (
-        <div className={styles.list}>
-          {filtered.map((doc) => (
-            <CertificateCard key={doc.id} document={doc} />
-          ))}
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Issuing Body</th>
+                <th>Reference No.</th>
+                <th>Category</th>
+                <th>Valid Until</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((doc) => (
+                <tr key={doc.id}>
+                  <td className={styles.strong}>{doc.title}</td>
+                  <td className={styles.muted}>{doc.issuingBody}</td>
+                  <td className={styles.muted}>{doc.referenceNumber}</td>
+                  <td>
+                    <Badge>{doc.category}</Badge>
+                  </td>
+                  <td className={styles.muted}>
+                    {new Date(doc.validUntil).toLocaleDateString("en-PH", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </td>
+                  <td>
+                    <Badge tone={statusTone[doc.status]}>{statusLabel[doc.status]}</Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

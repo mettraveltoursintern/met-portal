@@ -59,11 +59,14 @@
   --space-xl: 32px;
   --space-xxl: 48px;
 
-  /* Radius */
+  /* Radius — balanced, not flat and not pill-everywhere: enough curve
+     to feel considered, not so much it reads as a generic AI-generated
+     SaaS template. --radius-full is reserved for actual circles
+     (avatars, small icon badges) and small deliberate accents, never
+     for pill buttons/filters. */
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 20px;
+  --radius-lg: 10px;
   --radius-full: 999px;
 
   /* Layout */

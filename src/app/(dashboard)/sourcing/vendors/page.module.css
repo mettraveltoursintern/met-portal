@@ -61,7 +61,7 @@
   height: 34px;
   padding: 0 var(--space-md);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text-secondary);
   font-size: 13px;

@@ -60,7 +60,7 @@
   display: flex;
   gap: 2px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   padding: 2px;
   background: var(--surface-muted);
 }
@@ -72,7 +72,7 @@
   height: 32px;
   padding: 0 var(--space-md);
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-secondary);
   font-size: 13px;

@@ -10,7 +10,7 @@
   align-items: flex-start;
   gap: var(--space-sm);
   border: 1px dashed var(--border-control);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   padding: var(--space-xxl) var(--space-xl);
   color: var(--text-secondary);
 }

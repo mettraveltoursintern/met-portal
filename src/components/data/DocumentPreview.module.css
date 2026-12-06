@@ -42,7 +42,7 @@
   height: 34px;
   padding: 0 var(--space-md);
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--brand);
   color: #fff;
   font-size: 13px;

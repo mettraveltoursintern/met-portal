@@ -7,7 +7,7 @@
   height: 38px;
   padding: 0 var(--space-md);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
   background: var(--bg);
 }
