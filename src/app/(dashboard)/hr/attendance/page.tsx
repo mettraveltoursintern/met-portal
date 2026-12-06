@@ -1,16 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { BarChart3, Calendar, Layers, Plane } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
+import { DonutChart } from "@/components/data/DonutChart";
 import {
   leaveRequests,
   attendanceLogs,
-  myLeaveBalance,
+  attendanceLogDate,
+  monthlyAttendanceSummary,
   type LeaveStatus,
 } from "@/lib/fixtures/attendance";
+import { employees } from "@/lib/fixtures/employees";
 import styles from "./page.module.css";
 
 const statusTone: Record<LeaveStatus, "success" | "attention" | "neutral"> = {
@@ -25,12 +29,46 @@ const statusLabel: Record<LeaveStatus, string> = {
   rejected: "Rejected",
 };
 
-type Tab = "requests" | "attendance";
+const attendanceStatusTone: Record<"present" | "late" | "absent", "success" | "attention"> = {
+  present: "success",
+  late: "attention",
+  absent: "attention",
+};
+
+const attendanceStatusLabel: Record<"present" | "late" | "absent", string> = {
+  present: "Present",
+  late: "Late",
+  absent: "Absent",
+};
+
+function formatDateShort(iso: string) {
+  return new Date(iso).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
+}
+
+type Tab = "attendance" | "requests" | "balances" | "reports";
 
 export default function AttendancePage() {
-  const [tab, setTab] = useState<Tab>("requests");
+  const [tab, setTab] = useState<Tab>("attendance");
+
+  const [attQuery, setAttQuery] = useState("");
+  const [attDepartment, setAttDepartment] = useState("all");
+
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | LeaveStatus>("all");
+
+  const [balanceQuery, setBalanceQuery] = useState("");
+
+  const attendanceDepartments = useMemo(
+    () => Array.from(new Set(attendanceLogs.map((a) => a.department))).sort(),
+    [],
+  );
+
+  const filteredLogs = useMemo(() => {
+    const q = attQuery.trim().toLowerCase();
+    return attendanceLogs
+      .filter((a) => attDepartment === "all" || a.department === attDepartment)
+      .filter((a) => q === "" || a.employee.toLowerCase().includes(q));
+  }, [attQuery, attDepartment]);
 
   const filteredRequests = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -39,10 +77,22 @@ export default function AttendancePage() {
       .filter((r) => q === "" || r.employee.toLowerCase().includes(q));
   }, [query, status]);
 
-  const filteredLogs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return attendanceLogs.filter((a) => q === "" || a.employee.toLowerCase().includes(q));
-  }, [query]);
+  const filteredBalances = useMemo(() => {
+    const q = balanceQuery.trim().toLowerCase();
+    return employees.filter(
+      (e) => q === "" || e.name.toLowerCase().includes(q) || e.department.toLowerCase().includes(q),
+    );
+  }, [balanceQuery]);
+
+  const departmentReport = useMemo(() => {
+    const byDept = new Map<string, { present: number; late: number; absent: number }>();
+    for (const log of attendanceLogs) {
+      const entry = byDept.get(log.department) ?? { present: 0, late: 0, absent: 0 };
+      entry[log.status] += 1;
+      byDept.set(log.department, entry);
+    }
+    return Array.from(byDept.entries()).map(([department, counts]) => ({ department, ...counts }));
+  }, []);
 
   return (
     <div className={styles.page}>
@@ -55,136 +105,282 @@ export default function AttendancePage() {
             Track employee attendance, manage leave requests, and monitor time-off balances.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + New Leave Request
-        </button>
-      </div>
-
-      <div className={styles.balanceStrip}>
-        <span>
-          <strong>{myLeaveBalance.vacation}</strong> Vacation
-        </span>
-        <span>
-          <strong>{myLeaveBalance.sick}</strong> Sick
-        </span>
-        <span>
-          <strong>{myLeaveBalance.emergency}</strong> Emergency
-        </span>
-        <span className={styles.balanceNote}>Your leave balance (2026)</span>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + New Leave Request
+          </button>
+        </div>
       </div>
 
       <div className={styles.tabs} role="tablist">
         <button
           type="button"
-          className={`${styles.tab} ${tab === "requests" ? styles.isActive : ""}`}
-          onClick={() => setTab("requests")}
-        >
-          Leave Requests
-        </button>
-        <button
-          type="button"
           className={`${styles.tab} ${tab === "attendance" ? styles.isActive : ""}`}
           onClick={() => setTab("attendance")}
         >
-          Attendance Log
+          <Calendar size={15} aria-hidden="true" /> Attendance
+        </button>
+        <button
+          type="button"
+          className={`${styles.tab} ${tab === "requests" ? styles.isActive : ""}`}
+          onClick={() => setTab("requests")}
+        >
+          <Plane size={15} aria-hidden="true" /> Leave Requests
+        </button>
+        <button
+          type="button"
+          className={`${styles.tab} ${tab === "balances" ? styles.isActive : ""}`}
+          onClick={() => setTab("balances")}
+        >
+          <Layers size={15} aria-hidden="true" /> Leave Balances
+        </button>
+        <button
+          type="button"
+          className={`${styles.tab} ${tab === "reports" ? styles.isActive : ""}`}
+          onClick={() => setTab("reports")}
+        >
+          <BarChart3 size={15} aria-hidden="true" /> Attendance Reports
         </button>
       </div>
 
-      <div className={styles.toolbar}>
-        <SearchInput value={query} onChange={setQuery} placeholder="Search employee…" />
-        {tab === "requests" && (
-          <FilterSelect
-            value={status}
-            onChange={(v) => setStatus(v as typeof status)}
-            label="Filter by status"
-          >
-            <option value="all">All Statuses</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-          </FilterSelect>
-        )}
-      </div>
+      {tab === "attendance" && (
+        <>
+          <div className={styles.toolbar}>
+            <SearchInput value={attQuery} onChange={setAttQuery} placeholder="Search employee…" />
+            <FilterSelect
+              value={attDepartment}
+              onChange={setAttDepartment}
+              label="Filter by department"
+            >
+              <option value="all">All Departments</option>
+              {attendanceDepartments.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </FilterSelect>
+          </div>
 
-      {tab === "requests" ? (
+          <div className={styles.attendanceGrid}>
+            <div className={styles.chartCard}>
+              <h2 className={styles.cardTitle}>Monthly Attendance</h2>
+              <DonutChart
+                centerLabel="Attendance"
+                centerValue={`${Math.round(
+                  (monthlyAttendanceSummary.present / monthlyAttendanceSummary.totalWorkdays) * 100,
+                )}%`}
+                segments={[
+                  { label: "Present", value: monthlyAttendanceSummary.present, color: "var(--success)" },
+                  { label: "Late", value: monthlyAttendanceSummary.late, color: "var(--attention)" },
+                  { label: "Absent", value: monthlyAttendanceSummary.absent, color: "var(--brand-action)" },
+                ]}
+              />
+              <div className={styles.chartTotal}>
+                <span>Total Workdays</span>
+                <strong>{monthlyAttendanceSummary.totalWorkdays.toLocaleString("en-PH")}</strong>
+              </div>
+            </div>
+
+            <div className={styles.logCard}>
+              <h2 className={styles.cardTitle}>Recent Attendance ({formatDateShort(attendanceLogDate)})</h2>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Department</th>
+                      <th>Time In</th>
+                      <th>Time Out</th>
+                      <th>Total Hours</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredLogs.map((a) => (
+                      <tr key={a.id}>
+                        <td>
+                          <div className={styles.nameCell}>
+                            <span className={styles.avatar} aria-hidden="true">
+                              {a.employee.charAt(0)}
+                            </span>
+                            <span>
+                              <span className={styles.name}>{a.employee}</span>
+                              <span className={styles.position}>{a.position}</span>
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <Badge>{a.department}</Badge>
+                        </td>
+                        <td className={styles.muted}>{a.timeIn}</td>
+                        <td className={styles.muted}>{a.timeOut}</td>
+                        <td className={styles.muted}>{a.totalHours}</td>
+                        <td>
+                          <Badge tone={attendanceStatusTone[a.status]}>
+                            {attendanceStatusLabel[a.status]}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filteredLogs.length === 0 && (
+                  <p className={styles.empty}>No attendance records match your filters.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "requests" && (
+        <>
+          <div className={styles.toolbar}>
+            <SearchInput value={query} onChange={setQuery} placeholder="Search employee…" />
+            <FilterSelect
+              value={status}
+              onChange={(v) => setStatus(v as typeof status)}
+              label="Filter by status"
+            >
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </FilterSelect>
+          </div>
+
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Type</th>
+                  <th>Dates</th>
+                  <th>Days</th>
+                  <th>Status</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRequests.map((r) => (
+                  <tr key={r.id}>
+                    <td className={styles.strong}>{r.employee}</td>
+                    <td>
+                      <Badge>{r.department}</Badge>
+                    </td>
+                    <td className={styles.muted}>{r.type}</td>
+                    <td className={styles.muted}>
+                      {new Date(r.startDate).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}
+                      {r.startDate !== r.endDate &&
+                        ` – ${new Date(r.endDate).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}`}
+                    </td>
+                    <td className={styles.muted}>{r.days}</td>
+                    <td>
+                      <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
+                    </td>
+                    <td>
+                      {r.status === "pending" && (
+                        <div className={styles.approvalActions}>
+                          <button
+                            type="button"
+                            className={styles.approveBtn}
+                            title="Not implemented yet"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.rejectBtn}
+                            title="Not implemented yet"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {filteredRequests.length === 0 && (
+              <p className={styles.empty}>No leave requests match your filters.</p>
+            )}
+          </div>
+        </>
+      )}
+
+      {tab === "balances" && (
+        <>
+          <div className={styles.toolbar}>
+            <SearchInput
+              value={balanceQuery}
+              onChange={setBalanceQuery}
+              placeholder="Search employee or department…"
+            />
+          </div>
+
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Vacation</th>
+                  <th>Sick</th>
+                  <th>Emergency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredBalances.map((e) => (
+                  <tr key={e.id}>
+                    <td className={styles.strong}>{e.name}</td>
+                    <td>
+                      <Badge>{e.department}</Badge>
+                    </td>
+                    <td className={styles.muted}>{e.leaveBalance.vacation}</td>
+                    <td className={styles.muted}>{e.leaveBalance.sick}</td>
+                    <td className={styles.muted}>{e.leaveBalance.emergency}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {filteredBalances.length === 0 && (
+              <p className={styles.empty}>No employees match your search.</p>
+            )}
+          </div>
+        </>
+      )}
+
+      {tab === "reports" && (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Employee</th>
                 <th>Department</th>
-                <th>Type</th>
-                <th>Dates</th>
-                <th>Days</th>
-                <th>Status</th>
+                <th>Present</th>
+                <th>Late</th>
+                <th>Absent</th>
               </tr>
             </thead>
             <tbody>
-              {filteredRequests.map((r) => (
-                <tr key={r.id}>
-                  <td className={styles.strong}>{r.employee}</td>
-                  <td>
-                    <Badge>{r.department}</Badge>
-                  </td>
-                  <td className={styles.muted}>{r.type}</td>
-                  <td className={styles.muted}>
-                    {new Date(r.startDate).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}
-                    {r.startDate !== r.endDate &&
-                      ` – ${new Date(r.endDate).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}`}
-                  </td>
-                  <td className={styles.muted}>{r.days}</td>
-                  <td>
-                    <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
-                  </td>
+              {departmentReport.map((row) => (
+                <tr key={row.department}>
+                  <td className={styles.strong}>{row.department}</td>
+                  <td className={styles.muted}>{row.present}</td>
+                  <td className={styles.muted}>{row.late}</td>
+                  <td className={styles.muted}>{row.absent}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {filteredRequests.length === 0 && (
-            <p className={styles.empty}>No leave requests match your filters.</p>
-          )}
-        </div>
-      ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Employee</th>
-                <th>Date</th>
-                <th>Time In</th>
-                <th>Time Out</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredLogs.map((a) => (
-                <tr key={a.id}>
-                  <td className={styles.strong}>{a.employee}</td>
-                  <td className={styles.muted}>
-                    {new Date(a.date).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}
-                  </td>
-                  <td className={styles.muted}>{a.timeIn}</td>
-                  <td className={styles.muted}>{a.timeOut}</td>
-                  <td>
-                    <Badge
-                      tone={
-                        a.status === "present"
-                          ? "success"
-                          : a.status === "late"
-                            ? "attention"
-                            : "attention"
-                      }
-                    >
-                      {a.status === "present" ? "Present" : a.status === "late" ? "Late" : "Absent"}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {filteredLogs.length === 0 && (
-            <p className={styles.empty}>No attendance records match your search.</p>
-          )}
+          <p className={styles.reportNote}>
+            Based on the {formatDateShort(attendanceLogDate)} attendance log shown in the
+            Attendance tab — not a full monthly breakdown.
+          </p>
         </div>
       )}
     </div>

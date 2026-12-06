@@ -22,46 +22,43 @@
   color: var(--text-secondary);
 }
 
-.primaryBtn {
+.headerActions {
+  flex: none;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.primaryBtn,
+.secondaryBtn {
   flex: none;
   display: inline-flex;
   align-items: center;
   height: 38px;
   padding: 0 var(--space-md);
-  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.primaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
 }
 
 .primaryBtn:hover {
   background: var(--brand-action);
 }
 
-.balanceStrip {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  font-size: 14px;
+.secondaryBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
   color: var(--text-secondary);
 }
 
-.balanceStrip strong {
-  color: var(--text);
-  font-size: 16px;
-  margin-right: 4px;
-}
-
-.balanceNote {
-  margin-left: auto;
-  font-size: 12.5px;
-  color: var(--text-muted);
+.secondaryBtn:hover {
+  background: var(--surface-muted);
 }
 
 .tabs {
@@ -71,6 +68,9 @@
 }
 
 .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: var(--space-sm) var(--space-xs);
   border: 0;
   border-bottom: 2px solid transparent;
@@ -96,6 +96,53 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+}
+
+.attendanceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.chartCard,
+.logCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.chartTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.chartTotal strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.logCard {
+  padding: var(--space-lg);
+}
+
+.logCard .tableWrap {
+  border: 0;
+  border-radius: 0;
 }
 
 .tableWrap {
@@ -129,6 +176,41 @@
   white-space: nowrap;
 }
 
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: var(--brand-soft);
+  color: var(--brand-action);
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+
+.name {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.position {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
 .strong {
   color: var(--text);
   font-weight: 600;
@@ -138,23 +220,54 @@
   color: var(--text-secondary);
 }
 
+.approvalActions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.approveBtn,
+.rejectBtn {
+  height: 28px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.approveBtn {
+  border: 1px solid transparent;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.rejectBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.reportNote {
+  padding: var(--space-md);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
 .empty {
   color: var(--text-muted);
   text-align: center;
   padding: var(--space-xxl) 0;
 }
 
+@media (max-width: 900px) {
+  .attendanceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     flex-direction: column;
-  }
-
-  .balanceStrip {
-    flex-wrap: wrap;
-  }
-
-  .balanceNote {
-    margin-left: 0;
-    width: 100%;
   }
 }

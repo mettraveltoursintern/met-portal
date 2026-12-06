@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: var(--space-lg);
 }
 
 .header {
@@ -22,25 +22,176 @@
   color: var(--text-secondary);
 }
 
-.primaryBtn {
+.headerActions {
+  flex: none;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.primaryBtn,
+.secondaryBtn {
   flex: none;
   display: inline-flex;
   align-items: center;
   height: 38px;
   padding: 0 var(--space-md);
-  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.primaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
 }
 
 .primaryBtn:hover {
   background: var(--brand-action);
 }
 
+.secondaryBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.secondaryBtn:hover {
+  background: var(--surface-muted);
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.banner svg {
+  flex: none;
+  color: var(--attention);
+  margin-top: 2px;
+}
+
+.pipelineSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.pipelineHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pipelineTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pipelineGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.stageCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  background: var(--surface-muted);
+}
+
+.stageTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stageCount {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.stageCandidates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.candidateChip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.chipAvatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text);
+  flex: none;
+}
+
+.tintPink {
+  background: var(--brand-blush-pink);
+}
+
+.tintTeal {
+  background: var(--brand-aqua-teal);
+  color: #fff;
+}
+
+.tintMint {
+  background: var(--brand-mint-green);
+}
+
+.tintIce {
+  background: var(--brand-ice-aqua);
+}
+
+.chipName {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chipPosition {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.chipMore {
+  font-size: 12px;
+  color: var(--brand-action);
+  font-weight: 500;
+  padding: 2px var(--space-xs);
+}
 
 .tabs {
   display: flex;
@@ -49,6 +200,9 @@
 }
 
 .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
   padding: var(--space-sm) var(--space-xs);
   border: 0;
   border-bottom: 2px solid transparent;
@@ -70,35 +224,24 @@
   font-weight: 600;
 }
 
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
-.banner {
+.content {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
+  gap: var(--space-lg);
 }
 
-.banner svg {
-  flex: none;
-  color: var(--attention);
-  margin-top: 2px;
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
 }
 
 .tableWrap {
@@ -132,6 +275,22 @@
   white-space: nowrap;
 }
 
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover td {
+  background: var(--surface-muted);
+}
+
+.rowSelected td {
+  background: var(--brand-soft);
+}
+
 .strong {
   display: flex;
   align-items: center;
@@ -150,38 +309,197 @@
   padding: var(--space-xxl) 0;
 }
 
-.pipelineGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-md);
-}
-
-.stageCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-}
-
-.stageTitle {
+.pagination {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  font-size: 13.5px;
-  font-weight: 600;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.paginationSummary {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.pageControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pageBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.pageBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageBtnActive {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-action);
+  font-weight: 700;
+}
+
+.panel {
+  position: relative;
+  flex: none;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.panelClose {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.panelClose:hover {
+  background: var(--surface-muted);
   color: var(--text);
 }
 
-.stageCount {
+.panelHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+  padding-top: var(--space-sm);
+}
+
+.panelIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  color: var(--brand-action);
+  margin-bottom: var(--space-xs);
+}
+
+.panelName {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.panelMeta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xs);
+}
+
+.panelSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+
+.panelSectionTitle {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
+}
+
+.panelSummary {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.panelFields {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.panelFields div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.panelFields dt {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.panelFields dd {
+  font-size: 13px;
+  color: var(--text);
   font-weight: 500;
+  text-align: right;
+}
+
+.panelPrimaryBtn {
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panelPrimaryBtn:hover {
+  background: var(--brand-action);
 }
 
 @media (max-width: 1024px) {
   .pipelineGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .content {
+    flex-direction: column;
+  }
+
+  .panel {
+    width: 100%;
   }
 }
 

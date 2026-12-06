@@ -32,18 +32,38 @@ export const leaveRequests: LeaveRequest[] = [
 export interface AttendanceLog {
   id: string;
   employee: string;
+  position: string;
+  department: string;
   date: string;
   timeIn: string;
   timeOut: string;
+  totalHours: string;
   status: "present" | "late" | "absent";
 }
 
+export const attendanceLogDate = "2026-12-04";
+
 export const attendanceLogs: AttendanceLog[] = [
-  { id: "al-1", employee: "A. Reyes", date: "2026-12-04", timeIn: "8:01 AM", timeOut: "5:04 PM", status: "present" },
-  { id: "al-2", employee: "J. Bautista", date: "2026-12-04", timeIn: "8:07 AM", timeOut: "5:02 PM", status: "present" },
-  { id: "al-3", employee: "M. Torres", date: "2026-12-04", timeIn: "8:00 AM", timeOut: "5:00 PM", status: "present" },
-  { id: "al-4", employee: "R. Cruz", date: "2026-12-04", timeIn: "8:15 AM", timeOut: "5:06 PM", status: "late" },
-  { id: "al-5", employee: "J. Dela Cruz", date: "2026-12-04", timeIn: "—", timeOut: "—", status: "absent" },
+  { id: "al-1", employee: "A. Reyes", position: "Sourcing Specialist", department: "Sourcing & Events", date: attendanceLogDate, timeIn: "8:01 AM", timeOut: "5:04 PM", totalHours: "9h 3m", status: "present" },
+  { id: "al-2", employee: "J. Bautista", position: "Procurement Officer", department: "Sourcing & Events", date: attendanceLogDate, timeIn: "8:07 AM", timeOut: "5:02 PM", totalHours: "8h 55m", status: "present" },
+  { id: "al-3", employee: "M. Torres", position: "Travel Consultant", department: "Corporate", date: attendanceLogDate, timeIn: "8:00 AM", timeOut: "5:00 PM", totalHours: "9h 0m", status: "present" },
+  { id: "al-4", employee: "R. Cruz", position: "Travel Coordinator", department: "Corporate", date: attendanceLogDate, timeIn: "8:15 AM", timeOut: "5:06 PM", totalHours: "8h 51m", status: "late" },
+  { id: "al-5", employee: "J. Dela Cruz", position: "HR Assistant", department: "HR & Admin", date: attendanceLogDate, timeIn: "—", timeOut: "—", totalHours: "—", status: "absent" },
+  { id: "al-6", employee: "E. Garcia", position: "Head of HR and Admin", department: "HR & Admin", date: attendanceLogDate, timeIn: "7:58 AM", timeOut: "5:10 PM", totalHours: "9h 12m", status: "present" },
+  { id: "al-7", employee: "M. Santos", position: "Booking & Ticketing Supervisor", department: "Sourcing & Events", date: attendanceLogDate, timeIn: "8:20 AM", timeOut: "5:01 PM", totalHours: "8h 41m", status: "late" },
+  { id: "al-8", employee: "C. Villanueva", position: "Marketing Associate", department: "Services & Brand", date: attendanceLogDate, timeIn: "8:03 AM", timeOut: "5:05 PM", totalHours: "9h 2m", status: "present" },
 ];
+
+/**
+ * Monthly attendance summary (illustrative aggregate figures for the
+ * donut chart) — a separate, coarser figure from the per-day log
+ * above, not derived from it. No statutory workday calculation.
+ */
+export const monthlyAttendanceSummary = {
+  present: 1071,
+  late: 22,
+  absent: 13,
+  totalWorkdays: 1106,
+};
 
 export const myLeaveBalance = { vacation: 10, sick: 5, emergency: 2 };
