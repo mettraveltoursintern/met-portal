@@ -41,12 +41,6 @@
   background: var(--brand-action);
 }
 
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-md);
-}
-
 .pendingCard {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -266,10 +260,6 @@
 @media (max-width: 640px) {
   .header {
     flex-direction: column;
-  }
-
-  .metrics {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .sectionHeader {

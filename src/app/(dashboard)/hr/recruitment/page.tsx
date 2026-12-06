@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Briefcase, Users, CalendarClock, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { AvatarStack } from "@/components/data/AvatarStack";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -36,15 +35,6 @@ export default function RecruitmentPage() {
     [],
   );
 
-  const totals = useMemo(
-    () => ({
-      open: jobOpenings.filter((j) => j.status === "open").length,
-      applicants: jobOpenings.reduce((sum, j) => sum + j.applicantCount, 0),
-      interviews: pipeline.find((p) => p.stage === "Interview")?.count ?? 0,
-    }),
-    [],
-  );
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return jobOpenings
@@ -67,12 +57,6 @@ export default function RecruitmentPage() {
         <button type="button" className={styles.primaryBtn} title="Not implemented yet">
           + Create Job Opening
         </button>
-      </div>
-
-      <div className={styles.metrics}>
-        <MetricCard icon={Briefcase} value={totals.open} label="Open Positions" tone="success" />
-        <MetricCard icon={Users} value={totals.applicants} label="Total Applicants" />
-        <MetricCard icon={CalendarClock} value={totals.interviews} label="In Interview Stage" tone="attention" />
       </div>
 
       <div className={styles.tabs} role="tablist">

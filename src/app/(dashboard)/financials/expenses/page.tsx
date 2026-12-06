@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Receipt, Wallet, ReceiptText } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { DonutChart } from "@/components/data/DonutChart";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -31,14 +30,7 @@ export default function ExpensesPage() {
   const posted = useMemo(() => expenses.filter((e) => e.status === "posted"), []);
   const pending = useMemo(() => expenses.filter((e) => e.status === "pending"), []);
 
-  const totals = useMemo(() => {
-    const total = posted.reduce((sum, e) => sum + e.amount, 0);
-    return {
-      total,
-      count: posted.length,
-      average: posted.length === 0 ? 0 : total / posted.length,
-    };
-  }, [posted]);
+  const total = useMemo(() => posted.reduce((sum, e) => sum + e.amount, 0), [posted]);
 
   const bySegment = useMemo(() => {
     return expenseCategories
@@ -74,16 +66,6 @@ export default function ExpensesPage() {
         </button>
       </div>
 
-      <div className={styles.metrics}>
-        <MetricCard icon={Wallet} value={formatMoney(totals.total)} label="Total Expenses (Posted)" />
-        <MetricCard icon={ReceiptText} value={totals.count} label="Transactions" />
-        <MetricCard
-          icon={Receipt}
-          value={formatMoney(totals.average)}
-          label="Average Expense"
-        />
-      </div>
-
       {pending.length > 0 && (
         <div className={styles.pendingCard}>
           <button
@@ -117,7 +99,7 @@ export default function ExpensesPage() {
           <DonutChart
             segments={bySegment}
             centerLabel="Posted"
-            centerValue={formatMoney(totals.total)}
+            centerValue={formatMoney(total)}
           />
         </div>
 
