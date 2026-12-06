@@ -115,27 +115,6 @@
   font-weight: 600;
 }
 
-.search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  height: 36px;
-  padding: 0 var(--space-md);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  min-width: 220px;
-}
-
-.search input {
-  flex: 1;
-  border: 0;
-  outline: none;
-  background: none;
-  font: inherit;
-  color: var(--text);
-}
-
 .tableWrap {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);

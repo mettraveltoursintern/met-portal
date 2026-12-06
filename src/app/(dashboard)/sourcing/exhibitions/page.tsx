@@ -1,21 +1,17 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import {
-  CalendarDays,
-  Wallet,
-  HandCoins,
-  PiggyBank,
-  Search,
-  ChevronDown,
-  MapPin,
-  User,
-} from "lucide-react";
+import { CalendarDays, ChevronDown, MapPin, LayoutGrid, List, User } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { Badge } from "@/components/ui/Badge";
+import { AvatarStack } from "@/components/data/AvatarStack";
+import { GradientInfoCard, gradientVariantFor } from "@/components/data/GradientInfoCard";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import { exhibitions, type ExhibitionStatus } from "@/lib/fixtures/exhibitions";
 import styles from "./page.module.css";
+
+type ViewMode = "list" | "grid";
 
 const statusLabel: Record<ExhibitionStatus, string> = {
   confirmed: "Confirmed",
@@ -53,17 +49,7 @@ export default function ExhibitionsPage() {
   const [quarter, setQuarter] = useState("all");
   const [status, setStatus] = useState<"all" | ExhibitionStatus>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const totals = useMemo(() => {
-    const totalBudget = exhibitions.reduce((sum, e) => sum + e.totalBudget, 0);
-    const committed = exhibitions.reduce((sum, e) => sum + e.committed, 0);
-    return {
-      count: exhibitions.length,
-      totalBudget,
-      committed,
-      remaining: totalBudget - committed,
-    };
-  }, []);
+  const [view, setView] = useState<ViewMode>("list");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -95,34 +81,38 @@ export default function ExhibitionsPage() {
         </button>
       </div>
 
-      <div className={styles.metrics}>
-        <MetricCard icon={CalendarDays} value={totals.count} label="Total Exhibitions" />
-        <MetricCard icon={Wallet} value={formatMoney(totals.totalBudget)} label="Estimated Total Budget" />
-        <MetricCard icon={HandCoins} value={formatMoney(totals.committed)} label="Committed Spend" tone="attention" />
-        <MetricCard icon={PiggyBank} value={formatMoney(totals.remaining)} label="Remaining Variance" tone="success" />
-      </div>
-
       <div className={styles.toolbar}>
-        <div className={styles.search}>
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search exhibitions…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+        <div className={styles.viewSwitcher}>
+          <button
+            type="button"
+            className={view === "list" ? styles.isActive : ""}
+            onClick={() => setView("list")}
+          >
+            <List size={14} aria-hidden="true" />
+            List
+          </button>
+          <button
+            type="button"
+            className={view === "grid" ? styles.isActive : ""}
+            onClick={() => setView("grid")}
+          >
+            <LayoutGrid size={14} aria-hidden="true" />
+            Grid
+          </button>
         </div>
-        <select className={styles.select} value={quarter} onChange={(e) => setQuarter(e.target.value)}>
+
+        <SearchInput value={query} onChange={setQuery} placeholder="Search exhibitions…" />
+        <FilterSelect value={quarter} onChange={setQuarter} label="Filter by quarter">
           <option value="all">All Quarters</option>
           <option value="Q1">Q1</option>
           <option value="Q2">Q2</option>
           <option value="Q3">Q3</option>
           <option value="Q4">Q4</option>
-        </select>
-        <select
-          className={styles.select}
+        </FilterSelect>
+        <FilterSelect
           value={status}
-          onChange={(e) => setStatus(e.target.value as typeof status)}
+          onChange={(v) => setStatus(v as typeof status)}
+          label="Filter by status"
         >
           <option value="all">All Statuses</option>
           {Object.entries(statusLabel).map(([value, label]) => (
@@ -130,9 +120,29 @@ export default function ExhibitionsPage() {
               {label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
+      {view === "grid" ? (
+        filtered.length === 0 ? (
+          <p className={styles.empty}>No exhibitions match your filters.</p>
+        ) : (
+          <div className={styles.grid}>
+            {filtered.map((ex, i) => (
+              <GradientInfoCard
+                key={ex.id}
+                title={ex.name}
+                people={ex.team}
+                variant={gradientVariantFor(i)}
+                rows={[
+                  { icon: CalendarDays, label: formatDateRange(ex.startDate, ex.endDate) },
+                  { icon: User, label: `Lead: ${ex.lead}` },
+                ]}
+              />
+            ))}
+          </div>
+        )
+      ) : (
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
@@ -140,7 +150,7 @@ export default function ExhibitionsPage() {
               <th>Exhibition / Event</th>
               <th>Scope</th>
               <th>Event Dates</th>
-              <th>Venue</th>
+              <th>Team</th>
               <th>Total Budget</th>
               <th>Committed</th>
               <th>Status</th>
@@ -166,7 +176,9 @@ export default function ExhibitionsPage() {
                       <Badge>{ex.scope}</Badge>
                     </td>
                     <td className={styles.muted}>{formatDateRange(ex.startDate, ex.endDate)}</td>
-                    <td className={styles.muted}>{ex.location}</td>
+                    <td>
+                      <AvatarStack people={ex.team} />
+                    </td>
                     <td className={styles.muted}>{formatMoney(ex.totalBudget)}</td>
                     <td className={styles.muted}>{formatMoney(ex.committed)}</td>
                     <td>
@@ -188,7 +200,7 @@ export default function ExhibitionsPage() {
                             <MapPin size={13} aria-hidden="true" /> {ex.venue}, {ex.location}
                           </span>
                           <span>
-                            <User size={13} aria-hidden="true" /> Lead: {ex.lead}
+                            <strong>Lead:</strong> {ex.lead}
                           </span>
                           <span>
                             <strong>Booth:</strong> {ex.boothRef}
@@ -207,6 +219,7 @@ export default function ExhibitionsPage() {
           <p className={styles.empty}>No exhibitions match your filters.</p>
         )}
       </div>
+      )}
     </div>
   );
 }

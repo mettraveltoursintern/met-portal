@@ -1,9 +1,10 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { Phone, Mail, MapPin, Search, ChevronDown, Link as LinkIcon } from "lucide-react";
+import { Phone, Mail, MapPin, ChevronDown, Link as LinkIcon } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { PendingAssetTile } from "@/components/data/PendingAssetTile";
 import { headquarters } from "@/lib/brand";
 import { hqContacts } from "@/lib/fixtures/hq-contacts";
@@ -92,15 +93,7 @@ export default function ClarkHqContactsPage() {
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Contact Directory</h2>
-          <div className={styles.search}>
-            <Search size={15} aria-hidden="true" />
-            <input
-              type="text"
-              placeholder="Search contacts…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+          <SearchInput value={query} onChange={setQuery} placeholder="Search contacts…" />
         </div>
 
         <div className={styles.tableWrap}>

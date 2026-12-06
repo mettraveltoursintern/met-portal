@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ServiceCard } from "@/components/data/ServiceCard";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import { services } from "@/lib/fixtures/services";
 import styles from "./page.module.css";
 
@@ -33,7 +34,7 @@ export default function ServicesCatalogPage() {
       <Breadcrumb />
 
       <div>
-        <h1 className={styles.title}>16 Services Offered</h1>
+        <h1 className={styles.title}>Services Offered</h1>
         <p className={styles.description}>
           MET Travel &amp; Tours&apos; core travel, tour, and consultancy services for corporate,
           leisure, education, and government clients.
@@ -41,35 +42,23 @@ export default function ServicesCatalogPage() {
       </div>
 
       <div className={styles.toolbar}>
-        <div className={styles.search}>
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search services…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <select
-          className={styles.select}
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
+        <SearchInput value={query} onChange={setQuery} placeholder="Search services…" />
+        <FilterSelect value={category} onChange={setCategory} label="Filter by category">
           <option value="all">All Categories</option>
           {categories.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
       {filtered.length === 0 ? (
         <p className={styles.empty}>No services match your search.</p>
       ) : (
         <div className={styles.grid}>
-          {filtered.map((service) => (
-            <ServiceCard key={service.id} service={service} />
+          {filtered.map((service, i) => (
+            <ServiceCard key={service.id} service={service} index={i} />
           ))}
         </div>
       )}

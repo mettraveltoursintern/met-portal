@@ -1,0 +1,44 @@
+.stack {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  flex: none;
+}
+
+.avatar + .avatar {
+  margin-left: -8px;
+}
+
+.tintPink {
+  background: var(--brand-blush-pink);
+}
+
+.tintTeal {
+  background: var(--brand-aqua-teal);
+  color: #fff;
+}
+
+.tintMint {
+  background: var(--brand-mint-green);
+}
+
+.tintIce {
+  background: var(--brand-ice-aqua);
+}
+
+.overflow {
+  background: var(--surface-container);
+  color: var(--text-secondary);
+  font-size: 9.5px;
+}

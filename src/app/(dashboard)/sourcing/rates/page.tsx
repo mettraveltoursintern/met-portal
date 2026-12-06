@@ -1,10 +1,11 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { FileStack, CheckCircle2, Clock, RefreshCcw, Search, ChevronDown, FileText } from "lucide-react";
+import { ChevronDown, FileText } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { Badge } from "@/components/ui/Badge";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import { contractedRates, type RateStatus } from "@/lib/fixtures/contracted-rates";
 import styles from "./page.module.css";
 
@@ -40,16 +41,6 @@ export default function ContractedRatesPage() {
     [],
   );
 
-  const totals = useMemo(
-    () => ({
-      total: contractedRates.length,
-      active: contractedRates.filter((r) => r.status === "active").length,
-      expiring: contractedRates.filter((r) => r.status === "expiring").length,
-      forRenewal: contractedRates.filter((r) => r.status === "for-renewal").length,
-    }),
-    [],
-  );
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return contractedRates
@@ -75,39 +66,20 @@ export default function ContractedRatesPage() {
         </button>
       </div>
 
-      <div className={styles.metrics}>
-        <MetricCard icon={FileStack} value={totals.total} label="Total Contracts" />
-        <MetricCard icon={CheckCircle2} value={totals.active} label="Active Rates" tone="success" />
-        <MetricCard icon={Clock} value={totals.expiring} label="Expiring Soon" tone="attention" />
-        <MetricCard icon={RefreshCcw} value={totals.forRenewal} label="For Renewal" tone="attention" />
-      </div>
-
       <div className={styles.toolbar}>
-        <div className={styles.search}>
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search contracted rates…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <select
-          className={styles.select}
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
+        <SearchInput value={query} onChange={setQuery} placeholder="Search contracted rates…" />
+        <FilterSelect value={category} onChange={setCategory} label="Filter by category">
           <option value="all">All Categories</option>
           {categories.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>
           ))}
-        </select>
-        <select
-          className={styles.select}
+        </FilterSelect>
+        <FilterSelect
           value={status}
-          onChange={(e) => setStatus(e.target.value as typeof status)}
+          onChange={(v) => setStatus(v as typeof status)}
+          label="Filter by status"
         >
           <option value="all">All Statuses</option>
           {Object.entries(statusLabel).map(([value, label]) => (
@@ -115,7 +87,7 @@ export default function ContractedRatesPage() {
               {label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
       <div className={styles.tableWrap}>

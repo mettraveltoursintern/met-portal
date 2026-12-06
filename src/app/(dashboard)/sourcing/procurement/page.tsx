@@ -1,20 +1,11 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import {
-  Percent,
-  Target,
-  ShoppingCart,
-  Workflow,
-  TriangleAlert,
-  Search,
-  ChevronDown,
-  FileText,
-  ExternalLink,
-} from "lucide-react";
+import { TriangleAlert, ChevronDown, FileText, ExternalLink } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { Badge } from "@/components/ui/Badge";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import {
   marginPolicy,
   supplierBookings,
@@ -48,16 +39,6 @@ export default function ProcurementPage() {
   const [status, setStatus] = useState<"all" | BookingStatus>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const totals = useMemo(() => {
-    const active = supplierBookings.filter(
-      (b) => b.status !== "completed" && b.status !== "cancelled",
-    );
-    return {
-      activeCount: active.length,
-      activeCommitted: active.reduce((sum, b) => sum + b.agreedCost, 0),
-    };
-  }, []);
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return supplierBookings
@@ -88,21 +69,10 @@ export default function ProcurementPage() {
 
       <div className={styles.banner}>
         <TriangleAlert size={16} aria-hidden="true" />
-        The margin floor and target below are shown as reference values from the original
-        procurement tool and have not been confirmed as enforced MET policy — do not treat them
-        as binding until validated.
-      </div>
-
-      <div className={styles.metrics}>
-        <MetricCard icon={Percent} value={`${marginPolicy.floorPercent}%`} label="Minimum Margin Floor" />
-        <MetricCard icon={Target} value={`≥ ${marginPolicy.targetPercent}%`} label="Target Margin" />
-        <MetricCard
-          icon={ShoppingCart}
-          value={totals.activeCount}
-          label={`Active Orders — ${formatCurrency(totals.activeCommitted, "PHP")} Committed`}
-          tone="success"
-        />
-        <MetricCard icon={Workflow} value="3 Phases" label="Acquisition · Booking · Closeout" />
+        MET&apos;s procurement tool references a {marginPolicy.floorPercent}% minimum margin floor and
+        a ≥ {marginPolicy.targetPercent}% target margin, shown as reference values from the
+        original procurement tool — these have not been confirmed as enforced MET policy, so do
+        not treat them as binding until validated.
       </div>
 
       <div className={styles.resources}>
@@ -125,19 +95,11 @@ export default function ProcurementPage() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Active Supplier Bookings</h2>
           <div className={styles.toolbar}>
-            <div className={styles.search}>
-              <Search size={15} aria-hidden="true" />
-              <input
-                type="text"
-                placeholder="Search bookings…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-            <select
-              className={styles.select}
+            <SearchInput value={query} onChange={setQuery} placeholder="Search bookings…" />
+            <FilterSelect
               value={status}
-              onChange={(e) => setStatus(e.target.value as typeof status)}
+              onChange={(v) => setStatus(v as typeof status)}
+              label="Filter by status"
             >
               <option value="all">All Statuses</option>
               {Object.entries(statusLabel).map(([value, label]) => (
@@ -145,7 +107,7 @@ export default function ProcurementPage() {
                   {label}
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </div>
         </div>
 

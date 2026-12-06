@@ -44,7 +44,7 @@ export const navGroups: NavGroup[] = [
     label: "Services & Brand",
     icon: "services",
     links: [
-      { label: "16 Services Offered", href: "/services/catalog" },
+      { label: "Services Offered", href: "/services/catalog" },
       { label: "Brand Guidelines & Avatar", href: "/services/brand" },
     ],
   },

@@ -1,0 +1,24 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px var(--space-md);
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--surface-muted);
+  font-size: 13px;
+}
+
+.pillGroup {
+  color: var(--text-muted);
+}
+
+.pillSeparator {
+  color: var(--text-muted);
+}
+
+.pillPage {
+  color: var(--text);
+  font-weight: 600;
+}

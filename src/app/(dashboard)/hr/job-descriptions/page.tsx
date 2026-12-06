@@ -1,10 +1,11 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { Briefcase, CheckCircle2, FileEdit, Archive, Search, ChevronDown, FileText } from "lucide-react";
+import { ChevronDown, FileText } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { Badge } from "@/components/ui/Badge";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import { jobDescriptions, type JobDescriptionStatus } from "@/lib/fixtures/job-descriptions";
 import styles from "./page.module.css";
 
@@ -28,16 +29,6 @@ export default function JobDescriptionsPage() {
 
   const departments = useMemo(
     () => Array.from(new Set(jobDescriptions.map((j) => j.department))).sort(),
-    [],
-  );
-
-  const totals = useMemo(
-    () => ({
-      total: jobDescriptions.length,
-      published: jobDescriptions.filter((j) => j.status === "published").length,
-      draft: jobDescriptions.filter((j) => j.status === "draft").length,
-      archived: jobDescriptions.filter((j) => j.status === "archived").length,
-    }),
     [],
   );
 
@@ -66,39 +57,20 @@ export default function JobDescriptionsPage() {
         </button>
       </div>
 
-      <div className={styles.metrics}>
-        <MetricCard icon={Briefcase} value={totals.total} label="Total Positions" />
-        <MetricCard icon={CheckCircle2} value={totals.published} label="Published" tone="success" />
-        <MetricCard icon={FileEdit} value={totals.draft} label="Draft" tone="attention" />
-        <MetricCard icon={Archive} value={totals.archived} label="Archived" />
-      </div>
-
       <div className={styles.toolbar}>
-        <div className={styles.search}>
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search job descriptions…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <select
-          className={styles.select}
-          value={department}
-          onChange={(e) => setDepartment(e.target.value)}
-        >
+        <SearchInput value={query} onChange={setQuery} placeholder="Search job descriptions…" />
+        <FilterSelect value={department} onChange={setDepartment} label="Filter by department">
           <option value="all">All Departments</option>
           {departments.map((d) => (
             <option key={d} value={d}>
               {d}
             </option>
           ))}
-        </select>
-        <select
-          className={styles.select}
+        </FilterSelect>
+        <FilterSelect
           value={status}
-          onChange={(e) => setStatus(e.target.value as typeof status)}
+          onChange={(v) => setStatus(v as typeof status)}
+          label="Filter by status"
         >
           <option value="all">All Statuses</option>
           {Object.entries(statusLabel).map(([value, label]) => (
@@ -106,7 +78,7 @@ export default function JobDescriptionsPage() {
               {label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
       <div className={styles.tableWrap}>

@@ -1,19 +1,11 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import {
-  Search,
-  ChevronDown,
-  Mail,
-  Phone,
-  Users,
-  Building2,
-  Globe2,
-  Handshake,
-} from "lucide-react";
+import { ChevronDown, Mail, Phone } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { Badge } from "@/components/ui/Badge";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import { accounts, type AccountCategory } from "@/lib/fixtures/accounts";
 import styles from "./page.module.css";
 
@@ -30,18 +22,6 @@ export default function SisterAccountsPage() {
   const [category, setCategory] = useState<"all" | AccountCategory>("all");
   const [status, setStatus] = useState<"all" | "active" | "inactive">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const totals = useMemo(
-    () => ({
-      total: accounts.length,
-      sisterCompanies: accounts.filter((a) => a.category === "Sister Company").length,
-      majorAccounts: accounts.filter((a) => a.category !== "Sister Company").length,
-      // "Partner Organizations" here specifically means international partners —
-      // kept distinct from "Major Accounts" so the two metrics don't overlap.
-      partnerOrgs: accounts.filter((a) => a.category === "International").length,
-    }),
-    [],
-  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -72,27 +52,12 @@ export default function SisterAccountsPage() {
         </button>
       </div>
 
-      <div className={styles.metrics}>
-        <MetricCard icon={Users} value={totals.total} label="Total Accounts" />
-        <MetricCard icon={Building2} value={totals.sisterCompanies} label="Sister Companies" tone="success" />
-        <MetricCard icon={Handshake} value={totals.majorAccounts} label="Major Accounts" />
-        <MetricCard icon={Globe2} value={totals.partnerOrgs} label="Partner Organizations" />
-      </div>
-
       <div className={styles.toolbar}>
-        <div className={styles.search}>
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search accounts…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <select
-          className={styles.select}
+        <SearchInput value={query} onChange={setQuery} placeholder="Search accounts…" />
+        <FilterSelect
           value={category}
-          onChange={(e) => setCategory(e.target.value as typeof category)}
+          onChange={(v) => setCategory(v as typeof category)}
+          label="Filter by account type"
         >
           <option value="all">All Account Types</option>
           {categories.map((c) => (
@@ -100,16 +65,16 @@ export default function SisterAccountsPage() {
               {c}
             </option>
           ))}
-        </select>
-        <select
-          className={styles.select}
+        </FilterSelect>
+        <FilterSelect
           value={status}
-          onChange={(e) => setStatus(e.target.value as typeof status)}
+          onChange={(v) => setStatus(v as typeof status)}
+          label="Filter by status"
         >
           <option value="all">All Statuses</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
-        </select>
+        </FilterSelect>
       </div>
 
       <div className={styles.tableWrap}>

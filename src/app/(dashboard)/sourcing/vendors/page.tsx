@@ -1,10 +1,11 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { Store, CheckCircle2, Clock, Star, Percent, Search, ChevronDown, Mail } from "lucide-react";
+import { ChevronDown, Mail } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { MetricCard } from "@/components/data/MetricCard";
 import { Badge } from "@/components/ui/Badge";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { FilterSelect } from "@/components/ui/FilterSelect";
 import { vendors, vendorCategories, type VendorStatus } from "@/lib/fixtures/vendors";
 import styles from "./page.module.css";
 
@@ -34,28 +35,6 @@ export default function VendorsPage() {
     const counts = new Map<string, number>();
     for (const v of vendors) counts.set(v.category, (counts.get(v.category) ?? 0) + 1);
     return counts;
-  }, []);
-
-  // Average commission: percentage terms only, excluding fixed/net-rate
-  // agreements — master brief 7.2.
-  const totals = useMemo(() => {
-    const percentOnes = vendors.filter((v) => v.commission.type === "percent");
-    const avgCommission =
-      percentOnes.length === 0
-        ? null
-        : percentOnes.reduce((sum, v) => sum + (v.commission as { value: number }).value, 0) /
-          percentOnes.length;
-    const rated = vendors.filter((v) => v.rating !== null);
-    const avgRating =
-      rated.length === 0 ? null : rated.reduce((sum, v) => sum + (v.rating ?? 0), 0) / rated.length;
-
-    return {
-      total: vendors.length,
-      active: vendors.filter((v) => v.status === "active").length,
-      forEvaluation: vendors.filter((v) => v.status === "for-evaluation").length,
-      avgCommission,
-      avgRating,
-    };
   }, []);
 
   const filtered = useMemo(() => {
@@ -88,22 +67,6 @@ export default function VendorsPage() {
         </button>
       </div>
 
-      <div className={styles.metrics}>
-        <MetricCard icon={Store} value={totals.total} label="Total Vendors" />
-        <MetricCard icon={CheckCircle2} value={totals.active} label="Active Vendors" tone="success" />
-        <MetricCard icon={Clock} value={totals.forEvaluation} label="For Re-evaluation" tone="attention" />
-        <MetricCard
-          icon={Percent}
-          value={totals.avgCommission ? `${totals.avgCommission.toFixed(1)}%` : "—"}
-          label="Avg. Commission (% terms only)"
-        />
-        <MetricCard
-          icon={Star}
-          value={totals.avgRating ? totals.avgRating.toFixed(1) : "—"}
-          label="Avg. Partner Rating"
-        />
-      </div>
-
       <div className={styles.chipRow}>
         <button
           type="button"
@@ -125,19 +88,11 @@ export default function VendorsPage() {
       </div>
 
       <div className={styles.toolbar}>
-        <div className={styles.search}>
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search vendors…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <select
-          className={styles.select}
+        <SearchInput value={query} onChange={setQuery} placeholder="Search vendors…" />
+        <FilterSelect
           value={status}
-          onChange={(e) => setStatus(e.target.value as typeof status)}
+          onChange={(v) => setStatus(v as typeof status)}
+          label="Filter by status"
         >
           <option value="all">All Statuses</option>
           {Object.entries(statusLabel).map(([value, label]) => (
@@ -145,7 +100,7 @@ export default function VendorsPage() {
               {label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
 
       <div className={styles.tableWrap}>

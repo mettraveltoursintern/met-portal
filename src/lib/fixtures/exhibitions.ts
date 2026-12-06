@@ -21,6 +21,7 @@ export interface Exhibition {
   startDate: string;
   endDate: string;
   lead: string;
+  team: string[];
   boothRef: string;
   totalBudget: number;
   committed: number;
@@ -38,6 +39,7 @@ export const exhibitions: Exhibition[] = [
     startDate: "2027-02-05",
     endDate: "2027-02-07",
     lead: "M. Santos",
+    team: ["MS", "JB", "CV"],
     boothRef: "Hall 2, Booth A18",
     totalBudget: 450000,
     committed: 322000,
@@ -53,6 +55,7 @@ export const exhibitions: Exhibition[] = [
     startDate: "2027-03-09",
     endDate: "2027-03-13",
     lead: "C. Villanueva",
+    team: ["CV", "PR", "AR", "MT"],
     boothRef: "Hall 5, Booth B04",
     totalBudget: 980000,
     committed: 410000,
@@ -68,6 +71,7 @@ export const exhibitions: Exhibition[] = [
     startDate: "2027-04-26",
     endDate: "2027-04-29",
     lead: "R. Marasigan",
+    team: ["RM", "AE"],
     boothRef: "Hall 3, Booth C22",
     totalBudget: 720000,
     committed: 150000,
@@ -83,6 +87,7 @@ export const exhibitions: Exhibition[] = [
     startDate: "2027-11-08",
     endDate: "2027-11-10",
     lead: "P. Ramos",
+    team: ["PR"],
     boothRef: "To be confirmed",
     totalBudget: 850000,
     committed: 0,
@@ -98,6 +103,7 @@ export const exhibitions: Exhibition[] = [
     startDate: "2027-05-19",
     endDate: "2027-05-21",
     lead: "A. Easel",
+    team: ["AE", "BD", "RC"],
     boothRef: "Hall 1, Booth D09",
     totalBudget: 540000,
     committed: 228000,
@@ -113,6 +119,7 @@ export const exhibitions: Exhibition[] = [
     startDate: "2027-09-05",
     endDate: "2027-09-07",
     lead: "M. Santos",
+    team: ["MS", "JB"],
     boothRef: "Hall 1, Booth A05",
     totalBudget: 310000,
     committed: 60000,

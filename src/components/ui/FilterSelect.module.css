@@ -1,0 +1,41 @@
+.filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 var(--space-md);
+  padding-right: calc(var(--space-md) + 14px);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.filter:hover {
+  background: var(--surface-muted);
+}
+
+.icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.select {
+  appearance: none;
+  border: 0;
+  background: none;
+  outline: none;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-sm);
+  color: var(--text-muted);
+  pointer-events: none;
+}

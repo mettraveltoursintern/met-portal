@@ -22,38 +22,6 @@
   gap: var(--space-sm);
 }
 
-.search {
-  flex: 1;
-  min-width: 200px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  height: 38px;
-  padding: 0 var(--space-md);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-}
-
-.search input {
-  flex: 1;
-  border: 0;
-  outline: none;
-  background: none;
-  font: inherit;
-  color: var(--text);
-}
-
-.select {
-  height: 38px;
-  padding: 0 var(--space-sm);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text-secondary);
-  font-size: 13.5px;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
