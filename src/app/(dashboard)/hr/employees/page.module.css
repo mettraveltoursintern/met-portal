@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: var(--space-lg);
 }
 
 .header {
@@ -42,16 +42,52 @@
   background: var(--brand-action);
 }
 
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.tabs {
+  display: flex;
   gap: var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  padding: var(--space-sm) var(--space-xs);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.isActive {
+  color: var(--brand-action);
+  border-bottom-color: var(--brand);
+  font-weight: 600;
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+}
+
+.content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
 }
 
 .tableWrap {
@@ -85,12 +121,20 @@
   white-space: nowrap;
 }
 
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
 .row {
   cursor: pointer;
 }
 
 .row:hover td {
   background: var(--surface-muted);
+}
+
+.rowSelected td {
+  background: var(--brand-soft);
 }
 
 .nameCell {
@@ -118,7 +162,7 @@
   font-weight: 600;
 }
 
-.employeeId {
+.workEmail {
   display: block;
   font-size: 11.5px;
   color: var(--text-muted);
@@ -128,37 +172,180 @@
   color: var(--text-secondary);
 }
 
-.chevron {
+.empty {
   color: var(--text-muted);
-  transition: transform 0.15s ease;
+  text-align: center;
+  padding: var(--space-xxl) 0;
 }
 
-.chevronOpen {
-  transform: rotate(180deg);
-  color: var(--brand);
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
 }
 
-.detailRow td {
+.paginationSummary {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.pageControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pageBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pageBtn:hover:not(:disabled) {
   background: var(--surface-muted);
-  white-space: normal;
 }
 
-.detail {
+.pageBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageBtnActive {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-action);
+  font-weight: 700;
+}
+
+.panel {
+  position: relative;
+  flex: none;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.panelClose {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.panelClose:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.panelHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+  padding-top: var(--space-sm);
+}
+
+.panelAvatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--brand-soft);
+  color: var(--brand-action);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+}
+
+.panelName {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.panelPosition {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xs);
+}
+
+.panelSection {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: var(--space-xs) 0;
-  font-size: 13px;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
 }
 
-.detailContacts {
-  display: flex;
-  gap: var(--space-lg);
-  flex-wrap: wrap;
+.panelSectionTitle {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 
-.detailContacts span {
+.panelFields {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.panelFields div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.panelFields dt {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.panelFields dd {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+}
+
+.panelContacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.panelContacts span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -166,33 +353,65 @@
 
 .leaveBalance {
   display: flex;
-  gap: var(--space-lg);
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 12.5px;
   color: var(--text-secondary);
 }
 
 .leaveBalance strong {
+  display: block;
+  font-size: 15px;
   color: var(--text);
 }
 
-.empty {
-  color: var(--text-muted);
-  text-align: center;
-  padding: var(--space-xxl) 0;
+.panelActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 
-@media (max-width: 1024px) {
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.panelPrimaryBtn,
+.panelSecondaryBtn {
+  height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panelPrimaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
+}
+
+.panelPrimaryBtn:hover {
+  background: var(--brand-action);
+}
+
+.panelSecondaryBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.panelSecondaryBtn:hover {
+  background: var(--surface-muted);
+}
+
+@media (max-width: 900px) {
+  .content {
+    flex-direction: column;
+  }
+
+  .panel {
+    width: 100%;
   }
 }
 
 @media (max-width: 640px) {
   .header {
     flex-direction: column;
-  }
-
-  .metrics {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

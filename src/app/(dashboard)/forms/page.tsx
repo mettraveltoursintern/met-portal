@@ -1,7 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import {
+  ChevronRight,
+  ChevronDown,
+  Calendar,
+  Plane,
+  Wallet,
+  Laptop,
+  GraduationCap,
+  Banknote,
+  ShoppingCart,
+  Clock,
+  type LucideIcon,
+} from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -13,6 +25,27 @@ import {
   type RequestStatus,
 } from "@/lib/fixtures/forms";
 import styles from "./page.module.css";
+
+const formVisuals: Record<string, { icon: LucideIcon; tint: string; color: string }> = {
+  "leave-request": { icon: Calendar, tint: "var(--brand-soft)", color: "var(--brand-action)" },
+  "travel-authorization": { icon: Plane, tint: "var(--brand-mint-green)", color: "var(--success)" },
+  reimbursement: { icon: Wallet, tint: "var(--brand-blush-pink)", color: "var(--brand-action)" },
+  "asset-request": { icon: Laptop, tint: "var(--brand-ice-aqua)", color: "var(--brand-aqua-teal)" },
+  "training-request": { icon: GraduationCap, tint: "var(--brand-ice-aqua)", color: "var(--info)" },
+  "petty-cash": { icon: Banknote, tint: "var(--brand-mint-green)", color: "var(--success)" },
+  "purchase-request": { icon: ShoppingCart, tint: "var(--brand-soft)", color: "var(--brand-action)" },
+  "overtime-request": { icon: Clock, tint: "var(--brand-blush-pink)", color: "var(--brand-action)" },
+};
+
+const categoryColors: Record<string, { bg: string; color: string }> = {
+  HR: { bg: "var(--brand-soft)", color: "var(--brand-action)" },
+  Travel: { bg: "var(--brand-mint-green)", color: "var(--success)" },
+  Finance: { bg: "var(--attention-soft)", color: "var(--attention)" },
+  "IT / Admin": { bg: "var(--brand-ice-aqua)", color: "var(--brand-aqua-teal)" },
+  Procurement: { bg: "var(--brand-soft)", color: "var(--brand-action)" },
+};
+
+const PAGE_SIZE = 5;
 
 const statusLabel: Record<RequestStatus, string> = {
   pending: "Pending",
@@ -40,6 +73,7 @@ export default function FormsPage() {
   const [tab, setTab] = useState<Tab>("directory");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const categories = useMemo(
     () => Array.from(new Set(formTemplates.map((f) => f.category))).sort(),
@@ -52,6 +86,8 @@ export default function FormsPage() {
       .filter((f) => category === "all" || f.category === category)
       .filter((f) => q === "" || f.title.toLowerCase().includes(q));
   }, [query, category]);
+
+  const visibleTemplates = filteredTemplates.slice(0, visibleCount);
 
   return (
     <div className={styles.page}>
@@ -110,35 +146,54 @@ export default function FormsPage() {
             </FilterSelect>
           </div>
 
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Form Template</th>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {filteredTemplates.map((f) => (
-                  <tr key={f.id} className={styles.row} title="Not implemented yet">
-                    <td className={styles.strong}>{f.title}</td>
-                    <td>
-                      <Badge>{f.category}</Badge>
-                    </td>
-                    <td className={styles.muted}>{f.description}</td>
-                    <td>
-                      <ChevronRight size={16} className={styles.chevronIcon} aria-hidden="true" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={styles.formList}>
+            {visibleTemplates.map((f) => {
+              const visual = formVisuals[f.id];
+              const Icon = visual.icon;
+              const catColor = categoryColors[f.category] ?? categoryColors.HR;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={styles.formRow}
+                  title="Not implemented yet"
+                >
+                  <span
+                    className={styles.formIcon}
+                    style={{ background: visual.tint, color: visual.color }}
+                    aria-hidden="true"
+                  >
+                    <Icon size={20} />
+                  </span>
+                  <span className={styles.formRowBody}>
+                    <span className={styles.formRowTitle}>{f.title}</span>
+                    <span className={styles.formRowDescription}>{f.description}</span>
+                  </span>
+                  <span
+                    className={styles.categoryPill}
+                    style={{ background: catColor.bg, color: catColor.color }}
+                  >
+                    {f.category}
+                  </span>
+                  <ChevronRight size={16} className={styles.chevronIcon} aria-hidden="true" />
+                </button>
+              );
+            })}
             {filteredTemplates.length === 0 && (
               <p className={styles.empty}>No forms match your search.</p>
             )}
           </div>
+
+          {visibleCount < filteredTemplates.length && (
+            <button
+              type="button"
+              className={styles.loadMoreBtn}
+              onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+            >
+              <ChevronDown size={14} aria-hidden="true" />
+              Load more
+            </button>
+          )}
         </div>
       )}
 
