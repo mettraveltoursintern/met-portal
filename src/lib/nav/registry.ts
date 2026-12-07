@@ -62,6 +62,7 @@ export const navGroups: NavGroup[] = [
     icon: "sourcing",
     links: [
       { label: "Procurement", href: "/sourcing/procurement" },
+      { label: "Cost & Pricing Calculator", href: "/sourcing/cost-calculator" },
       { label: "Vendors & Suppliers", href: "/sourcing/vendors" },
       { label: "Contracted Rates", href: "/sourcing/rates" },
       { label: "Upcoming Exhibitions", href: "/sourcing/exhibitions" },
