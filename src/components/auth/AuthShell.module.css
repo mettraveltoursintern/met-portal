@@ -23,7 +23,13 @@
   height: 62vh;
   overflow: hidden;
   pointer-events: none;
-  clip-path: polygon(0 64%, 100% 6%, 100% 100%, 0 100%);
+  /* Wavy top edge (rises left → right) instead of a straight slant. */
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,400 C160,330 300,460 500,390 C700,320 780,210 980,235 C1180,260 1270,110 1440,55 L1440,600 L0,600 Z' fill='black'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,400 C160,330 300,460 500,390 C700,320 780,210 980,235 C1180,260 1270,110 1440,55 L1440,600 L0,600 Z' fill='black'/></svg>");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   background:
     radial-gradient(at 6% 92%, var(--brand-blush-pink) 0, transparent 42%),
     radial-gradient(at 26% 78%, var(--brand) 0, transparent 46%),
@@ -51,54 +57,106 @@
   opacity: 0.75;
 }
 
+/* Translucent white wave ribbons layered over the colors, so the
+   surface reads as rolling waves rather than one flat sheet. */
+.meshWave,
+.meshWaveAlt {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.meshWave {
+  opacity: 0.22;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,470 C200,410 340,520 560,460 C780,400 880,320 1080,345 C1260,368 1340,250 1440,210 L1440,600 L0,600 Z' fill='black'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,470 C200,410 340,520 560,460 C780,400 880,320 1080,345 C1260,368 1340,250 1440,210 L1440,600 L0,600 Z' fill='black'/></svg>");
+}
+
+.meshWaveAlt {
+  opacity: 0.16;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,540 C240,500 380,580 620,535 C860,490 960,430 1160,450 C1300,464 1380,400 1440,380 L1440,600 L0,600 Z' fill='black'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,540 C240,500 380,580 620,535 C860,490 960,430 1160,450 C1300,464 1380,400 1440,380 L1440,600 L0,600 Z' fill='black'/></svg>");
+}
+
 /* ---------- Left brand section ---------- */
 
+/* Logo sits centered in the white area above the colored mesh. */
 .brandSection {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: column;
-  padding: 40px clamp(32px, 6vw, 88px) 28px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px clamp(32px, 6vw, 88px) 32vh;
   min-height: 0;
 }
 
+.brandContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  text-align: left;
+  max-width: 560px;
+}
+
+/* Gentle staggered entrance — motion only, no extra graphics. */
+.brandContent > * {
+  animation: riseIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.brandContent > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.brandContent > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .logo {
-  width: 190px;
+  width: 220px;
   height: auto;
 }
 
-.featureList {
+.intro {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  list-style: none;
-  margin: auto 0;
-  padding: 0 0 12vh;
-  max-width: 420px;
+  align-items: flex-start;
+  gap: 18px;
 }
 
-.feature {
-  padding-left: 14px;
-  border-left: 2px solid var(--brand);
-}
-
-.featureTitle {
+.headline {
+  font-size: 52px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--text);
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 4px;
 }
 
-.featureBody {
-  color: var(--text-secondary);
-  font-size: 13.5px;
+.headlineAccent {
+  color: var(--brand);
+}
+
+.tagline {
+  max-width: 440px;
+  font-size: 18px;
   line-height: 1.6;
-}
-
-.footerNote {
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 /* ---------- Right form section ---------- */
@@ -343,18 +401,21 @@
   }
 
   .brandSection {
-    padding: 24px 20px 0;
-    align-items: center;
+    padding: 28px 20px 0;
   }
 
   .logo {
     width: 150px;
   }
 
-  .featureList,
-  .footerNote {
-    display: none;
+  .headline {
+    font-size: 28px;
   }
+
+  .tagline {
+    font-size: 14px;
+  }
+
 
   .formSection {
     overflow: visible;
@@ -368,5 +429,11 @@
   .switchRow {
     margin: 0 -24px -24px;
     padding: 16px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brandContent > * {
+    animation: none;
   }
 }
