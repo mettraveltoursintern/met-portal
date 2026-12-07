@@ -1,41 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useServiceCatalog,useDepartments } from "@/lib/demo/master";
 import { safeExternalUrl } from "@/lib/demo/records";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
+import {useSales,useBudgets,useProjects,budgetUsage,financialTotals,type Sale,type Budget} from "@/lib/demo/finance";
+import {useAccounts} from "@/lib/demo/corporate";
 import { useDemoExpenses } from "@/lib/demo/expenses";
 import styles from "./PresentationModules.module.css";
 
-type Sale={id:string;date:string;client:string;service:string;handler:string;amount:number;cost?:number;proof?:string;status:"Quoted"|"Confirmed"|"Collected"};
-type Budget={id:string;period:string;department:string;purpose:string;allocated:number;used:number;status:"Draft"|"For review"|"Approved"};
-const salesSeed:Sale[]=[
-{id:"DEMO-001",date:"2026-12-01",client:"Example Client A",service:"Tour Packages",handler:"Demo Coordinator A",amount:41225,status:"Confirmed"},
-{id:"DEMO-002",date:"2026-12-03",client:"Example School",service:"Educational Tours",handler:"Demo Coordinator B",amount:75000,status:"Quoted"},
-{id:"DEMO-003",date:"2026-12-04",client:"Example Client B",service:"Transport",handler:"Demo Coordinator A",amount:8500,status:"Collected"},
-{id:"DEMO-004",date:"2026-12-05",client:"Example Company",service:"Accommodation",handler:"Demo Coordinator C",amount:24000,status:"Confirmed"},
-];
-const budgetSeed:Budget[]=[
-{id:"B-DEMO-01",period:"2026-12",department:"Operations",purpose:"Travel operations",allocated:100000,used:42000,status:"Approved"},
-{id:"B-DEMO-02",period:"2026-12",department:"Marketing",purpose:"Promotions and events",allocated:50000,used:17500,status:"Approved"},
-{id:"B-DEMO-03",period:"2026-12",department:"Administration",purpose:"Office supplies",allocated:25000,used:8000,status:"For review"},
-];
 const channels=["Tour Packages","Educational Tours","Transport","Accommodation","Ticketing","Other"]; // historical demo labels; existing snapshots retain their original service names
 const money=(n:number)=>n.toLocaleString("en-PH",{style:"currency",currency:"PHP",maximumFractionDigits:2});
 const newId=(prefix:string)=>prefix+"-"+crypto.randomUUID().slice(0,8);
-const eventName="met-presentation-records";
-function subscribe(fn:()=>void){window.addEventListener("storage",fn);window.addEventListener(eventName,fn);return()=>{window.removeEventListener("storage",fn);window.removeEventListener(eventName,fn);};}
-function useRecords<T>(key:string,seed:T[]){
-  const fallback=JSON.stringify(seed);
-  const raw=useSyncExternalStore(subscribe,()=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}},()=>fallback);
-  let rows:T[]=seed;
-  try{const data=JSON.parse(raw);if(Array.isArray(data))rows=data as T[];}catch{/* use example rows */}
-  const save=(next:T[])=>{try{localStorage.setItem(key,JSON.stringify(next));window.dispatchEvent(new Event(eventName));return true;}catch{return false;}};
-  return [rows,save] as const;
-}
-const useSales=()=>useRecords("met-demo-sales-v1",salesSeed);
-const useBudgets=()=>useRecords("met-demo-budgets-v1",budgetSeed);
 function Shell({title,description,action,children}:{title:string;description:string;action?:ReactNode;children:ReactNode}){
  return <div className={styles.page}><Breadcrumb/><div className={styles.header}><div><h1>{title}</h1><p>{description}</p></div>{action}</div><div className={styles.notice}>Review prototype · All records and amounts are illustrative. Do not enter confidential information. Changes are local to this browser or session, not shared company records.</div>{children}</div>;
 }
