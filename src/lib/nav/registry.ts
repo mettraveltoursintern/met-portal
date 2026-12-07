@@ -86,6 +86,7 @@ export const navGroups: NavGroup[] = [
     label: "Forms & Budgets",
     icon: "forms",
     links: [
+      { label: "Operations Overview & Handoffs", href: "/operations" },
       { label: "Forms", href: "/forms" },
       { label: "Quotation Builder (Draft)", href: "/quotation-draft" },
       { label: "Booking & Proposal Forms", href: "/booking-documents" },
