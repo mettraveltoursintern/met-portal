@@ -64,7 +64,7 @@ export default function AccreditationsPage() {
         </div>
         <div className={styles.headerActions}>
           <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
-            Export
+            Export as PDF
           </button>
           <button type="button" className={styles.primaryBtn} title="Not implemented yet">
             + Add Document

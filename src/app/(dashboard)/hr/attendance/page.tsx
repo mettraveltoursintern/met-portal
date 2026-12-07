@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BarChart3, Calendar, Layers, Plane } from "lucide-react";
+import { BarChart3, Calendar, ChevronDown, ChevronUp, Layers, LayoutGrid, Plane } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -45,10 +45,10 @@ function formatDateShort(iso: string) {
   return new Date(iso).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
 }
 
-type Tab = "attendance" | "requests" | "balances" | "reports";
+type Tab = "overview" | "attendance" | "requests" | "balances" | "reports";
 
 export default function AttendancePage() {
-  const [tab, setTab] = useState<Tab>("attendance");
+  const [tab, setTab] = useState<Tab>("overview");
 
   const [attQuery, setAttQuery] = useState("");
   const [attDepartment, setAttDepartment] = useState("all");
@@ -57,6 +57,7 @@ export default function AttendancePage() {
   const [status, setStatus] = useState<"all" | LeaveStatus>("all");
 
   const [balanceQuery, setBalanceQuery] = useState("");
+  const [showPendingLeave, setShowPendingLeave] = useState(true);
 
   const attendanceDepartments = useMemo(
     () => Array.from(new Set(attendanceLogs.map((a) => a.department))).sort(),
@@ -83,6 +84,11 @@ export default function AttendancePage() {
       (e) => q === "" || e.name.toLowerCase().includes(q) || e.department.toLowerCase().includes(q),
     );
   }, [balanceQuery]);
+
+  const pendingRequests = useMemo(
+    () => leaveRequests.filter((r) => r.status === "pending"),
+    [],
+  );
 
   const departmentReport = useMemo(() => {
     const byDept = new Map<string, { present: number; late: number; absent: number }>();
@@ -118,6 +124,13 @@ export default function AttendancePage() {
       <div className={styles.tabs} role="tablist">
         <button
           type="button"
+          className={`${styles.tab} ${tab === "overview" ? styles.isActive : ""}`}
+          onClick={() => setTab("overview")}
+        >
+          <LayoutGrid size={15} aria-hidden="true" /> Overview
+        </button>
+        <button
+          type="button"
           className={`${styles.tab} ${tab === "attendance" ? styles.isActive : ""}`}
           onClick={() => setTab("attendance")}
         >
@@ -146,6 +159,67 @@ export default function AttendancePage() {
         </button>
       </div>
 
+      {tab === "overview" && (
+        <div className={styles.attendanceGrid}>
+          <div className={styles.chartCard}>
+            <h2 className={styles.cardTitle}>Monthly Attendance</h2>
+            <DonutChart
+              centerLabel="Attendance"
+              centerValue={`${Math.round(
+                (monthlyAttendanceSummary.present / monthlyAttendanceSummary.totalWorkdays) * 100,
+              )}%`}
+              segments={[
+                { label: "Present", value: monthlyAttendanceSummary.present, color: "var(--success)" },
+                { label: "Late", value: monthlyAttendanceSummary.late, color: "var(--attention)" },
+                { label: "Absent", value: monthlyAttendanceSummary.absent, color: "var(--brand-action)" },
+              ]}
+            />
+            <div className={styles.chartTotal}>
+              <span>Total Workdays</span>
+              <strong>{monthlyAttendanceSummary.totalWorkdays.toLocaleString("en-PH")}</strong>
+            </div>
+          </div>
+
+          <div className={styles.pendingCard}>
+            <button
+              type="button"
+              className={styles.pendingHeader}
+              onClick={() => setShowPendingLeave((v) => !v)}
+              aria-expanded={showPendingLeave}
+            >
+              <span>
+                Pending Leave Requests{" "}
+                <Badge tone="attention">{`${pendingRequests.length}`}</Badge>
+              </span>
+              {showPendingLeave ? (
+                <ChevronUp size={16} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={16} aria-hidden="true" />
+              )}
+            </button>
+            {showPendingLeave && (
+              <ul className={styles.pendingList}>
+                {pendingRequests.map((r) => (
+                  <li key={r.id}>
+                    <span className={styles.pendingDesc}>
+                      {r.employee} — {r.type}
+                    </span>
+                    <span className={styles.pendingMeta}>{r.department}</span>
+                    <span className={styles.pendingAmount}>
+                      {formatDateShort(r.startDate)}
+                      {r.startDate !== r.endDate && ` – ${formatDateShort(r.endDate)}`}
+                    </span>
+                  </li>
+                ))}
+                {pendingRequests.length === 0 && (
+                  <p className={styles.empty}>No pending leave requests.</p>
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+
       {tab === "attendance" && (
         <>
           <div className={styles.toolbar}>
@@ -164,73 +238,52 @@ export default function AttendancePage() {
             </FilterSelect>
           </div>
 
-          <div className={styles.attendanceGrid}>
-            <div className={styles.chartCard}>
-              <h2 className={styles.cardTitle}>Monthly Attendance</h2>
-              <DonutChart
-                centerLabel="Attendance"
-                centerValue={`${Math.round(
-                  (monthlyAttendanceSummary.present / monthlyAttendanceSummary.totalWorkdays) * 100,
-                )}%`}
-                segments={[
-                  { label: "Present", value: monthlyAttendanceSummary.present, color: "var(--success)" },
-                  { label: "Late", value: monthlyAttendanceSummary.late, color: "var(--attention)" },
-                  { label: "Absent", value: monthlyAttendanceSummary.absent, color: "var(--brand-action)" },
-                ]}
-              />
-              <div className={styles.chartTotal}>
-                <span>Total Workdays</span>
-                <strong>{monthlyAttendanceSummary.totalWorkdays.toLocaleString("en-PH")}</strong>
-              </div>
-            </div>
-
-            <div className={styles.logCard}>
-              <h2 className={styles.cardTitle}>Recent Attendance ({formatDateShort(attendanceLogDate)})</h2>
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Employee</th>
-                      <th>Department</th>
-                      <th>Time In</th>
-                      <th>Time Out</th>
-                      <th>Total Hours</th>
-                      <th>Status</th>
+          <div className={styles.logCardFull}>
+            <h2 className={styles.cardTitle}>Recent Attendance ({formatDateShort(attendanceLogDate)})</h2>
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Total Hours</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredLogs.map((a) => (
+                    <tr key={a.id}>
+                      <td>
+                        <div className={styles.nameCell}>
+                          <span className={styles.avatar} aria-hidden="true">
+                            {a.employee.charAt(0)}
+                          </span>
+                          <span>
+                            <span className={styles.name}>{a.employee}</span>
+                            <span className={styles.position}>{a.position}</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <Badge>{a.department}</Badge>
+                      </td>
+                      <td className={styles.muted}>{a.timeIn}</td>
+                      <td className={styles.muted}>{a.timeOut}</td>
+                      <td className={styles.muted}>{a.totalHours}</td>
+                      <td>
+                        <Badge tone={attendanceStatusTone[a.status]}>
+                          {attendanceStatusLabel[a.status]}
+                        </Badge>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {filteredLogs.map((a) => (
-                      <tr key={a.id}>
-                        <td>
-                          <div className={styles.nameCell}>
-                            <span className={styles.avatar} aria-hidden="true">
-                              {a.employee.charAt(0)}
-                            </span>
-                            <span>
-                              <span className={styles.name}>{a.employee}</span>
-                              <span className={styles.position}>{a.position}</span>
-                            </span>
-                          </div>
-                        </td>
-                        <td>
-                          <Badge>{a.department}</Badge>
-                        </td>
-                        <td className={styles.muted}>{a.timeIn}</td>
-                        <td className={styles.muted}>{a.timeOut}</td>
-                        <td className={styles.muted}>{a.totalHours}</td>
-                        <td>
-                          <Badge tone={attendanceStatusTone[a.status]}>
-                            {attendanceStatusLabel[a.status]}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {filteredLogs.length === 0 && (
-                  <p className={styles.empty}>No attendance records match your filters.</p>
-                )}
-              </div>
+                  ))}
+                </tbody>
+              </table>
+              {filteredLogs.length === 0 && (
+                <p className={styles.empty}>No attendance records match your filters.</p>
+              )}
             </div>
           </div>
         </>

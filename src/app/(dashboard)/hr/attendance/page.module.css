@@ -105,8 +105,7 @@
   align-items: start;
 }
 
-.chartCard,
-.logCard {
+.chartCard {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -136,13 +135,83 @@
   font-size: 14px;
 }
 
-.logCard {
+.logCardFull {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   padding: var(--space-lg);
 }
 
-.logCard .tableWrap {
+.logCardFull .tableWrap {
   border: 0;
   border-radius: 0;
+}
+
+.pendingCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.pendingHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md);
+  border: 0;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pendingHeader span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pendingList {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.pendingList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: 13.5px;
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pendingList li:last-child {
+  border-bottom: 0;
+}
+
+.pendingDesc {
+  flex: 1;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.pendingMeta {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.pendingAmount {
+  color: var(--attention);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .tableWrap {
