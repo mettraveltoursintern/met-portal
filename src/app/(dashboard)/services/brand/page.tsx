@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Download, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { DocumentLibrary } from "@/components/data/DocumentLibrary";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ColorSwatch } from "@/components/data/ColorSwatch";
 import { PendingAssetTile } from "@/components/data/PendingAssetTile";
@@ -14,7 +15,7 @@ import {
 } from "@/lib/brand";
 import styles from "./page.module.css";
 
-const tabs = ["Overview", "Colors", "Typography", "Logos", "Identity Items"] as const;
+const tabs = ["Overview", "Colors", "Typography", "Logos", "Identity Items", "Asset Library"] as const;
 type Tab = (typeof tabs)[number];
 
 export default function BrandGuidelinesPage() {
@@ -32,10 +33,7 @@ export default function BrandGuidelinesPage() {
             avatar for consistent and professional use.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          <Download size={15} aria-hidden="true" />
-          Download Brand Kit
-        </button>
+        <button type="button" className={styles.primaryBtn} onClick={()=>setTab("Asset Library")}>Manage brand assets</button>
       </div>
 
       <div className={styles.tabs} role="tablist">
@@ -52,6 +50,8 @@ export default function BrandGuidelinesPage() {
           </button>
         ))}
       </div>
+
+      {tab === "Asset Library" && <DocumentLibrary initialModule="Services & Brand"/>}
 
       {tab === "Overview" && (
         <div className={styles.section}>
