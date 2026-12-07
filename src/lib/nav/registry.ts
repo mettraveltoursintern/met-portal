@@ -38,6 +38,7 @@ export const navGroups: NavGroup[] = [
       { label: "Company & Brand", href: "/corporate/company-brand" },
       { label: "Accreditations & Permits", href: "/corporate/accreditations" },
       { label: "Organizational Chart", href: "/corporate/org-chart" },
+      { label: "Document Library", href: "/corporate/documents" },
     ],
   },
   {
@@ -102,7 +103,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Settings",
     icon: "settings",
-    links: [{ label: "Directory", href: "/settings" }],
+    links: [{ label: "Directory", href: "/settings" }, { label: "Department Master Records", href: "/settings/master-data" }],
   },
 ];
 
