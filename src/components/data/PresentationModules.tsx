@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useIdentity } from "@/lib/auth/Identity";
 import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { expenses } from "@/lib/fixtures/expenses";
@@ -24,7 +25,9 @@ const money=(n:number)=>n.toLocaleString("en-PH",{style:"currency",currency:"PHP
 const newId=(prefix:string)=>prefix+"-"+crypto.randomUUID().slice(0,8);
 const eventName="met-presentation-records";
 function subscribe(fn:()=>void){window.addEventListener("storage",fn);window.addEventListener(eventName,fn);return()=>{window.removeEventListener("storage",fn);window.removeEventListener(eventName,fn);};}
-function useRecords<T>(key:string,seed:T[]){
+function useRecords<T>(baseKey:string,seed:T[]){
+  const identity=useIdentity();
+  const key=baseKey+":"+identity.organizationId+":"+identity.userId;
   const fallback=JSON.stringify(seed);
   const raw=useSyncExternalStore(subscribe,()=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}},()=>fallback);
   let rows:T[]=seed;
