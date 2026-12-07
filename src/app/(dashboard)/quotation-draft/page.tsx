@@ -18,7 +18,7 @@ const services: Record<Service, ServiceConfig> = {
   ticketing: { label:"Ticketing", heading:"Ticketing Quotation", priceLabel:"Price per passenger (PHP)", itinerary:false, flights:true, fields:["Passenger count", "Origin", "Destination", "Departure date", "Return date (if applicable)", "Airline", "Cabin class", "Baggage allowance"] },
 };
 const isTourLike = (s: Service) => s === "tour" || s === "education";
-const demoIdentity = { creator:"Demo employee (authentication pending)", approver:"Rizza Narra", designation:"Head of Business Development, Sales and Marketing" }; // Sample identity only; confirm with MET.
+const demoIdentity = { approver:"Rizza Narra", designation:"Head of Business Development, Sales and Marketing" }; // Sample identity only; confirm with MET.
 type Quote = {
   title: string; destination: string; packageType: string; dates: string;
   client: string; email: string; phone: string; price: string; reference: string;
@@ -177,6 +177,6 @@ function QuotePreview({q,service,creator}:{q:Quote;service:Service;creator:strin
     {config.flights&&!!q.flights.length&&<><h2>Flight details</h2><table><thead><tr><th>Route</th><th>Time</th></tr></thead><tbody>{q.flights.map((x,i)=><tr key={i}><td>{x.route}</td><td>{x.time}</td></tr>)}</tbody></table></>}
     {q.notes.trim()&&<><h2>Notes</h2><p>{q.notes}</p></>}
     {(q.terms.trim()||q.cancellation.trim()||q.validity.trim())&&<><h2>Payment terms &amp; conditions</h2>{detail("Payment",q.terms)}{detail("Cancellation",q.cancellation)}{detail("Validity",q.validity)}</>}
-    <h2>Signatories</h2><div className="quote-signatories"><div><strong>Created by</strong><p>{demoIdentity.creator}</p></div><div><strong>Approved by (designated, unconfirmed)</strong><p>{demoIdentity.approver}</p><small>{demoIdentity.designation}</small></div></div><p>Client conformity: ____________________</p><small>Signature / date · Prototype only. No approval recorded.</small>
+    <h2>Signatories</h2><div className="quote-signatories"><div><strong>Created by</strong><p>{creator}</p></div><div><strong>Approved by (designated, unconfirmed)</strong><p>{demoIdentity.approver}</p><small>{demoIdentity.designation}</small></div></div><p>Client conformity: ____________________</p><small>Signature / date · Prototype only. No approval recorded.</small>
   </article>;
 }
