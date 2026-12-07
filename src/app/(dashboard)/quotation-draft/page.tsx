@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import { useDemoRecords } from "@/lib/demo/records";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import styles from "./page.module.css";
 
@@ -26,6 +27,10 @@ type Quote = {
   notes: string; terms: string; cancellation: string; validity: string;
   extra: Record<string,string>;
 };
+type QuoteStatus = "Draft" | "Sent (demo)" | "Accepted (demo)" | "Declined (demo)";
+type SavedQuote={id:string;service:Service;quote:Quote;status:QuoteStatus;updated:string};
+const quoteSeed:SavedQuote[]=[];
+const quoteStatuses:QuoteStatus[]=["Draft","Sent (demo)","Accepted (demo)","Declined (demo)"];
 type Preset = Omit<Quote, "client" | "email" | "phone" | "price" | "reference" | "issued" | "dates" | "extra">;
 type Library = { inclusions: string[]; exclusions: string[]; itineraries: {name: string; days: Day[]}[]; presets: {name: string; data: Preset}[] };
 const sampleDays: Day[] = [
@@ -88,9 +93,15 @@ export default function QuotationDraftPage() {
   const config=services[service];
   const raw=useSyncExternalStore(subscribe,()=>snapshot(service),()=>defaultSnapshot(service));
   const library=readLibrary(raw,service);
-  const [tab,setTab]=useState<"builder"|"library">("builder");
+  const [tab,setTab]=useState<"builder"|"library"|"history">("builder");
   const [q,setQ]=useState<Quote>(()=>({...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"}));
   const [status,setStatus]=useState("");
+  const [history,saveHistory]=useDemoRecords("met-demo-quotation-history-v1",quoteSeed);
+  const [activeId,setActiveId]=useState<string|null>(null);
+  const [quoteStatus,setQuoteStatus]=useState<QuoteStatus>("Draft");
+  const [historyQuery,setHistoryQuery]=useState("");
+  const [historyFilter,setHistoryFilter]=useState("All statuses");
+  const [historyService,setHistoryService]=useState("All types");
   const [newItems,setNewItems]=useState<Record<Kind,string>>({inclusions:"",exclusions:""});
   const [custom,setCustom]=useState<Record<Kind,string>>({inclusions:"",exclusions:""});
   const [itName,setItName]=useState("");
@@ -98,13 +109,29 @@ export default function QuotationDraftPage() {
   const [editing,setEditing]=useState<number|null>(null);
   const [presetName,setPresetName]=useState("");
   const preview=useRef<HTMLDivElement>(null);
+  function resetRecord(){setActiveId(null);setQuoteStatus("Draft");}
+  function saveQuote(){
+    if(!q.title.trim()){setStatus("Enter a quotation title before saving.");return;}
+    const record:SavedQuote={id:activeId||crypto.randomUUID(),service,quote:structuredClone(q),status:quoteStatus,updated:new Date().toISOString()};
+    const next=activeId?history.map(x=>x.id===activeId?record:x):[record,...history];
+    if(activeId&&!history.some(x=>x.id===activeId)){setStatus("Saved quotation no longer exists. Start a new quotation or duplicate an existing record.");return;}
+    if(saveHistory(next)){setActiveId(record.id);setStatus("Quotation snapshot saved in this browser.");}else setStatus("Browser storage unavailable; quotation not saved.");
+  }
+  function openQuote(record:SavedQuote,duplicate=false){
+    if(!window.confirm("Replace the current editor contents? Unsaved edits will be discarded."))return;
+    setService(record.service);setQ({...structuredClone(record.quote),...(duplicate?{reference:"",issued:""}:{})});
+    setActiveId(duplicate?null:record.id);setQuoteStatus(duplicate?"Draft":record.status);
+    setNewItems({inclusions:"",exclusions:""});setCustom({inclusions:"",exclusions:""});setEditing(null);setItName("");setItDays([{route:"",activities:""}]);setPresetName("");setTab("builder");
+    setStatus(duplicate?"Copied to a new unsaved draft. Review dates, rates and client information.":"Saved snapshot opened. Changes will not affect history until saved.");
+  }
   function changeService(next:Service) {
     if(next===service)return;
     if(!window.confirm("Switch service? The current unsaved quotation and editor changes will be cleared. Saved libraries will remain."))return;
-    setService(next);setQ(structuredClone(blank));setStatus("");setNewItems({inclusions:"",exclusions:""});setCustom({inclusions:"",exclusions:""});setItName("");setItDays([{route:"",activities:""}]);setEditing(null);setPresetName("");
+    resetRecord();setService(next);setQ(structuredClone(blank));setStatus("");setNewItems({inclusions:"",exclusions:""});setCustom({inclusions:"",exclusions:""});setItName("");setItDays([{route:"",activities:""}]);setEditing(null);setPresetName("");
   }
   function loadSample() {
-    setQ(service==="tour"?{...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"}:{...structuredClone(blank),...structuredClone(demoQuotes[service])});
+    if(!window.confirm("Replace the current editor contents?"))return;
+    resetRecord();setQ(service==="tour"?{...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"}:{...structuredClone(blank),...structuredClone(demoQuotes[service])});
     setStatus(service==="tour"?"Loaded the supplied Boracay sample. Verify dates and rates before use.":"Loaded a fictional example for review. No actual MET prices supplied.");
   }
   function persist(next:Library) {
@@ -141,16 +168,19 @@ export default function QuotationDraftPage() {
   return <div className={styles.page}>
     <Breadcrumb/>
     <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} disabled={tab!=="builder"} onClick={printQuote}>Print / Save PDF</button></div>
-    <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries are stored only in this browser; no live rates, authentication, approvals, bank details or shared database. Do not issue these drafts to clients.</div>
+    <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries and quotation snapshots are stored only in this browser; no live rates, authentication, approvals, bank details or shared database. Do not issue these drafts to clients.</div>
     <section className={styles.panel}><h2>Service type</h2><p className={styles.muted}>Select the service to adapt the form, content library and PDF. Fields are proposed for MET review.</p><div className={styles.serviceGrid}>{(Object.keys(services) as Service[]).map(s=><button key={s} aria-pressed={s===service} onClick={()=>changeService(s)}>{services[s].label}</button>)}</div></section>
-    <div className={styles.tabs}><button aria-pressed={tab==="builder"} onClick={()=>setTab("builder")}>Create quotation</button><button aria-pressed={tab==="library"} onClick={()=>setTab("library")}>Quotation library</button></div>
+    <div className={styles.tabs}><button aria-pressed={tab==="builder"} onClick={()=>setTab("builder")}>Create quotation</button><button aria-pressed={tab==="library"} onClick={()=>setTab("library")}>Quotation library</button><button aria-pressed={tab==="history"} onClick={()=>setTab("history")}>Quotation history ({history.length})</button></div>
     <p role="status" className={styles.muted}>{status}</p>
-    {tab==="library"?<div className={styles.stack}>
+    {tab==="history"?<section className={styles.panel}><div className={styles.line}><h2>Quotation monitoring</h2><span className={styles.eyebrow}>LOCAL DEMO</span></div><p className={styles.muted}>Saved snapshots are separate from reusable presets. Statuses are proposed labels only; no quotation is actually sent, accepted or approved by the portal.</p><div className={styles.two}><Field label="Search title, client or reference" value={historyQuery} onChange={setHistoryQuery}/><label className={styles.field}><span>Status</span><select value={historyFilter} onChange={e=>setHistoryFilter(e.target.value)}>{["All statuses",...quoteStatuses].map(x=><option key={x}>{x}</option>)}</select></label><label className={styles.field}><span>Form type</span><select value={historyService} onChange={e=>setHistoryService(e.target.value)}><option>All types</option>{(Object.keys(services) as Service[]).map(x=><option key={x} value={x}>{services[x].label}</option>)}</select></label></div>
+    {history.filter(x=>(historyFilter==="All statuses"||x.status===historyFilter)&&(historyService==="All types"||x.service===historyService)&&[x.quote.title,x.quote.client,x.quote.reference].join(" ").toLowerCase().includes(historyQuery.toLowerCase())).sort((a,b)=>b.updated.localeCompare(a.updated)).map(x=><div className={styles.item} key={x.id}><div className={styles.line}><div><strong>{x.quote.title}</strong><p className={styles.muted}>{services[x.service].label} · {x.quote.reference||"No reference"} · {x.quote.client||"No client"} · {x.status}</p><small>Saved {new Date(x.updated).toLocaleString()}</small></div><div className={styles.actions}><button onClick={()=>openQuote(x)}>Open / edit</button><button onClick={()=>openQuote(x,true)}>Duplicate</button><button onClick={()=>{if(window.confirm("Remove this local quotation snapshot?")){if(saveHistory(history.filter(y=>y.id!==x.id))){if(activeId===x.id)resetRecord();setStatus("Snapshot removed.");}else setStatus("Unable to remove snapshot.");}}}>Remove</button></div></div></div>)}
+    {!history.some(x=>(historyFilter==="All statuses"||x.status===historyFilter)&&(historyService==="All types"||x.service===historyService)&&[x.quote.title,x.quote.client,x.quote.reference].join(" ").toLowerCase().includes(historyQuery.toLowerCase()))&&<p className={styles.muted}>No matching saved quotations. Create a quotation and save a snapshot.</p>}</section>:tab==="library"?<div className={styles.stack}>
       <section className={styles.panel}><h2>Reusable inclusions &amp; exclusions · {config.label}</h2><p className={styles.muted}>Add once, select whenever needed. Removing a library entry does not change a draft already using it.</p><div className={styles.two}>{(["inclusions","exclusions"] as const).map(k=><div key={k} className={styles.stack}><h3>{k==="inclusions"?"Inclusions":"Exclusions"}</h3>{library[k].map((x,i)=><div className={styles.line} key={i}><span>{x}</span><button onClick={()=>persist({...library,[k]:library[k].filter((_,j)=>j!==i)})}>Remove</button></div>)}<Field label="New entry" value={newItems[k]} onChange={v=>setNewItems(old=>({...old,[k]:v}))}/><button onClick={()=>addLibrary(k)}>+ Add to library</button></div>)}</div></section>
       {config.itinerary&&<section className={styles.panel}><h2>Itinerary templates</h2>{library.itineraries.map((x,i)=><div className={styles.line} key={i}><span>{x.name} · {x.days.length} days</span><div className={styles.actions}><button onClick={()=>{setEditing(i);setItName(x.name);setItDays(structuredClone(x.days));}}>Edit</button><button onClick={()=>{persist({...library,itineraries:library.itineraries.filter((_,j)=>j!==i)});setEditing(null);setItName("");setItDays([{route:"",activities:""}]);}}>Remove</button></div></div>)}<Field label="Template name" value={itName} onChange={setItName}/><Days days={itDays} onChange={setItDays}/><div className={styles.actions}><button className={styles.primary} onClick={saveItinerary}>{editing===null?"Save new itinerary":"Update itinerary"}</button>{editing!==null&&<button onClick={()=>{setEditing(null);setItName("");setItDays([{route:"",activities:""}]);}}>Cancel edit</button>}</div></section>}
-      <section className={styles.panel}><h2>Saved quotation presets</h2><p className={styles.muted}>Save a reusable combination from the builder. Client fields, dates and prices are not saved to presets.</p>{library.presets.map((x,i)=><div className={styles.line} key={i}><span>{x.name}</span><div className={styles.actions}><button onClick={()=>{setQ(fromPreset(x.data));setTab("builder");}}>Use preset</button><button onClick={()=>persist({...library,presets:library.presets.filter((_,j)=>j!==i)})}>Remove</button></div></div>)}</section>
+      <section className={styles.panel}><h2>Saved quotation presets</h2><p className={styles.muted}>Save a reusable combination from the builder. Client fields, dates and prices are not saved to presets.</p>{library.presets.map((x,i)=><div className={styles.line} key={i}><span>{x.name}</span><div className={styles.actions}><button onClick={()=>{if(window.confirm("Replace the current editor contents?")){resetRecord();setQ(fromPreset(x.data));setTab("builder");}}}>Use preset</button><button onClick={()=>persist({...library,presets:library.presets.filter((_,j)=>j!==i)})}>Remove</button></div></div>)}</section>
     </div>:<div className={styles.columns}><div className={styles.stack}>
-      <section className={styles.panel}><h2>Start quotation</h2><div className={styles.actions}><button onClick={()=>setQ(structuredClone(blank))}>Blank quotation</button><button onClick={loadSample}>{service==="tour"?"Load Boracay sample":"Load fictional example"}</button></div><label className={styles.field}><span>Apply a saved preset (replaces current draft)</span><select value="" onChange={e=>{if(e.target.value!=="")setQ(fromPreset(library.presets[Number(e.target.value)].data));}}><option value="">Choose preset…</option>{library.presets.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label></section>
+      <section className={styles.panel}><h2>Start quotation</h2><div className={styles.actions}><button onClick={()=>{if(window.confirm("Replace the current editor contents?")){resetRecord();setQ(structuredClone(blank));}}}>Blank quotation</button><button onClick={loadSample}>{service==="tour"?"Load Boracay sample":"Load fictional example"}</button></div><label className={styles.field}><span>Apply a saved preset (replaces current draft)</span><select value="" onChange={e=>{if(e.target.value!==""&&window.confirm("Replace the current editor contents?")){resetRecord();setQ(fromPreset(library.presets[Number(e.target.value)].data));}}}><option value="">Choose preset…</option>{library.presets.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label></section>
+      <section className={styles.panel}><h2>Save quotation snapshot</h2><p className={styles.muted}>{activeId?"Editing an existing saved quotation.":"New unsaved quotation."}</p><label className={styles.field}><span>Review status</span><select value={quoteStatus} onChange={e=>setQuoteStatus(e.target.value as QuoteStatus)}>{quoteStatuses.map(x=><option key={x}>{x}</option>)}</select></label><button className={styles.primary} onClick={saveQuote}>{activeId?"Update saved quotation":"Save new quotation"}</button></section>
       <section className={styles.panel}><h2>Client information</h2><div className={styles.two}>{f("Client name","client")}{f("Email","email")}{f("Contact number","phone")}{f("CRM reference","reference")}{f("Date issued","issued")}</div></section>
       <section className={styles.panel}><h2>{config.label} details</h2><div className={styles.two}>{f(isTourLike(service)?"Tour name":"Quotation title","title")}{isTourLike(service)&&<>{f("Travel dates","dates")}{f("Destination","destination")}{f("Package type / plan","packageType")}{f("Meeting point","meeting")}{f("Tour coverage","coverage")}</>}{config.fields.map(label=><Field key={label} label={label} value={q.extra[label]||""} onChange={v=>update("extra",{...q.extra,[label]:v})}/>)}{f(config.priceLabel,"price")}</div><p className={styles.muted}>Enter the selling price manually. No supplier-rate or tax calculations are performed.</p></section>
       {config.itinerary&&<section className={styles.panel}><h2>Itinerary</h2><label className={styles.field}><span>Apply itinerary template (replaces current days)</span><select value="" onChange={e=>{if(e.target.value!=="")update("days",structuredClone(library.itineraries[Number(e.target.value)].days));}}><option value="">Choose template…</option>{library.itineraries.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label><Days days={q.days} onChange={v=>update("days",v)}/></section>}
