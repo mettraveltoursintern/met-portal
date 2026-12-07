@@ -9,6 +9,8 @@ import {
   ChevronRight,
   FileText,
   Headphones,
+  LayoutGrid,
+  List,
   Megaphone,
   ShoppingCart,
   Users,
@@ -64,7 +66,10 @@ function formatDate(iso: string) {
   });
 }
 
+type ViewMode = "table" | "tile";
+
 export default function JobDescriptionsPage() {
+  const [view, setView] = useState<ViewMode>("table");
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
@@ -167,64 +172,119 @@ export default function JobDescriptionsPage() {
             </option>
           ))}
         </FilterSelect>
+        <div className={styles.viewToggle} role="group" aria-label="Switch view">
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "table" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("table")}
+            aria-label="Table view"
+            aria-pressed={view === "table"}
+          >
+            <List size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("tile")}
+            aria-label="Tile view"
+            aria-pressed={view === "tile"}
+          >
+            <LayoutGrid size={15} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <div className={styles.content}>
         <div className={styles.main}>
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Job Title</th>
-                  <th>Department</th>
-                  <th>Employment Type</th>
-                  <th>Status</th>
-                  <th>Last Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((job) => {
-                  const visual = jobVisuals[job.id] ?? jobVisuals["travel-consultant"];
-                  const Icon = visual.icon;
-                  return (
-                    <tr
-                      key={job.id}
-                      className={`${styles.row} ${selectedId === job.id ? styles.rowSelected : ""}`}
-                      onClick={() => setSelectedId(job.id)}
-                    >
-                      <td>
-                        <div className={styles.titleCell}>
-                          <span
-                            className={styles.jobIcon}
-                            style={{ background: visual.tint, color: visual.color }}
-                            aria-hidden="true"
-                          >
-                            <Icon size={17} />
-                          </span>
-                          <span>
-                            <span className={styles.jobTitle}>{job.title}</span>
-                            <span className={styles.jobSummary}>{job.summary}</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <Badge>{job.department}</Badge>
-                      </td>
-                      <td className={styles.muted}>{job.employmentType}</td>
-                      <td>
-                        <Badge tone={statusTone[job.status]}>{statusLabel[job.status]}</Badge>
-                      </td>
-                      <td className={styles.muted}>{formatDate(job.lastUpdated)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          {view === "table" ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Job Title</th>
+                    <th>Department</th>
+                    <th>Employment Type</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((job) => {
+                    const visual = jobVisuals[job.id] ?? jobVisuals["travel-consultant"];
+                    const Icon = visual.icon;
+                    return (
+                      <tr
+                        key={job.id}
+                        className={`${styles.row} ${selectedId === job.id ? styles.rowSelected : ""}`}
+                        onClick={() => setSelectedId(job.id)}
+                      >
+                        <td>
+                          <div className={styles.titleCell}>
+                            <span
+                              className={styles.jobIcon}
+                              style={{ background: visual.tint, color: visual.color }}
+                              aria-hidden="true"
+                            >
+                              <Icon size={17} />
+                            </span>
+                            <span>
+                              <span className={styles.jobTitle}>{job.title}</span>
+                              <span className={styles.jobSummary}>{job.summary}</span>
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <Badge>{job.department}</Badge>
+                        </td>
+                        <td className={styles.muted}>{job.employmentType}</td>
+                        <td>
+                          <Badge tone={statusTone[job.status]}>{statusLabel[job.status]}</Badge>
+                        </td>
+                        <td className={styles.muted}>{formatDate(job.lastUpdated)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
 
-            {filtered.length === 0 && (
-              <p className={styles.empty}>No job descriptions match your filters.</p>
-            )}
-          </div>
+              {filtered.length === 0 && (
+                <p className={styles.empty}>No job descriptions match your filters.</p>
+              )}
+            </div>
+          ) : (
+            <div className={styles.cardGrid}>
+              {visible.map((job) => {
+                const visual = jobVisuals[job.id] ?? jobVisuals["travel-consultant"];
+                const Icon = visual.icon;
+                return (
+                  <article
+                    key={job.id}
+                    className={`${styles.card} ${selectedId === job.id ? styles.cardSelected : ""}`}
+                    onClick={() => setSelectedId(job.id)}
+                  >
+                    <div className={styles.cardThumb} style={{ background: visual.tint, color: visual.color }}>
+                      <Icon size={28} aria-hidden="true" />
+                    </div>
+                    <div className={styles.cardBody}>
+                      <div className={styles.cardTopRow}>
+                        <Badge>{job.department}</Badge>
+                        <Badge tone={statusTone[job.status]}>{statusLabel[job.status]}</Badge>
+                      </div>
+                      <h3 className={styles.cardTitle}>{job.title}</h3>
+                      <p className={styles.cardSummary}>{job.summary}</p>
+                      <div className={styles.cardMeta}>
+                        <span>{job.employmentType}</span>
+                        <span>Updated {formatDate(job.lastUpdated)}</span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+              {filtered.length === 0 && (
+                <p className={styles.empty}>No job descriptions match your filters.</p>
+              )}
+            </div>
+          )}
 
           {filtered.length > 0 && (
             <div className={styles.pagination}>

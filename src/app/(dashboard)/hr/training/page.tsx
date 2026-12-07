@@ -1,7 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Award, BarChart3, FileText, LayoutGrid, TriangleAlert, UserPlus, X } from "lucide-react";
+import {
+  Award,
+  BarChart3,
+  FileText,
+  GraduationCap,
+  LayoutGrid,
+  List,
+  Monitor,
+  ShieldCheck,
+  TriangleAlert,
+  UserPlus,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -48,10 +61,18 @@ function programTitle(programId: string) {
   return trainingPrograms.find((p) => p.id === programId)?.title ?? "—";
 }
 
+const categoryIcons: Record<string, LucideIcon> = {
+  "GDS & Reservations": Monitor,
+  "Onboarding & OJT": GraduationCap,
+  "Compliance & Coordination": ShieldCheck,
+};
+
 type Tab = "overview" | "programs" | "enrollments" | "certifications" | "reports";
+type ViewMode = "table" | "tile";
 
 export default function TrainingPage() {
   const [tab, setTab] = useState<Tab>("overview");
+  const [view, setView] = useState<ViewMode>("table");
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | TrainingStatus>("all");
@@ -221,43 +242,97 @@ export default function TrainingPage() {
                 </option>
               ))}
             </FilterSelect>
+            <div className={styles.viewToggle} role="group" aria-label="Switch view">
+              <button
+                type="button"
+                className={`${styles.viewBtn} ${view === "table" ? styles.viewBtnActive : ""}`}
+                onClick={() => setView("table")}
+                aria-label="Table view"
+                aria-pressed={view === "table"}
+              >
+                <List size={15} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
+                onClick={() => setView("tile")}
+                aria-label="Tile view"
+                aria-pressed={view === "tile"}
+              >
+                <LayoutGrid size={15} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className={styles.content}>
             <div className={styles.main}>
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Program</th>
-                      <th>Category</th>
-                      <th>Format</th>
-                      <th>Lead Trainer</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filtered.map((p) => (
-                      <tr
+              {view === "table" ? (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Program</th>
+                        <th>Category</th>
+                        <th>Format</th>
+                        <th>Lead Trainer</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.map((p) => (
+                        <tr
+                          key={p.id}
+                          className={`${styles.row} ${selectedId === p.id ? styles.rowSelected : ""}`}
+                          onClick={() => setSelectedId(p.id)}
+                        >
+                          <td className={styles.strong}>{p.title}</td>
+                          <td className={styles.muted}>{p.category}</td>
+                          <td className={styles.muted}>{p.format}</td>
+                          <td className={styles.muted}>{p.leadTrainer}</td>
+                          <td>
+                            <Badge tone={statusTone[p.status]}>{statusLabel[p.status]}</Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {filtered.length === 0 && (
+                    <p className={styles.empty}>No training programs match your filters.</p>
+                  )}
+                </div>
+              ) : (
+                <div className={styles.cardGrid}>
+                  {filtered.map((p) => {
+                    const Icon = categoryIcons[p.category] ?? GraduationCap;
+                    return (
+                      <article
                         key={p.id}
-                        className={`${styles.row} ${selectedId === p.id ? styles.rowSelected : ""}`}
+                        className={`${styles.card} ${selectedId === p.id ? styles.cardSelected : ""}`}
                         onClick={() => setSelectedId(p.id)}
                       >
-                        <td className={styles.strong}>{p.title}</td>
-                        <td className={styles.muted}>{p.category}</td>
-                        <td className={styles.muted}>{p.format}</td>
-                        <td className={styles.muted}>{p.leadTrainer}</td>
-                        <td>
-                          <Badge tone={statusTone[p.status]}>{statusLabel[p.status]}</Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {filtered.length === 0 && (
-                  <p className={styles.empty}>No training programs match your filters.</p>
-                )}
-              </div>
+                        <div className={styles.cardThumb}>
+                          <Icon size={28} aria-hidden="true" />
+                        </div>
+                        <div className={styles.cardBody}>
+                          <div className={styles.cardTopRow}>
+                            <Badge>{p.category}</Badge>
+                            <Badge tone={statusTone[p.status]}>{statusLabel[p.status]}</Badge>
+                          </div>
+                          <h3 className={styles.cardTitle}>{p.title}</h3>
+                          <p className={styles.cardSummary}>{p.leadTrainer}</p>
+                          <div className={styles.cardMeta}>
+                            <span>{p.format}</span>
+                            <span>{p.audience}</span>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                  {filtered.length === 0 && (
+                    <p className={styles.empty}>No training programs match your filters.</p>
+                  )}
+                </div>
+              )}
             </div>
 
             {selected && (

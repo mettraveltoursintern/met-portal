@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Mail, Phone, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, List, Mail, Phone, X } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -40,7 +40,10 @@ function formatDate(iso: string) {
   });
 }
 
+type ViewMode = "table" | "tile";
+
 export default function EmployeesPage() {
+  const [view, setView] = useState<ViewMode>("table");
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
@@ -143,58 +146,107 @@ export default function EmployeesPage() {
             </option>
           ))}
         </FilterSelect>
+        <div className={styles.viewToggle} role="group" aria-label="Switch view">
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "table" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("table")}
+            aria-label="Table view"
+            aria-pressed={view === "table"}
+          >
+            <List size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("tile")}
+            aria-label="Tile view"
+            aria-pressed={view === "tile"}
+          >
+            <LayoutGrid size={15} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <div className={styles.content}>
         <div className={styles.main}>
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Employee</th>
-                  <th>Position</th>
-                  <th>Department</th>
-                  <th>Employment Type</th>
-                  <th>Hire Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    className={`${styles.row} ${selectedId === emp.id ? styles.rowSelected : ""}`}
-                    onClick={() => setSelectedId(emp.id)}
-                  >
-                    <td>
-                      <div className={styles.nameCell}>
-                        <span className={styles.avatar} aria-hidden="true">
-                          {emp.name.charAt(0)}
-                        </span>
-                        <span>
-                          <span className={styles.name}>{emp.name}</span>
-                          <span className={styles.workEmail}>{emp.workEmail}</span>
-                        </span>
-                      </div>
-                    </td>
-                    <td className={styles.muted}>{emp.position}</td>
-                    <td>
-                      <Badge>{emp.department}</Badge>
-                    </td>
-                    <td className={styles.muted}>{emp.employmentType}</td>
-                    <td className={styles.muted}>{formatDate(emp.hireDate)}</td>
-                    <td>
-                      <Badge tone={statusTone[emp.status]}>{statusLabel[emp.status]}</Badge>
-                    </td>
+          {view === "table" ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Position</th>
+                    <th>Department</th>
+                    <th>Employment Type</th>
+                    <th>Hire Date</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {visible.map((emp) => (
+                    <tr
+                      key={emp.id}
+                      className={`${styles.row} ${selectedId === emp.id ? styles.rowSelected : ""}`}
+                      onClick={() => setSelectedId(emp.id)}
+                    >
+                      <td>
+                        <div className={styles.nameCell}>
+                          <span className={styles.avatar} aria-hidden="true">
+                            {emp.name.charAt(0)}
+                          </span>
+                          <span>
+                            <span className={styles.name}>{emp.name}</span>
+                            <span className={styles.workEmail}>{emp.workEmail}</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td className={styles.muted}>{emp.position}</td>
+                      <td>
+                        <Badge>{emp.department}</Badge>
+                      </td>
+                      <td className={styles.muted}>{emp.employmentType}</td>
+                      <td className={styles.muted}>{formatDate(emp.hireDate)}</td>
+                      <td>
+                        <Badge tone={statusTone[emp.status]}>{statusLabel[emp.status]}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-            {filtered.length === 0 && (
-              <p className={styles.empty}>No employees match your filters.</p>
-            )}
-          </div>
+              {filtered.length === 0 && (
+                <p className={styles.empty}>No employees match your filters.</p>
+              )}
+            </div>
+          ) : (
+            <div className={styles.cardGrid}>
+              {visible.map((emp) => (
+                <article
+                  key={emp.id}
+                  className={`${styles.card} ${selectedId === emp.id ? styles.cardSelected : ""}`}
+                  onClick={() => setSelectedId(emp.id)}
+                >
+                  <span className={styles.cardAvatar} aria-hidden="true">
+                    {emp.name.charAt(0)}
+                  </span>
+                  <div className={styles.cardName}>{emp.name}</div>
+                  <div className={styles.cardPosition}>{emp.position}</div>
+                  <div className={styles.cardBadgeRow}>
+                    <Badge>{emp.department}</Badge>
+                    <Badge tone={statusTone[emp.status]}>{statusLabel[emp.status]}</Badge>
+                  </div>
+                  <div className={styles.cardMeta}>
+                    <span>{emp.employmentType}</span>
+                    <span>Hired {formatDate(emp.hireDate)}</span>
+                  </div>
+                </article>
+              ))}
+              {filtered.length === 0 && (
+                <p className={styles.empty}>No employees match your filters.</p>
+              )}
+            </div>
+          )}
 
           {filtered.length > 0 && (
             <div className={styles.pagination}>

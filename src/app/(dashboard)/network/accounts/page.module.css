@@ -51,7 +51,41 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-sm);
+}
+
+.viewToggle {
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.viewBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: var(--bg);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.viewBtn + .viewBtn {
+  border-left: 1px solid var(--border-control);
+}
+
+.viewBtn:hover {
+  background: var(--surface-muted);
+}
+
+.viewBtnActive {
+  background: var(--brand-soft);
+  color: var(--brand-action);
 }
 
 
@@ -160,6 +194,89 @@
   color: var(--text-muted);
   text-align: center;
   padding: var(--space-xxl) 0;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-md);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg) var(--space-md);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--border-control);
+  box-shadow: 0 4px 12px rgba(17, 20, 28, 0.06);
+}
+
+.cardSelected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.cardAvatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--brand-soft);
+  color: var(--brand-action);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+}
+
+.cardName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cardBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: var(--space-xs);
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-xs);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--border);
+  width: 100%;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cardDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border);
+  width: 100%;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  text-align: left;
 }
 
 @media (max-width: 700px) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Briefcase, ChevronLeft, ChevronRight, TriangleAlert, X } from "lucide-react";
+import { Briefcase, ChevronLeft, ChevronRight, LayoutGrid, List, TriangleAlert, X } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -50,9 +50,11 @@ function formatDate(iso: string) {
 }
 
 type Tab = "openings" | "applicants" | "interviews";
+type ViewMode = "table" | "tile";
 
 export default function RecruitmentPage() {
   const [tab, setTab] = useState<Tab>("openings");
+  const [view, setView] = useState<ViewMode>("table");
 
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
@@ -226,54 +228,112 @@ export default function RecruitmentPage() {
                 </option>
               ))}
             </FilterSelect>
+            <div className={styles.viewToggle} role="group" aria-label="Switch view">
+              <button
+                type="button"
+                className={`${styles.viewBtn} ${view === "table" ? styles.viewBtnActive : ""}`}
+                onClick={() => setView("table")}
+                aria-label="Table view"
+                aria-pressed={view === "table"}
+              >
+                <List size={15} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
+                onClick={() => setView("tile")}
+                aria-label="Tile view"
+                aria-pressed={view === "tile"}
+              >
+                <LayoutGrid size={15} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className={styles.content}>
             <div className={styles.main}>
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Job Opening</th>
-                      <th>Department</th>
-                      <th>Applicants</th>
-                      <th>Status</th>
-                      <th>Posted On</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((job) => {
-                      const applicantCount = candidates.filter(
-                        (c) => c.jobOpeningId === job.id,
-                      ).length;
-                      return (
-                        <tr
-                          key={job.id}
-                          className={`${styles.row} ${selectedId === job.id ? styles.rowSelected : ""}`}
-                          onClick={() => setSelectedId(job.id)}
-                        >
-                          <td className={styles.strong}>
+              {view === "table" ? (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Job Opening</th>
+                        <th>Department</th>
+                        <th>Applicants</th>
+                        <th>Status</th>
+                        <th>Posted On</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visible.map((job) => {
+                        const applicantCount = candidates.filter(
+                          (c) => c.jobOpeningId === job.id,
+                        ).length;
+                        return (
+                          <tr
+                            key={job.id}
+                            className={`${styles.row} ${selectedId === job.id ? styles.rowSelected : ""}`}
+                            onClick={() => setSelectedId(job.id)}
+                          >
+                            <td className={styles.strong}>
+                              {job.title}
+                              {job.urgency === "urgent" && <Badge tone="attention">Urgent</Badge>}
+                            </td>
+                            <td>
+                              <Badge>{job.department}</Badge>
+                            </td>
+                            <td className={styles.muted}>{applicantCount}</td>
+                            <td>
+                              <Badge tone={statusTone[job.status]}>{statusLabel[job.status]}</Badge>
+                            </td>
+                            <td className={styles.muted}>{formatDate(job.postedDate)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+
+                  {filtered.length === 0 && (
+                    <p className={styles.empty}>No job openings match your filters.</p>
+                  )}
+                </div>
+              ) : (
+                <div className={styles.cardGrid}>
+                  {visible.map((job) => {
+                    const applicantCount = candidates.filter(
+                      (c) => c.jobOpeningId === job.id,
+                    ).length;
+                    return (
+                      <article
+                        key={job.id}
+                        className={`${styles.card} ${selectedId === job.id ? styles.cardSelected : ""}`}
+                        onClick={() => setSelectedId(job.id)}
+                      >
+                        <div className={styles.cardThumb}>
+                          <Briefcase size={28} aria-hidden="true" />
+                        </div>
+                        <div className={styles.cardBody}>
+                          <div className={styles.cardTopRow}>
+                            <Badge>{job.department}</Badge>
+                            <Badge tone={statusTone[job.status]}>{statusLabel[job.status]}</Badge>
+                          </div>
+                          <h3 className={styles.cardTitle}>
                             {job.title}
                             {job.urgency === "urgent" && <Badge tone="attention">Urgent</Badge>}
-                          </td>
-                          <td>
-                            <Badge>{job.department}</Badge>
-                          </td>
-                          <td className={styles.muted}>{applicantCount}</td>
-                          <td>
-                            <Badge tone={statusTone[job.status]}>{statusLabel[job.status]}</Badge>
-                          </td>
-                          <td className={styles.muted}>{formatDate(job.postedDate)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-
-                {filtered.length === 0 && (
-                  <p className={styles.empty}>No job openings match your filters.</p>
-                )}
-              </div>
+                          </h3>
+                          <div className={styles.cardMeta}>
+                            <span>{applicantCount} applicants</span>
+                            <span>Posted {formatDate(job.postedDate)}</span>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                  {filtered.length === 0 && (
+                    <p className={styles.empty}>No job openings match your filters.</p>
+                  )}
+                </div>
+              )}
 
               {filtered.length > 0 && (
                 <div className={styles.pagination}>
