@@ -102,7 +102,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Settings",
     icon: "settings",
-    links: [{ label: "Directory", href: "/settings" }],
+    links: [{ label: "Directory", href: "/settings" }, { label: "Users & Positions", href: "/settings/team" }],
   },
 ];
 
