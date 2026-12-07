@@ -9,3 +9,5 @@ export const useOrders=()=>useDemoRecords("met-demo-purchase-orders-v1",empty);
 export const useCashEntries=()=>useDemoRecords("met-demo-petty-cash-v1",cash);
 export const useLiquidations=()=>useDemoRecords("met-demo-liquidations-v1",liquid);
 export const receivedQty=(orders:DemoRow[],assetId:string)=>orders.filter(o=>o.assetId===assetId&&o.status==="Received").reduce((n,o)=>n+Number(o.quantity),0);
+
+export const useBookingDocuments=(kind:number)=>useDemoRecords("met-demo-booking-documents-v1-"+kind,empty);
