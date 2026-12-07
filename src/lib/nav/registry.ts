@@ -90,6 +90,7 @@ export const navGroups: NavGroup[] = [
       { label: "Quotation Builder (Draft)", href: "/quotation-draft" },
       { label: "Booking & Proposal Forms", href: "/booking-documents" },
       { label: "Budgets", href: "/budgets" },
+      { label: "Operational Reports", href: "/operational-reports" },
     ],
   },
   {
