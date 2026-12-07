@@ -40,7 +40,7 @@ create unique index account_directory_email on public.account_directory(lower(em
 create function met_private.sync_account() returns trigger language plpgsql security definer set search_path='' as $$
 begin
  if new.email is not null then
-  insert into public.account_directory(user_id,email) values(new.id,new.email)
+  insert into public.account_directory(user_id,email) values(new.id,lower(new.email))
   on conflict(user_id) do update set email=excluded.email;
   update public.memberships set email=new.email where user_id=new.id;
  else
@@ -50,7 +50,7 @@ begin
 end; $$;
 revoke all on function met_private.sync_account() from public,anon,authenticated;
 create trigger met_sync_account after insert or update of email on auth.users for each row execute function met_private.sync_account();
-insert into public.account_directory(user_id,email) select id,email from auth.users where email is not null;
+insert into public.account_directory(user_id,email) select id,lower(email) from auth.users where email is not null;
 
 -- Private security-definer lookups prevent recursive membership RLS. Each uses caller identity.
 create function met_private.is_member(org uuid) returns boolean language sql stable security definer set search_path='' as $$
@@ -82,7 +82,7 @@ commit;
 
 -- Bootstrap separately in SQL editor AFTER creating the initial owner in Auth > Users.
 -- Replace values with MET-approved name and actual Auth user UUID; execute once.
--- with new_org as (insert into public.organizations(name) values ('MET Travel & Tours') returning id)
+-- with new_org as (insert into public.organizations(name) select 'MET Travel & Tours' from auth.users where id='REPLACE-WITH-AUTH-USER-UUID'::uuid and email is not null returning id)
 -- insert into public.memberships(organization_id,user_id,display_name,email,access_level)
 -- select new_org.id,u.id,'Owner display name',u.email,'owner' from new_org cross join auth.users u
 -- where u.id='REPLACE-WITH-AUTH-USER-UUID'::uuid and u.email is not null;
