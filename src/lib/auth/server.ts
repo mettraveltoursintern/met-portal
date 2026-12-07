@@ -15,8 +15,9 @@ export function adminClient(){
  if(!config||!key)throw new Error("Account provisioning not configured");
  return createClient(config.url,key,{auth:{autoRefreshToken:false,persistSession:false,detectSessionInUrl:false}});
 }
-export type Membership={organization_id:string;user_id:string;display_name:string;email:string;access_level:"owner"|"member";position_id:string|null;active:boolean};
+export type Membership={organization_id:string;user_id:string;display_name:string;email:string;access_level:"owner"|"member";active:boolean};
 export type Organization={id:string;name:string};
+export type MembershipPosition={organization_id:string;user_id:string;position_id:string};
 export type Position={id:string;organization_id:string;title:string;department:string};
 export async function requireWorkspace(){
  if(!authConfig())redirect("/login");
