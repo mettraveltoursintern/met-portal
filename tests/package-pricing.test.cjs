@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Node CommonJS test harness compiles the TypeScript engine in a temporary folder. */
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {execFileSync}=require("node:child_process");
