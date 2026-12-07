@@ -1,116 +1,100 @@
-/**
- * DEV FIXTURE — 16 Services Offered.
- *
- * Synthetic placeholder catalog for the UI-only milestone (master
- * brief section 9, step 2). This list mirrors the service names shown
- * in the generated UI reference (services-catalog.png), but per the
- * brief it is illustrative only — "do not fabricate the 16 official
- * services... get authoritative catalog from MET." Replace with the
- * real catalog once MET supplies it.
- */
-
-export interface Service {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-}
-
+/** Names transcribed from MET mockup pp. 9–11; category groupings are proposed, descriptions and assets await verified source materials. */
+export interface Service {id:string;title:string;description:string;category:string;profileUrl?:string;photoUrl?:string;archived?:boolean}
 export const services: Service[] = [
   {
-    id: "airline-ticketing",
-    title: "Airline Ticketing",
-    description: "Domestic and international flight reservations and ticketing.",
-    category: "Air & Ground",
+    "id": "immigration-consultancy",
+    "title": "Immigration Consultancy (Philippines)",
+    "category": "Immigration & Visa",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "hotel-reservations",
-    title: "Hotel Reservations",
-    description: "Room bookings for business and leisure travel.",
-    category: "Accommodation",
+    "id": "domestic-immigration",
+    "title": "Immigration Services (Domestic)",
+    "category": "Immigration & Visa",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "tour-packages",
-    title: "Tour Packages",
-    description: "Curated domestic and international tour programs.",
-    category: "Tours & Events",
+    "id": "international-visa",
+    "title": "Visa Services (International)",
+    "category": "Immigration & Visa",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "visa-assistance",
-    title: "Visa Assistance",
-    description: "Visa processing support and documentation.",
-    category: "Documentation",
+    "id": "vip-services",
+    "title": "VIP Services",
+    "category": "Travel Services",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "corporate-travel",
-    title: "Corporate Travel Management",
-    description: "End-to-end travel solutions for organizations.",
-    category: "Corporate & Consultancy",
+    "id": "tour-packages",
+    "title": "Holiday Packages",
+    "category": "Tours & Packages",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "mice-events",
-    title: "MICE & Events",
-    description: "Meetings, incentives, conferences, and exhibitions.",
-    category: "Tours & Events",
+    "id": "adventure-tours",
+    "title": "Adventure Tours",
+    "category": "Tours & Packages",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "educational-tours",
-    title: "Educational Tours",
-    description: "Customized learning and exposure trips for institutions.",
-    category: "Tours & Events",
+    "id": "educational-tours",
+    "title": "Educational Tours",
+    "category": "Tours & Packages",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "government-travel",
-    title: "Government Travel Services",
-    description: "Accredited travel services for government accounts.",
-    category: "Corporate & Consultancy",
+    "id": "land-arrangements",
+    "title": "Transportation Services",
+    "category": "Transport & Accommodation",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "cruise-bookings",
-    title: "Cruise Bookings",
-    description: "Reservations and packages for major cruise lines.",
-    category: "Tours & Events",
+    "id": "hotel-reservations",
+    "title": "Hotel & Resort Accommodation",
+    "category": "Transport & Accommodation",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "travel-insurance",
-    title: "Travel Insurance",
-    description: "Travel protection and comprehensive coverage.",
-    category: "Insurance",
+    "id": "airline-ticketing",
+    "title": "Flight Booking Services",
+    "category": "Transport & Accommodation",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "travel-documentation",
-    title: "Travel Documentation",
-    description: "Itinerary, travel requirements, and document assistance.",
-    category: "Documentation",
+    "id": "retail-merchandise",
+    "title": "Retail & Merchandise",
+    "category": "Other Services",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "land-arrangements",
-    title: "Land Arrangements",
-    description: "Airport transfers, car rentals, and ground transportation.",
-    category: "Air & Ground",
+    "id": "hr-solutions",
+    "title": "HR Solutions",
+    "category": "Other Services",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "destination-management",
-    title: "Destination Management",
-    description: "On-ground coordination and local arrangements.",
-    category: "Tours & Events",
+    "id": "cruise-bookings",
+    "title": "Cruise Booking",
+    "category": "Tours & Packages",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "cargo-support",
-    title: "Travel & Cargo Support",
-    description: "Coordination for travel-related cargo and special handling.",
-    category: "Air & Ground",
+    "id": "medical-tours",
+    "title": "Medical Tours",
+    "category": "Tours & Packages",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "consultancy",
-    title: "Consultancy Services",
-    description: "Travel, tourism, and operational advisory for organizations.",
-    category: "Corporate & Consultancy",
+    "id": "travel-insurance",
+    "title": "Travel Insurance",
+    "category": "Other Services",
+    "description": "Official description pending MET confirmation."
   },
   {
-    id: "custom-solutions",
-    title: "Customized Travel Solutions",
-    description: "Tailor-fit travel programs for unique client requirements.",
-    category: "Corporate & Consultancy",
-  },
+    "id": "student-training",
+    "title": "Student Training",
+    "category": "Other Services",
+    "description": "Official description pending MET confirmation."
+  }
 ];

@@ -1,115 +1,22 @@
 "use client";
-
-import { useMemo, useState } from "react";
-import { LayoutGrid, List } from "lucide-react";
+import { useState,type FormEvent } from "react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ServiceCard } from "@/components/data/ServiceCard";
-import { Badge } from "@/components/ui/Badge";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { FilterSelect } from "@/components/ui/FilterSelect";
-import { services } from "@/lib/fixtures/services";
-import styles from "./page.module.css";
-
-type ViewMode = "tile" | "table";
-
-export default function ServicesCatalogPage() {
-  const [view, setView] = useState<ViewMode>("tile");
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-
-  const categories = useMemo(
-    () => Array.from(new Set(services.map((s) => s.category))).sort(),
-    [],
-  );
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return services
-      .filter((s) => category === "all" || s.category === category)
-      .filter(
-        (s) =>
-          q === "" ||
-          s.title.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q),
-      );
-  }, [query, category]);
-
-  return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <div>
-        <h1 className={styles.title}>Services Offered</h1>
-        <p className={styles.description}>
-          MET Travel &amp; Tours&apos; core travel, tour, and consultancy services for corporate,
-          leisure, education, and government clients.
-        </p>
-      </div>
-
-      <div className={styles.toolbar}>
-        <SearchInput value={query} onChange={setQuery} placeholder="Search services…" />
-        <FilterSelect value={category} onChange={setCategory} label="Filter by category">
-          <option value="all">All Categories</option>
-          {categories.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </FilterSelect>
-        <div className={styles.viewToggle} role="group" aria-label="Switch view">
-          <button
-            type="button"
-            className={`${styles.viewBtn} ${view === "table" ? styles.viewBtnActive : ""}`}
-            onClick={() => setView("table")}
-            aria-label="Table view"
-            aria-pressed={view === "table"}
-          >
-            <List size={15} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
-            onClick={() => setView("tile")}
-            aria-label="Tile view"
-            aria-pressed={view === "tile"}
-          >
-            <LayoutGrid size={15} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <p className={styles.empty}>No services match your search.</p>
-      ) : view === "tile" ? (
-        <div className={styles.grid}>
-          {filtered.map((service, i) => (
-            <ServiceCard key={service.id} service={service} index={i} />
-          ))}
-        </div>
-      ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>Category</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((service) => (
-                <tr key={service.id}>
-                  <td className={styles.strong}>{service.title}</td>
-                  <td>
-                    <Badge>{service.category}</Badge>
-                  </td>
-                  <td className={styles.muted}>{service.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
+import { useServiceCatalog } from "@/lib/demo/master";
+import { safeExternalUrl } from "@/lib/demo/records";
+import type { Service } from "@/lib/fixtures/services";
+import base from "./page.module.css";
+import styles from "@/components/data/OperationalDraft.module.css";
+const blank={title:"",category:"",description:"",profileUrl:"",photoUrl:""};
+export default function ServicesCatalogPage(){
+ const [rows,save]=useServiceCatalog();const [query,setQuery]=useState("");const [category,setCategory]=useState("all");const [archived,setArchived]=useState(false);const [view,setView]=useState<"tile"|"table">("tile");const [edit,setEdit]=useState<string|null>(null);const [form,setForm]=useState(blank);const [message,setMessage]=useState("");
+ const categories=Array.from(new Set(rows.map(x=>x.category))).sort();
+ const visible=rows.filter(x=>(archived||!x.archived)&&(category==="all"||category===x.category)&&[x.title,x.description,x.category].join(" ").toLowerCase().includes(query.toLowerCase()));
+ function start(x?:Service){setEdit(x?.id||"new");setForm(x?{title:x.title,category:x.category,description:x.description,profileUrl:x.profileUrl||"",photoUrl:x.photoUrl||""}:blank);setMessage("");}
+ function submit(e:FormEvent){e.preventDefault();const title=form.title.trim(),category=form.category.trim();const profileUrl=form.profileUrl.trim()?safeExternalUrl(form.profileUrl.trim()):"",photoUrl=form.photoUrl.trim()?safeExternalUrl(form.photoUrl.trim()):"";if(!title||!category||profileUrl===null||photoUrl===null||rows.some(x=>x.id!==edit&&x.title.toLowerCase()===title.toLowerCase())){setMessage("Enter a unique service title, category and valid HTTPS URLs if supplied.");return;}const old=rows.find(x=>x.id===edit);const record:Service={id:old?.id||crypto.randomUUID(),title,category,description:form.description.trim(),profileUrl,photoUrl,archived:old?.archived||false};if(save(old?rows.map(x=>x.id===old.id?record:x):[...rows,record])){setEdit(null);setMessage("Sample service saved in this browser.");}else setMessage("Unable to save in this browser.");}
+ function actions(x:Service){return <div className={styles.actions}>{safeExternalUrl(x.profileUrl||"")&&<a href={safeExternalUrl(x.profileUrl||"")!} target="_blank" rel="noopener noreferrer">Profile PDF</a>}{safeExternalUrl(x.photoUrl||"")&&<a href={safeExternalUrl(x.photoUrl||"")!} target="_blank" rel="noopener noreferrer">Photo</a>}<button onClick={()=>start(x)}>Edit</button><button onClick={()=>setMessage(save(rows.map(r=>r.id===x.id?{...r,archived:!r.archived}:r))?"Service status updated.":"Unable to save.")}>{x.archived?"Restore":"Archive"}</button></div>;}
+ return <div className={styles.stack}><Breadcrumb/><div className={styles.header}><div><h1>Services Offered</h1><p>{rows.filter(x=>!x.archived).length} active service records · MET reference catalog</p></div><button className={styles.primary} onClick={()=>start()}>+ Add service</button></div><p className={styles.notice}>Reference names from mockup pages 9–11. Groupings and descriptions are provisional. Browser-local demo only; use public sample links, never confidential records. The five quotation form types remain separate from the broader service catalog.</p>
+ {edit&&<form className={styles.panel} onSubmit={submit}><h2>{edit==="new"?"Add service":"Edit service"}</h2><div className={styles.fields}><label>Service title<input value={form.title} required maxLength={150} onChange={e=>setForm(o=>({...o,title:e.target.value}))}/></label><label>Category<input list="service-categories" value={form.category} required maxLength={120} onChange={e=>setForm(o=>({...o,category:e.target.value}))}/><datalist id="service-categories">{categories.map(c=><option key={c} value={c}/>)}</datalist></label><label>Public profile PDF URL<input value={form.profileUrl} maxLength={2048} onChange={e=>setForm(o=>({...o,profileUrl:e.target.value}))}/></label><label>Public photo URL<input value={form.photoUrl} maxLength={2048} onChange={e=>setForm(o=>({...o,photoUrl:e.target.value}))}/></label></div><label>Description<textarea value={form.description} maxLength={2000} onChange={e=>setForm(o=>({...o,description:e.target.value}))}/></label><div className={styles.actions}><button className={styles.primary}>Save service</button><button type="button" onClick={()=>setEdit(null)}>Cancel</button></div></form>}
+ <p role="status" className={styles.muted}>{message}</p><div className={styles.fields}><label>Search services<input value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><label className={styles.check}><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/>Include archived services</label><div className={styles.actions}><button aria-pressed={view==="tile"} onClick={()=>setView("tile")}>Cards</button><button aria-pressed={view==="table"} onClick={()=>setView("table")}>Table</button></div></div>
+ {view==="tile"?<div className={base.grid}>{visible.map((x,i)=><div key={x.id} className={styles.stack}><ServiceCard service={x} index={i}/><small>{x.category}{x.archived?" · Archived":""}</small>{actions(x)}</div>)}</div>:<div className={styles.tableWrap}><table><thead><tr><th>Service</th><th>Category</th><th>Description</th><th>Actions</th></tr></thead><tbody>{visible.map(x=><tr key={x.id}><td>{x.title}{x.archived&&<small>Archived</small>}</td><td>{x.category}</td><td>{x.description}</td><td>{actions(x)}</td></tr>)}</tbody></table></div>}{!visible.length&&<p className={styles.empty}>No matching services.</p>}</div>;
 }
