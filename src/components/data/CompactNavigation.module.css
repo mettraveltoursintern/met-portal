@@ -1,0 +1,12 @@
+.tabs{display:flex;align-items:stretch;gap:20px;overflow-x:auto;max-width:100%;min-width:0;border-bottom:1px solid var(--border);scrollbar-width:thin}
+.tabs .tab{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;white-space:nowrap;width:auto;min-height:40px;padding:8px 2px 10px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--text-secondary);font-size:13px;font-weight:500;line-height:1.4;cursor:pointer}
+.tabs .tab:hover{background:transparent;color:var(--text)}
+.tabs .tab[aria-pressed=true]{background:transparent;color:var(--brand-action);border-bottom-color:var(--brand);font-weight:600}
+.tabs .tab:focus-visible{outline:2px solid var(--brand-action);outline-offset:-3px}
+.count{font-size:11px;line-height:1.5;font-weight:600;min-width:19px;padding:1px 6px;border-radius:999px;background:var(--surface-muted);color:var(--text-secondary);font-variant-numeric:tabular-nums;text-align:center}
+.metrics{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 22px;margin:0;padding:4px 0 10px;border-bottom:1px solid var(--border);min-width:0}
+.metric{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 7px;min-width:0;max-width:100%;font-size:13px;line-height:1.5}
+.metric dt{color:var(--text-secondary);font-size:12px;margin:0}
+.metric dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric .note{font-size:11px;font-weight:400;color:var(--text-secondary);flex-basis:100%}
+@media(max-width:650px){.tabs{gap:14px}.metrics{gap:6px 14px}.metric{font-size:12px}}
