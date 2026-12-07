@@ -22,29 +22,174 @@
   color: var(--text-secondary);
 }
 
-.primaryBtn {
+.headerActions {
+  flex: none;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.primaryBtn,
+.secondaryBtn {
   flex: none;
   display: inline-flex;
   align-items: center;
   height: 38px;
   padding: 0 var(--space-md);
-  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.primaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
 }
 
 .primaryBtn:hover {
   background: var(--brand-action);
 }
 
+.secondaryBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.secondaryBtn:hover {
+  background: var(--surface-muted);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-sm) var(--space-xs);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.isActive {
+  color: var(--brand-action);
+  border-bottom-color: var(--brand);
+  font-weight: 600;
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.banner svg {
+  flex: none;
+  color: var(--attention);
+  margin-top: 2px;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.overviewCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.categoryList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.categoryRow {
+  display: grid;
+  grid-template-columns: 160px 1fr 24px;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.categoryLabel {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.categoryBarTrack {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.categoryBarFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--brand);
+}
+
+.categoryCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+}
+
+.content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
 }
 
 .tableWrap {
@@ -78,12 +223,20 @@
   white-space: nowrap;
 }
 
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
 .row {
   cursor: pointer;
 }
 
 .row:hover td {
   background: var(--surface-muted);
+}
+
+.rowSelected td {
+  background: var(--brand-soft);
 }
 
 .strong {
@@ -95,38 +248,144 @@
   color: var(--text-secondary);
 }
 
-.chevron {
-  color: var(--text-muted);
-  transition: transform 0.15s ease;
-}
-
-.chevronOpen {
-  transform: rotate(180deg);
-  color: var(--brand);
-}
-
-.detailRow td {
-  background: var(--surface-muted);
-  white-space: normal;
-}
-
-.detail {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-xs) 0;
-  font-size: 13px;
-  color: var(--brand-action);
-}
-
 .empty {
   color: var(--text-muted);
   text-align: center;
   padding: var(--space-xxl) 0;
 }
 
+.reportsStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.panel {
+  position: relative;
+  flex: none;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.panelClose {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.panelClose:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.panelHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+  padding-top: var(--space-sm);
+}
+
+.panelName {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.panelMeta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xs);
+}
+
+.panelSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+
+.panelFields {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.panelFields div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.panelFields dt {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.panelFields dd {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+}
+
+.docBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--brand-action);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.docBtn:hover {
+  background: var(--surface-muted);
+}
+
+@media (max-width: 900px) {
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content {
+    flex-direction: column;
+  }
+
+  .panel {
+    width: 100%;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     flex-direction: column;
+  }
+
+  .categoryRow {
+    grid-template-columns: 110px 1fr 24px;
   }
 }
