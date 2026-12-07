@@ -1,43 +1,21 @@
-import { Download, Pencil } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { OrgChartNode } from "@/components/data/OrgChartNode";
-import { buildOrgTree } from "@/lib/org-chart";
-import { orgPositions } from "@/lib/fixtures/org-chart";
-import styles from "./page.module.css";
-
-export default function OrgChartPage() {
-  const roots = buildOrgTree(orgPositions);
-
-  return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Organizational Chart</h1>
-          <p className={styles.description}>
-            Official reporting structure of MET Travel &amp; Tours Corp.
-          </p>
-        </div>
-        <div className={styles.headerActions}>
-          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
-            <Download size={15} aria-hidden="true" />
-            Export PDF
-          </button>
-          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-            <Pencil size={15} aria-hidden="true" />
-            Update Chart
-          </button>
-        </div>
-      </div>
-
-      <div className={styles.chartCard}>
-        <ul className={styles.tree}>
-          {roots.map((root) => (
-            <OrgChartNode key={root.id} node={root} />
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
+"use client";
+import {useState} from "react";
+import {DemoRegister,opts,type DemoRow} from "@/components/data/DemoRegister";
+import {field,defaults,options} from "@/components/data/HrTools";
+import {useEmployees,useJobs,useReporting,ids,label} from "@/lib/demo/hr";
+import {OrgChartNode} from "@/components/data/OrgChartNode";
+import {buildOrgTree} from "@/lib/org-chart";
+import {orgPositions} from "@/lib/fixtures/org-chart";
+import styles from "@/components/data/OperationalDraft.module.css";
+import oldStyles from "./page.module.css";
+function wouldCycle(rows:DemoRow[]){const edges=new Map<string,string[]>();for(const r of rows){if(r.employeeId&&r.supervisorId)edges.set(r.employeeId,[...(edges.get(r.employeeId)||[]),r.supervisorId]);}const active=new Set<string>(),done=new Set<string>();function visit(id:string):boolean{if(active.has(id))return true;if(done.has(id))return false;active.add(id);if((edges.get(id)||[]).some(visit))return true;active.delete(id);done.add(id);return false;}return [...edges.keys()].some(visit);}
+function Hierarchy({rows,employees,jobs}:{rows:DemoRow[];employees:DemoRow[];jobs:DemoRow[]}){
+ const [query,setQuery]=useState("");const visible=employees.filter(e=>e.status!=="inactive");
+ const lookup=(id:string)=>visible.find(e=>e.id===id);
+ const valid=rows.filter(r=>lookup(r.employeeId)&&ids(lookup(r.employeeId)!.positions).includes(r.positionId)&&(!r.supervisorId||lookup(r.supervisorId)));
+ const roots=visible.filter(e=>!valid.some(r=>r.employeeId===e.id&&r.supervisorId));
+ function branch(e:DemoRow,ancestors:string[]):React.ReactNode{if(ancestors.includes(e.id))return null;const children=visible.filter(x=>valid.some(r=>r.employeeId===x.id&&r.supervisorId===e.id));return <li key={e.id}><strong>{e.name}</strong><small> · {ids(e.positions).map(p=>label(jobs,p,"title")).join(", ")||"Unassigned"}</small>{children.length>0&&<ul style={{marginLeft:22,marginTop:8}}>{children.map(x=>branch(x,[...ancestors,e.id]))}</ul>}</li>;}
+ return <section className={styles.panel}><h2>Live demo hierarchy</h2><p className={styles.muted}>Derived from active demo employees and valid reporting lines. Employees with multiple supervisors can appear under each supervisor. Unassigned employees are shown as roots; this is not an approved corporate hierarchy.</p><label>Find employee<input value={query} onChange={e=>setQuery(e.target.value)}/></label>{query.trim()?<ul>{visible.filter(e=>e.name.toLowerCase().includes(query.toLowerCase())).map(e=><li key={e.id}>{e.name}: {valid.filter(r=>r.employeeId===e.id).map(r=>label(jobs,r.positionId,"title")+" → "+(r.supervisorId?label(employees,r.supervisorId):"No supervisor")).join("; ")||"No reporting line"}</li>)}</ul>:<ul style={{paddingLeft:20,lineHeight:1.9}}>{roots.map(e=>branch(e,[]))}</ul>}{rows.length!==valid.length&&<p className={styles.notice}>Some reporting lines refer to inactive employees or removed positions. Review and edit those records below.</p>}</section>;
 }
+export default function Page(){const [rows,save]=useReporting();const [employees]=useEmployees();const [jobs]=useJobs();const fields=[field("employeeId","Employee",true,{options:options(employees.filter(e=>e.status!=="inactive"))}),field("positionId","Position held by employee",true,{options:jobs.map(j=>({value:j.id,label:j.title+" · "+j.department}))}),field("supervisorId","Reports to (optional for top-level)",false,{options:options(employees.filter(e=>e.status!=="inactive"))}),field("relationship","Relationship",true,{options:opts(["Direct","Functional","Project","Other"])}),field("notes","Notes",false,{type:"textarea"})];
+return <DemoRegister title="Organizational Chart" description="Maintain position-specific reporting relationships." addLabel="Add Reporting Line" rows={rows} save={save} fields={fields} defaults={defaults(fields,{relationship:"Direct"})} filters={[{key:"employeeId",label:"Employee",options:options(employees)},{key:"relationship",label:"Relationship"}]} transform={(x,k)=>k==="employeeId"?{...x,positionId:"",supervisorId:""}:x} validate={(x,all)=>{const e=employees.find(e=>e.id===x.employeeId&&e.status!=="inactive");if(!e||!ids(e.positions).includes(x.positionId))return "Select a position assigned to this employee.";if(x.supervisorId&&(x.supervisorId===x.employeeId||!employees.some(e=>e.id===x.supervisorId&&e.status!=="inactive")))return "Select a different active supervisor.";if(all.some(y=>y.id!==x.id&&y.employeeId===x.employeeId&&y.positionId===x.positionId&&y.supervisorId===x.supervisorId&&y.relationship===x.relationship))return "Reporting line already exists.";if(wouldCycle([...all.filter(y=>y.id!==x.id),x]))return "Reporting line would create a circular hierarchy.";return undefined;}} columns={[{label:"Employee",render:x=>label(employees,x.employeeId)},{label:"Position",render:x=>label(jobs,x.positionId,"title")},{label:"Supervisor",render:x=>x.supervisorId?label(employees,x.supervisorId):"Top level"},{label:"Relationship",render:x=>x.relationship},{label:"Notes",render:x=>x.notes||"—"}]} recordAction={x=><button onClick={()=>{if(window.confirm("Remove this sample reporting line?")&&!save(rows.filter(r=>r.id!==x.id)))window.alert("Could not save.");}}>Remove</button>} extra={<><Hierarchy rows={rows} employees={employees} jobs={jobs}/><details className={styles.panel}><summary>Original reference chart (read-only)</summary><div className={oldStyles.chartCard} style={{overflow:"auto"}}><ul className={oldStyles.tree}>{buildOrgTree(orgPositions).map(root=><OrgChartNode key={root.id} node={root}/>)}</ul></div></details></>} notice="Reporting lines are independent of system permissions. The original chart is preserved for comparison; external partners remain in that reference until their data model is confirmed."/>;}
