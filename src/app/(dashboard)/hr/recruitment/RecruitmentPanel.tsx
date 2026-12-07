@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Briefcase, ChevronLeft, ChevronRight, LayoutGrid, List, TriangleAlert, X } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -52,7 +51,7 @@ function formatDate(iso: string) {
 type Tab = "openings" | "applicants" | "interviews";
 type ViewMode = "table" | "tile";
 
-export default function RecruitmentPage() {
+export function RecruitmentPanel() {
   const [tab, setTab] = useState<Tab>("openings");
   const [view, setView] = useState<ViewMode>("table");
 
@@ -108,26 +107,7 @@ export default function RecruitmentPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Recruitment</h1>
-          <p className={styles.description}>
-            Manage job openings, track candidates, and streamline the hiring process.
-          </p>
-        </div>
-        <div className={styles.headerActions}>
-          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
-            Export
-          </button>
-          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-            + Create Job Opening
-          </button>
-        </div>
-      </div>
-
+    <>
       <div className={styles.banner}>
         <TriangleAlert size={16} aria-hidden="true" />
         Candidate pipeline and interview tracking are proposed extensions, not yet confirmed with
@@ -537,6 +517,6 @@ export default function RecruitmentPage() {
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }

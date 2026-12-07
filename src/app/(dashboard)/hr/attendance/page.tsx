@@ -1,7 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { BarChart3, Calendar, ChevronDown, ChevronUp, Layers, LayoutGrid, Plane } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  BarChart3,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Layers,
+  LayoutGrid,
+  Plane,
+} from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -45,10 +54,31 @@ function formatDateShort(iso: string) {
   return new Date(iso).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
 }
 
+function greetingFor(hour: number) {
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+// Placeholder for the signed-in user — matches the "JD" avatar in the
+// topbar (master brief: no auth/backend yet in this UI-only milestone).
+const currentUserName = "J. Dela Cruz";
+
 type Tab = "overview" | "attendance" | "requests" | "balances" | "reports";
 
 export default function AttendancePage() {
   const [tab, setTab] = useState<Tab>("overview");
+  // Starts null — reading the clock must happen client-side (in an
+  // effect), not during prerender, since this page can be statically
+  // exported.
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- first paint of the clock, not a cascading update
+    setNow(new Date());
+    const interval = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(interval);
+  }, []);
 
   const [attQuery, setAttQuery] = useState("");
   const [attDepartment, setAttDepartment] = useState("all");
@@ -90,6 +120,12 @@ export default function AttendancePage() {
     [],
   );
 
+  const todaySnapshot = useMemo(() => {
+    const counts = { present: 0, late: 0, absent: 0 };
+    for (const log of attendanceLogs) counts[log.status] += 1;
+    return counts;
+  }, []);
+
   const departmentReport = useMemo(() => {
     const byDept = new Map<string, { present: number; late: number; absent: number }>();
     for (const log of attendanceLogs) {
@@ -120,6 +156,23 @@ export default function AttendancePage() {
           </button>
         </div>
       </div>
+
+      {now && (
+        <div className={styles.greeting}>
+          <h2 className={styles.greetingText}>
+            {greetingFor(now.getHours())}, {currentUserName}
+          </h2>
+          <p className={styles.greetingDate}>
+            Today is{" "}
+            {now.toLocaleDateString("en-PH", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
+        </div>
+      )}
 
       <div className={styles.tabs} role="tablist">
         <button
@@ -161,22 +214,65 @@ export default function AttendancePage() {
 
       {tab === "overview" && (
         <div className={styles.attendanceGrid}>
-          <div className={styles.chartCard}>
-            <h2 className={styles.cardTitle}>Monthly Attendance</h2>
-            <DonutChart
-              centerLabel="Attendance"
-              centerValue={`${Math.round(
-                (monthlyAttendanceSummary.present / monthlyAttendanceSummary.totalWorkdays) * 100,
-              )}%`}
-              segments={[
-                { label: "Present", value: monthlyAttendanceSummary.present, color: "var(--success)" },
-                { label: "Late", value: monthlyAttendanceSummary.late, color: "var(--attention)" },
-                { label: "Absent", value: monthlyAttendanceSummary.absent, color: "var(--brand-action)" },
-              ]}
-            />
-            <div className={styles.chartTotal}>
-              <span>Total Workdays</span>
-              <strong>{monthlyAttendanceSummary.totalWorkdays.toLocaleString("en-PH")}</strong>
+          <div className={styles.topRow}>
+            <div className={styles.chartCard}>
+              <h2 className={styles.cardTitle}>
+                <span className={`${styles.titleIcon} ${styles.titleIconTeal}`} aria-hidden="true">
+                  <Calendar size={15} />
+                </span>
+                Monthly Attendance
+              </h2>
+              <div className={styles.chartInner}>
+                <DonutChart
+                  size={150}
+                  centerLabel="Attendance"
+                  centerValue={`${Math.round(
+                    (monthlyAttendanceSummary.present / monthlyAttendanceSummary.totalWorkdays) * 100,
+                  )}%`}
+                  segments={[
+                    { label: "Present", value: monthlyAttendanceSummary.present, color: "var(--brand-aqua-teal)" },
+                    { label: "Late", value: monthlyAttendanceSummary.late, color: "var(--brand)" },
+                    { label: "Absent", value: monthlyAttendanceSummary.absent, color: "var(--brand-action)" },
+                  ]}
+                />
+              </div>
+              <div className={styles.chartTotal}>
+                <span>Total Workdays</span>
+                <strong>{monthlyAttendanceSummary.totalWorkdays.toLocaleString("en-PH")}</strong>
+              </div>
+            </div>
+
+            <div className={styles.snapshotCard}>
+              <h2 className={styles.cardTitle}>
+                <span className={`${styles.titleIcon} ${styles.titleIconPink}`} aria-hidden="true">
+                  <CheckCircle2 size={15} />
+                </span>
+                Today&apos;s Snapshot ({formatDateShort(attendanceLogDate)})
+              </h2>
+              <div className={styles.snapshotStats}>
+                <div className={styles.snapshotStat}>
+                  <span className={`${styles.snapshotValue} ${styles.snapshotPresent}`}>
+                    {todaySnapshot.present}
+                  </span>
+                  <span className={styles.snapshotLabel}>Present</span>
+                </div>
+                <div className={styles.snapshotStat}>
+                  <span className={`${styles.snapshotValue} ${styles.snapshotLate}`}>
+                    {todaySnapshot.late}
+                  </span>
+                  <span className={styles.snapshotLabel}>Late</span>
+                </div>
+                <div className={styles.snapshotStat}>
+                  <span className={`${styles.snapshotValue} ${styles.snapshotAbsent}`}>
+                    {todaySnapshot.absent}
+                  </span>
+                  <span className={styles.snapshotLabel}>Absent</span>
+                </div>
+              </div>
+              <div className={styles.chartTotal}>
+                <span>Employees Logged</span>
+                <strong>{attendanceLogs.length}</strong>
+              </div>
             </div>
           </div>
 

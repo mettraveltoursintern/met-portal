@@ -70,14 +70,10 @@ export const navGroups: NavGroup[] = [
     label: "HR & Admin",
     icon: "hr",
     links: [
-      { label: "Employees", href: "/hr/employees" },
-      { label: "Job Descriptions", href: "/hr/job-descriptions" },
-      { label: "Recruitment", href: "/hr/recruitment" },
-      { label: "Leave & Attendance", href: "/hr/attendance" },
-      { label: "Performance", href: "/hr/performance" },
+      { label: "Manpower & JDs", href: "/hr/employees" },
       { label: "Training & Development", href: "/hr/training" },
-      { label: "Company Policies", href: "/hr/policies" },
       { label: "Inventory, Supplies & PRs", href: "/hr/inventory" },
+      { label: "Leave & Attendance", href: "/hr/attendance" },
     ],
   },
   {

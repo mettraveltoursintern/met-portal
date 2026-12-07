@@ -17,7 +17,6 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -68,7 +67,7 @@ function formatDate(iso: string) {
 
 type ViewMode = "table" | "tile";
 
-export default function JobDescriptionsPage() {
+export function JobDescriptionsPanel() {
   const [view, setView] = useState<ViewMode>("table");
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
   const [query, setQuery] = useState("");
@@ -108,27 +107,7 @@ export default function JobDescriptionsPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Job Descriptions</h1>
-          <p className={styles.description}>
-            Manage and maintain job descriptions, roles, and responsibilities across the
-            organization.
-          </p>
-        </div>
-        <div className={styles.headerActions}>
-          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
-            Export
-          </button>
-          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-            + New Job Description
-          </button>
-        </div>
-      </div>
-
+    <>
       <div className={styles.tabs} role="tablist">
         {quickFilters.map((f) => (
           <button
@@ -404,6 +383,6 @@ export default function JobDescriptionsPage() {
           </aside>
         )}
       </div>
-    </div>
+    </>
   );
 }
