@@ -95,15 +95,15 @@ create policy assignment_delete on public.membership_positions for delete to aut
 
 -- Invoker RPCs keep membership and position changes atomic and subject to RLS.
 create function public.add_workspace_member(p_org uuid,p_user uuid,p_name text,p_email text,p_positions uuid[])
-returns void language plpgsql security invoker set search_path='' as $
+returns void language plpgsql security invoker set search_path='' as $$
 begin
  if not met_private.is_owner(p_org) then raise exception 'Not authorized' using errcode='42501'; end if;
  insert into public.memberships(organization_id,user_id,display_name,email) values(p_org,p_user,p_name,p_email);
  insert into public.membership_positions(organization_id,user_id,position_id)
  select distinct p_org,p_user,x from unnest(coalesce(p_positions,array[]::uuid[])) as t(x);
-end; $;
+end; $$;
 create function public.edit_workspace_member(p_org uuid,p_user uuid,p_name text,p_active boolean,p_positions uuid[])
-returns void language plpgsql security invoker set search_path='' as $
+returns void language plpgsql security invoker set search_path='' as $$
 begin
  if not met_private.is_owner(p_org) then raise exception 'Not authorized' using errcode='42501'; end if;
  update public.memberships set display_name=p_name,active=p_active where organization_id=p_org and user_id=p_user;
@@ -111,7 +111,7 @@ begin
  delete from public.membership_positions where organization_id=p_org and user_id=p_user;
  insert into public.membership_positions(organization_id,user_id,position_id)
  select distinct p_org,p_user,x from unnest(coalesce(p_positions,array[]::uuid[])) as t(x);
-end; $;
+end; $$;
 revoke all on function public.add_workspace_member(uuid,uuid,text,text,uuid[]),public.edit_workspace_member(uuid,uuid,text,boolean,uuid[]) from public,anon,authenticated;
 grant execute on function public.add_workspace_member(uuid,uuid,text,text,uuid[]),public.edit_workspace_member(uuid,uuid,text,boolean,uuid[]) to authenticated;
 commit;
