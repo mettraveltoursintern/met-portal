@@ -117,6 +117,34 @@
   margin-bottom: var(--space-xs);
 }
 
+.statRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xxl);
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statValue {
+  font-family: "Playfair Display", var(--font-sans), serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.statLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .overviewColors {
   display: flex;
   flex-wrap: wrap;
@@ -129,6 +157,12 @@
   gap: var(--space-xs);
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+.overviewHex {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .overviewDot {

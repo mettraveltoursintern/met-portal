@@ -83,6 +83,27 @@ export default function BrandGuidelinesPage() {
             A full-service travel agency and consultancy that delivers personalized travel, visa,
             and aviation-related solutions with professionalism, reliability, and global reach.
           </p>
+
+          <div className={styles.statRow}>
+            <div className={styles.stat}>
+              <span className={styles.statValue}>{mainColors.length + secondaryColors.length}</span>
+              <span className={styles.statLabel}>Brand Colors</span>
+            </div>
+            <div className={styles.stat}>
+              <span className={styles.statValue}>{brandTypefaces.length}</span>
+              <span className={styles.statLabel}>Typefaces</span>
+            </div>
+            <div className={styles.stat}>
+              <span className={styles.statValue}>{logoVariants.length}</span>
+              <span className={styles.statLabel}>Logo Variants</span>
+            </div>
+            <div className={styles.stat}>
+              <span className={styles.statValue}>{identityItems.length}</span>
+              <span className={styles.statLabel}>Identity Items</span>
+            </div>
+          </div>
+
+          <p className={styles.groupLabel}>Main Colors</p>
           <div className={styles.overviewColors}>
             {mainColors.map((c) => (
               <span key={c.hex} className={styles.overviewSwatch}>
@@ -91,10 +112,30 @@ export default function BrandGuidelinesPage() {
                   style={{ background: c.hex }}
                   aria-hidden="true"
                 />
-                {c.name}
+                {c.name} <span className={styles.overviewHex}>{c.hex}</span>
               </span>
             ))}
           </div>
+
+          <p className={styles.groupLabel}>Supporting Colors</p>
+          <div className={styles.overviewColors}>
+            {secondaryColors.map((c) => (
+              <span key={c.hex} className={styles.overviewSwatch}>
+                <span
+                  className={styles.overviewDot}
+                  style={{ background: c.hex }}
+                  aria-hidden="true"
+                />
+                {c.name} <span className={styles.overviewHex}>{c.hex}</span>
+              </span>
+            ))}
+          </div>
+
+          <p className={styles.groupLabel}>Primary Typeface</p>
+          <p className={`${styles.typeSample} ${styles.fontPlayfair}`}>
+            {brandTypefaces[0].name}
+          </p>
+          <p className={styles.body}>{brandTypefaces[0].usage}</p>
         </section>
       )}
 

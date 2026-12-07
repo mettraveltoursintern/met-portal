@@ -93,14 +93,10 @@ export function Sidebar() {
       </div>
 
       <div className={styles.footer}>
-        <button
-          type="button"
-          className={styles.logoutButton}
-          title="Not implemented yet"
-        >
+        <Link href="/login" className={styles.logoutButton}>
           <LogOut className={styles.groupIcon} aria-hidden="true" />
           Log out
-        </button>
+        </Link>
       </div>
     </nav>
   );
