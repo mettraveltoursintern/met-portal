@@ -6,7 +6,7 @@ import styles from "./OperationalDraft.module.css";
 
 export type DemoRow={id:string;[key:string]:string};
 export type Option={value:string;label:string};
-export type FieldSpec={key:string;label:string;required?:boolean;type?:"text"|"number"|"date"|"email"|"textarea"|"url"|"time";multiple?:boolean;options?:Option[];min?:number;max?:number;step?:string};
+export type FieldSpec={key:string;label:string;required?:boolean;type?:"text"|"number"|"date"|"email"|"textarea"|"url"|"time"|"month";multiple?:boolean;options?:Option[];min?:number;max?:number;step?:string};
 export type Column={label:string;render:(row:DemoRow)=>ReactNode};
 export const opts=(values:string[]):Option[]=>values.map(value=>({value,label:value}));
 export const money=(value:string|number,currency="PHP")=>{const n=Number(value);return currency+" "+n.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});};
