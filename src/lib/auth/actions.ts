@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { authConfig } from "./config";
 import { serverClient,adminClient,requireWorkspace,requireOwner } from "./server";
 const value=(form:FormData,key:string)=>String(form.get(key)||"").trim();
-const message=(path:string,status:string)=>redirect(path+"?message="+encodeURIComponent(status));
+function message(path:string,status:string):never{return redirect(path+"?message="+encodeURIComponent(status));}
 const uuid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 export async function login(form:FormData){
  if(!authConfig())message("/login","Authentication is not configured.");
