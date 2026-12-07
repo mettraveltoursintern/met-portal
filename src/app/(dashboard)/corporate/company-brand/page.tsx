@@ -1,64 +1,9 @@
-import { UserRound, Target, Palette, Landmark } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { Badge } from "@/components/ui/Badge";
-import { ResourceCard, type ResourceCardVariant } from "@/components/data/ResourceCard";
-import { companyBrandFixture as data } from "@/lib/fixtures/company-brand";
-import styles from "./page.module.css";
-
-const resourceIcons: Record<ResourceCardVariant, LucideIcon> = {
-  promise: Target,
-  palette: Palette,
-  identity: Landmark,
-};
-
-export default function CompanyBrandPage() {
-  return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <section className={styles.hero}>
-        <div>
-          <h1 className={styles.title}>{data.tagline}</h1>
-          <p className={styles.lead}>{data.intro}</p>
-          <div className={styles.badgeRow}>
-            {data.accreditationBadges.map((badge) => (
-              <Badge key={badge.label} tone={badge.tone}>
-                {badge.label}
-              </Badge>
-            ))}
-          </div>
-        </div>
-
-        <div
-          className={styles.heroVisual}
-          style={{
-            borderRadius: "var(--radius-lg)",
-            background: "var(--brand-soft)",
-            color: "var(--brand)",
-            display: "grid",
-            placeItems: "center",
-          }}
-          aria-label="MET corporate avatar placeholder — not an approved brand asset"
-          role="img"
-        >
-          <UserRound size={48} strokeWidth={1.5} aria-hidden="true" />
-        </div>
-      </section>
-
-      <div className={styles.cardGrid}>
-        {data.resourceCards.map((card) => (
-          <ResourceCard
-            key={card.title}
-            variant={card.variant}
-            badgeIcon={resourceIcons[card.variant]}
-            badgeLabel={card.badgeLabel}
-            icon={resourceIcons[card.variant]}
-            title={card.title}
-            description={card.description}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
+"use client";
+import Link from "next/link";
+import {Breadcrumb} from "@/components/shell/Breadcrumb";
+import {ProfileEditor} from "@/components/data/ProfileEditor";
+import {DocumentLibrary} from "@/components/data/DocumentLibrary";
+import {field} from "@/components/data/HrTools";
+import {useCompanyProfile} from "@/lib/demo/corporate";
+import styles from "@/components/data/OperationalDraft.module.css";
+export default function Page(){const [rows,save]=useCompanyProfile();const row=rows[0];return <div className={styles.stack}><Breadcrumb/><div className={styles.header}><div><h1>Company &amp; Brand</h1><p>Corporate information and reference documents.</p></div><Link className={styles.button} href="/services/brand">Brand guidelines</Link></div>{row&&<ProfileEditor title="Company profile" row={row} save={x=>save([x])} fields={[field("name","Company name",true),field("tagline","Tagline"),field("description","Company introduction",true,{type:"textarea"}),field("vision","Vision",false,{type:"textarea"}),field("mission","Mission",false,{type:"textarea"}),field("promise","Brand promise",false,{type:"textarea"}),field("source","Public corporate profile URL",false,{type:"url"})]} notice="Browser-local review profile. Initial introduction and tagline are illustrative; missing mission and vision intentionally blank until MET confirms their official wording. See accreditation register for sample permits, not verified credentials."/>}<DocumentLibrary initialModule="Corporate"/></div>;}
