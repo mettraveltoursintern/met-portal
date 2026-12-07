@@ -75,6 +75,7 @@ export const navGroups: NavGroup[] = [
       { label: "Job Descriptions", href: "/hr/job-descriptions" },
       { label: "Recruitment", href: "/hr/recruitment" },
       { label: "Leave & Attendance", href: "/hr/attendance" },
+      { label: "Petty Cash & Liquidation", href: "/hr/petty-cash" },
       { label: "Performance", href: "/hr/performance" },
       { label: "Training & Development", href: "/hr/training" },
       { label: "Company Policies", href: "/hr/policies" },
@@ -87,6 +88,7 @@ export const navGroups: NavGroup[] = [
     links: [
       { label: "Forms", href: "/forms" },
       { label: "Quotation Builder (Draft)", href: "/quotation-draft" },
+      { label: "Booking & Proposal Forms", href: "/booking-documents" },
       { label: "Budgets", href: "/budgets" },
     ],
   },

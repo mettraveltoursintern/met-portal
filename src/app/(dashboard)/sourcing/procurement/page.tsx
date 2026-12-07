@@ -1,196 +1,24 @@
 "use client";
-
-import { Fragment, useMemo, useState } from "react";
-import { TriangleAlert, ChevronDown, FileText, ExternalLink } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { Badge } from "@/components/ui/Badge";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { FilterSelect } from "@/components/ui/FilterSelect";
-import {
-  marginPolicy,
-  supplierBookings,
-  procurementResources,
-  type BookingStatus,
-} from "@/lib/fixtures/procurement";
-import styles from "./page.module.css";
-
-const statusLabel: Record<BookingStatus, string> = {
-  confirmed: "Confirmed",
-  requested: "Requested",
-  pending: "Pending",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
-const statusTone: Record<BookingStatus, "success" | "info" | "attention" | "neutral"> = {
-  confirmed: "success",
-  requested: "info",
-  pending: "attention",
-  completed: "neutral",
-  cancelled: "attention",
-};
-
-function formatCurrency(amount: number, currency: string) {
-  return `${currency === "PHP" ? "₱" : currency} ${amount.toLocaleString("en-PH")}`;
+import Link from "next/link";
+import {useState} from "react";
+import {DemoRegister,Metrics,SourceLink,opts,money,type DemoRow} from "@/components/data/DemoRegister";
+import {useVendors,useRates,useBookings} from "@/lib/demo/sourcing";
+import {useServiceCatalog} from "@/lib/demo/master";
+import styles from "@/components/data/OperationalDraft.module.css";
+const defaults:DemoRow={id:"",reference:"",date:"",pax:"",vendorId:"",supplier:"",contact:"",dates:"",category:"",inclusions:"",cost:"",currency:"PHP",status:"Requested",rateId:"",quantity:"1",source:""};
+function CostCalculator({bookings}:{bookings:DemoRow[]}){
+ const [ids,setIds]=useState<string[]>([]),[currency,setCurrency]=useState("PHP"),[other,setOther]=useState("0"),[selling,setSelling]=useState("");
+ const eligible=bookings.filter(x=>x.currency===currency&&x.status!=="Cancelled");const selected=eligible.filter(x=>ids.includes(x.id));
+ const valid=other.trim()!==""&&Number.isFinite(Number(other))&&Number(other)>=0&&selling.trim()!==""&&Number.isFinite(Number(selling))&&Number(selling)>0;
+ const total=selected.reduce((n,x)=>n+Number(x.cost),0)+(Number(other)||0);const margin=valid?(Number(selling)-total)/Number(selling)*100:null;
+ return <section className={styles.panel}><h2>Package cost & margin calculator</h2><p className={styles.muted}>Select booking totals of one currency. This is a temporary estimate, not a saved quotation or accounting posting.</p><div className={styles.fields}><label>Currency<select value={currency} onChange={e=>{setCurrency(e.target.value);setIds([]);}}>{Array.from(new Set(["PHP",...bookings.map(x=>x.currency)])).map(x=><option key={x}>{x}</option>)}</select></label><label>Additional cost<input type="number" min="0" step="0.01" value={other} onChange={e=>setOther(e.target.value)}/></label><label>Total selling price<input type="number" min="0.01" step="0.01" value={selling} onChange={e=>setSelling(e.target.value)}/></label></div><div className={styles.stack}>{eligible.map(x=><label key={x.id} className={styles.check}><input type="checkbox" checked={ids.includes(x.id)} onChange={e=>setIds(old=>e.target.checked?[...old,x.id]:old.filter(id=>id!==x.id))}/>{x.reference} · {x.supplier} · {money(x.cost,currency)}</label>)}{!eligible.length&&<p>No eligible bookings in this currency.</p>}</div><Metrics items={[{label:"Estimated total cost",value:Number.isFinite(total)&&Number(other)>=0?money(total,currency):"Check input"},{label:"Estimated gross profit",value:valid?money(Number(selling)-total,currency):"—"},{label:"Estimated gross margin",value:margin===null?"—":margin.toFixed(2)+"%"},{label:"Reference comparison",value:margin===null?"—":margin<12?"Below 12% reference":margin<14?"Below 14% target":"At or above 14% target"}]}/><p className={styles.notice}>12% floor and 14% target appear in the mockup. Not confirmed MET rules; nothing is blocked.</p></section>;
 }
-
-export default function ProcurementPage() {
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<"all" | BookingStatus>("all");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return supplierBookings
-      .filter((b) => status === "all" || b.status === status)
-      .filter(
-        (b) =>
-          q === "" ||
-          b.reference.toLowerCase().includes(q) ||
-          b.supplierName.toLowerCase().includes(q),
-      );
-  }, [query, status]);
-
-  return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Procurement</h1>
-          <p className={styles.description}>
-            Supplier bookings, reservations, pricing policy, and procurement SOP resources.
-          </p>
-        </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Booking
-        </button>
-      </div>
-
-      <div className={styles.banner}>
-        <TriangleAlert size={16} aria-hidden="true" />
-        MET&apos;s procurement tool references a {marginPolicy.floorPercent}% minimum margin floor and
-        a ≥ {marginPolicy.targetPercent}% target margin, shown as reference values from the
-        original procurement tool — these have not been confirmed as enforced MET policy, so do
-        not treat them as binding until validated.
-      </div>
-
-      <div className={styles.resources}>
-        {procurementResources.map((r) => (
-          <div key={r.id} className={styles.resourceCard}>
-            <FileText size={18} aria-hidden="true" className={styles.resourceIcon} />
-            <div className={styles.resourceBody}>
-              <p className={styles.resourceTitle}>{r.title}</p>
-              <p className={styles.resourceDescription}>{r.description}</p>
-            </div>
-            <button type="button" className={styles.resourceLink} title="Not implemented yet">
-              {r.actionLabel}
-              <ExternalLink size={13} aria-hidden="true" />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <div className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Active Supplier Bookings</h2>
-          <div className={styles.toolbar}>
-            <SearchInput value={query} onChange={setQuery} placeholder="Search bookings…" />
-            <FilterSelect
-              value={status}
-              onChange={(v) => setStatus(v as typeof status)}
-              label="Filter by status"
-            >
-              <option value="all">All Statuses</option>
-              {Object.entries(statusLabel).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </FilterSelect>
-          </div>
-        </div>
-
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Reference</th>
-                <th>Request Date</th>
-                <th>Pax</th>
-                <th>Supplier</th>
-                <th>Category</th>
-                <th>Agreed Cost</th>
-                <th>Status</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((booking) => {
-                const isExpanded = expandedId === booking.id;
-                return (
-                  <Fragment key={booking.id}>
-                    <tr
-                      className={styles.row}
-                      onClick={() => setExpandedId(isExpanded ? null : booking.id)}
-                    >
-                      <td className={styles.strong}>{booking.reference}</td>
-                      <td className={styles.muted}>
-                        {new Date(booking.requestDate).toLocaleDateString("en-PH", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </td>
-                      <td className={styles.muted}>{booking.guestCount}</td>
-                      <td className={styles.muted}>{booking.supplierName}</td>
-                      <td>
-                        <Badge>{booking.category}</Badge>
-                      </td>
-                      <td className={styles.strong}>
-                        {formatCurrency(booking.agreedCost, booking.currency)}
-                      </td>
-                      <td>
-                        <Badge tone={statusTone[booking.status]}>
-                          {statusLabel[booking.status]}
-                        </Badge>
-                      </td>
-                      <td>
-                        <ChevronDown
-                          size={16}
-                          className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ""}`}
-                          aria-hidden="true"
-                        />
-                      </td>
-                    </tr>
-                    {isExpanded && (
-                      <tr className={styles.detailRow}>
-                        <td colSpan={8}>
-                          <div className={styles.detail}>
-                            <span>
-                              <strong>Service dates:</strong> {booking.serviceDates}
-                            </span>
-                            <span>
-                              <strong>Inclusions:</strong> {booking.inclusions}
-                            </span>
-                            <span>
-                              <strong>Contact:</strong> {booking.supplierContact}
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-
-          {filtered.length === 0 && (
-            <p className={styles.empty}>No bookings match your filters.</p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+export default function Page(){
+ const [rows,save]=useBookings();const [vendors]=useVendors();const [rates]=useRates();const [services]=useServiceCatalog();
+ const categoryOptions=Array.from(new Set([...services.filter(s=>!s.archived).map(s=>s.title),...rows.map(x=>x.category)]));
+ return <DemoRegister title="Procurement" description="Supplier booking monitor and package cost estimates." addLabel="Add Booking" rows={rows} save={save} defaults={defaults} filters={[{key:"category",label:"Service category"},{key:"status",label:"Status"},{key:"currency",label:"Currency"}]} fields={[
+ {key:"reference",label:"Order reference",required:true},{key:"date",label:"Request date",type:"date",required:true},{key:"pax",label:"Guest / pax count",type:"number",min:1,step:"1",required:true},{key:"vendorId",label:"Supplier from directory (optional)",options:vendors.filter(v=>v.status!=="Inactive").map(v=>({value:v.id,label:v.name+" · "+v.code}))},{key:"supplier",label:"Supplier name",required:true},{key:"contact",label:"Supplier contact"},{key:"dates",label:"Service dates / period",required:true},{key:"category",label:"Service category",required:true,options:opts(categoryOptions)},{key:"rateId",label:"Copy a contracted rate (optional)",options:rates.filter(r=>r.status==="Active").map(r=>({value:r.id,label:r.partner+" · "+r.package+" · "+money(r.net,r.currency)+" "+r.unit+" · "+r.start+" to "+r.end}))},{key:"quantity",label:"Rate units (not necessarily pax)",type:"number",min:0.01},{key:"inclusions",label:"Inclusions",type:"textarea"},{key:"cost",label:"Agreed total cost (editable)",type:"number",min:0,required:true},{key:"currency",label:"Currency",required:true},{key:"status",label:"Booking status",required:true,options:opts(["Requested","Pending","Confirmed","Completed","Cancelled"])},{key:"source",label:"Public sample booking document URL",type:"url"}
+ ]} transform={(x,key)=>{if(key==="vendorId"){const v=vendors.find(v=>v.id===x.vendorId);return v?{...x,supplier:v.name,contact:v.email||v.contact,rateId:""}:{...x,rateId:""};}if(key==="rateId"||key==="quantity"){const r=rates.find(r=>r.id===x.rateId);if(r&&Number(x.quantity)>0)return {...x,supplier:r.partner,vendorId:r.vendorId,contact:vendors.find(v=>v.id===r.vendorId)?.email||"",currency:r.currency,inclusions:r.inclusions,cost:(Number(r.net)*Number(x.quantity)).toFixed(2)};}if(key==="currency")return {...x,currency:x.currency.toUpperCase()};return x;}} validate={(x,all)=>all.some(y=>y.id!==x.id&&y.reference.toLowerCase()===x.reference.toLowerCase())?"Booking reference already exists.":!Number.isInteger(Number(x.pax))?"Enter a whole number of guests.":!(/^[A-Z]{3}$/.test(x.currency))?"Enter a three-letter currency code.":undefined} columns={[
+ {label:"Reference / date",render:x=><><strong>{x.reference}</strong><small>{x.date}</small></>},{label:"Guests",render:x=>x.pax},{label:"Supplier",render:x=><>{x.supplier}<small>{x.contact}</small></>},{label:"Dates / service",render:x=><>{x.dates}<small>{x.category}</small></>},{label:"Inclusions",render:x=>x.inclusions},{label:"Agreed cost",render:x=>money(x.cost,x.currency)},{label:"Status",render:x=>x.status},{label:"Source",render:x=><SourceLink value={x.source}/>}
+ ]} metrics={list=><Metrics items={[{label:"Matching bookings",value:list.length},{label:"Confirmed",value:list.filter(x=>x.status==="Confirmed").length}]}/>} extra={<><section className={styles.panel}><h2>Procurement resources</h2><p className={styles.muted}>Procurement manual, package pricing model, 3-phase SOP, B2B MOA and supplier booking sheet can be registered in the shared document library when source links are available.</p><Link className={styles.button} href="/corporate/documents">Open document library</Link></section><CostCalculator bookings={rows}/></>} notice="Copying a rate takes an editable snapshot. Verify rate validity, units, currency and supplier before using it. No live reservations or supplier communications." />;
 }
