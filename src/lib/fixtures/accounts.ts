@@ -134,4 +134,29 @@ export const accounts: Account[] = [
     contactEmail: "secretariat@example-aseanalliance.org",
     status: "inactive",
   },
+  // --- Temporary long-content rows for sticky-header / no-scroll QA — remove once verified ---
+  {
+    id: "integrated-island-hospitality-qa",
+    name: "Integrated Island Hospitality and Resort Management Holdings Corporation",
+    category: "Sister Company",
+    relationship: "Shared Holding Group Affiliate for Leisure and Resort Operations",
+    description:
+      "A diversified hospitality affiliate under the same holding group, managing a growing portfolio of resort properties, leisure clubs, and destination management operations across multiple island provinces, with a long-term mandate to support cross-referral travel packages between affiliated entities.",
+    contactPerson: "Maria Fernanda Castillo-Bartolome",
+    contactPhone: "+63 917 000 2001",
+    contactEmail: "corporate.partnerships.office@example-integratedislandhospitality.ph",
+    status: "active",
+  },
+  {
+    id: "northern-luzon-state-college-qa",
+    name: "Northern Luzon State College of Tourism, Hospitality, and Allied Sciences",
+    category: "Education",
+    relationship: "Long-Term Academic and Research Partner for Tourism Curriculum Development",
+    description:
+      "An academic institution partnered for curriculum-aligned educational tours, faculty immersion programs, and joint research initiatives on sustainable tourism practices across the northern Luzon region.",
+    contactPerson: "Dr. Reynaldo Agapito Villamor-Encarnacion",
+    contactPhone: "+63 917 000 2002",
+    contactEmail: "linkages.and.external.affairs@example-nlsc.edu.ph",
+    status: "active",
+  },
 ];

@@ -216,6 +216,15 @@
   font-size: 13.5px;
 }
 
+.table th:nth-child(2),
+.table td:nth-child(2) {
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+  white-space: normal;
+  word-break: break-word;
+}
+
 .table th {
   position: sticky;
   top: var(--topbar-h);

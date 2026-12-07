@@ -103,6 +103,15 @@
   font-size: 13.5px;
 }
 
+.table th:first-child,
+.table td:first-child {
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+  white-space: normal;
+  word-break: break-word;
+}
+
 .table th {
   position: sticky;
   top: var(--topbar-h);
@@ -135,6 +144,7 @@
 
 .nameCell {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   color: var(--text);
   font-weight: 600;

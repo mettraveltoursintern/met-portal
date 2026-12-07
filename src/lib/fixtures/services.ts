@@ -42,9 +42,11 @@ export const services: Service[] = [
     category: "Documentation",
   },
   {
+    // --- Temporarily lengthened for sticky-header / column-width QA — revert once verified ---
     id: "corporate-travel",
-    title: "Corporate Travel Management",
-    description: "End-to-end travel solutions for organizations.",
+    title: "Corporate Travel Management and End-to-End Business Travel Program Administration",
+    description:
+      "End-to-end travel solutions for organizations, covering policy-compliant booking, approval routing, traveler duty-of-care coordination, expense reconciliation, and ongoing account management for corporate, government, and institutional clients with recurring travel needs across multiple departments and regional offices.",
     category: "Corporate & Consultancy",
   },
   {
@@ -108,9 +110,11 @@ export const services: Service[] = [
     category: "Corporate & Consultancy",
   },
   {
+    // --- Temporarily lengthened for sticky-header / column-width QA — revert once verified ---
     id: "custom-solutions",
-    title: "Customized Travel Solutions",
-    description: "Tailor-fit travel programs for unique client requirements.",
+    title: "Customized Travel Solutions and Bespoke Itinerary Design for Special Requirements",
+    description:
+      "Tailor-fit travel programs for unique client requirements, including accessibility accommodations, dietary and cultural considerations, multi-destination routing, and specialized logistics for clients whose itineraries fall outside standard package offerings.",
     category: "Corporate & Consultancy",
   },
 ];

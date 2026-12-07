@@ -122,6 +122,44 @@ export const policies: Policy[] = [
       "Office and data security protocols",
     ],
   },
+  // --- Temporary long-content rows for sticky-header / no-scroll QA — remove once verified ---
+  {
+    id: "data-privacy-information-security-qa",
+    title: "Data Privacy, Information Security, and Acceptable Use of Company Systems Policy",
+    category: "Compliance",
+    version: "v1.0",
+    status: "draft",
+    effectiveDate: "2026-12-01",
+    nextReviewDate: "2027-12-01",
+    documentLabel: "Data_Privacy_Information_Security_Policy_v1.0_DRAFT.pdf",
+    summary:
+      "Establishes company-wide standards for handling personal and client data, securing company systems and accounts, and the acceptable use of email, cloud storage, and other digital tools, in line with the Data Privacy Act and MET's obligations to clients and partners.",
+    keyProvisions: [
+      "Classification and handling of personal and sensitive client data",
+      "Password, device, and account security requirements",
+      "Acceptable use of email, cloud storage, and messaging tools",
+      "Data breach reporting and incident response procedure",
+      "Retention and secure disposal of records containing personal data",
+    ],
+  },
+  {
+    id: "remote-hybrid-work-arrangement-qa",
+    title: "Remote and Hybrid Work Arrangement Policy for Eligible Administrative and Support Roles",
+    category: "Workplace",
+    version: "v1.0",
+    status: "under-review",
+    effectiveDate: "2026-10-01",
+    nextReviewDate: "2027-01-15",
+    documentLabel: "Remote_Hybrid_Work_Arrangement_Policy_v1.0.pdf",
+    summary:
+      "Defines eligibility, scheduling, equipment, and performance-monitoring expectations for employees approved for remote or hybrid work arrangements, while maintaining consistent client service levels and team coordination across in-office and remote staff.",
+    keyProvisions: [
+      "Eligibility criteria and department head approval process",
+      "Required work hours, availability, and core collaboration windows",
+      "Company-issued equipment and home-office setup expectations",
+      "Performance monitoring and regular check-in requirements",
+    ],
+  },
 ];
 
 /**
