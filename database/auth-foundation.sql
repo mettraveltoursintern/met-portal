@@ -23,12 +23,21 @@ create table public.memberships (
  display_name text not null check (char_length(trim(display_name)) between 1 and 150),
  email text not null,
  access_level text not null default 'member' check(access_level in ('owner','member')),
- position_id uuid,
  active boolean not null default true,
  created_at timestamptz not null default now(),
- primary key(organization_id,user_id),
- foreign key(organization_id,position_id) references public.positions(organization_id,id)
+ primary key(organization_id,user_id)
 );
+-- Many-to-many assignments are scoped to a single organization by both foreign keys.
+create table public.membership_positions (
+ organization_id uuid not null,
+ user_id uuid not null,
+ position_id uuid not null,
+ assigned_at timestamptz not null default now(),
+ primary key(organization_id,user_id,position_id),
+ foreign key(organization_id,user_id) references public.memberships(organization_id,user_id) on delete cascade,
+ foreign key(organization_id,position_id) references public.positions(organization_id,id) on delete cascade
+);
+create index membership_positions_by_position on public.membership_positions(organization_id,position_id);
 create unique index one_owner_per_org on public.memberships(organization_id) where access_level='owner';
 create index membership_user on public.memberships(user_id,active);
 -- Server-only directory used to attach an existing authenticated account without sending another invitation.
@@ -66,10 +75,12 @@ alter table public.organizations enable row level security;
 alter table public.positions enable row level security;
 alter table public.memberships enable row level security;
 alter table public.account_directory enable row level security;
-revoke all on public.organizations,public.positions,public.memberships,public.account_directory from anon,authenticated;
-grant select on public.organizations,public.positions,public.memberships to authenticated;
+alter table public.membership_positions enable row level security;
+revoke all on public.organizations,public.positions,public.memberships,public.account_directory,public.membership_positions from anon,authenticated;
+grant select on public.organizations,public.positions,public.memberships,public.membership_positions to authenticated;
 grant insert (organization_id,title,department),update(title,department) on public.positions to authenticated;
-grant insert(organization_id,user_id,display_name,email,position_id),update(display_name,position_id,active) on public.memberships to authenticated;
+grant insert(organization_id,user_id,display_name,email),update(display_name,active) on public.memberships to authenticated;
+grant insert(organization_id,user_id,position_id),delete on public.membership_positions to authenticated;
 grant select on public.account_directory to service_role;
 create policy organization_read on public.organizations for select to authenticated using (met_private.is_member(id));
 create policy position_read on public.positions for select to authenticated using (met_private.is_member(organization_id));
@@ -78,6 +89,31 @@ create policy position_edit on public.positions for update to authenticated usin
 create policy membership_read on public.memberships for select to authenticated using ((user_id=(select auth.uid()) and active) or met_private.is_owner(organization_id));
 create policy membership_create on public.memberships for insert to authenticated with check (met_private.is_owner(organization_id) and access_level='member' and active);
 create policy membership_edit on public.memberships for update to authenticated using (met_private.is_owner(organization_id)) with check (met_private.is_owner(organization_id) and (access_level='member' or active));
+create policy assignment_read on public.membership_positions for select to authenticated using (met_private.is_owner(organization_id) or (user_id=(select auth.uid()) and met_private.is_member(organization_id)));
+create policy assignment_create on public.membership_positions for insert to authenticated with check (met_private.is_owner(organization_id));
+create policy assignment_delete on public.membership_positions for delete to authenticated using (met_private.is_owner(organization_id));
+
+-- Invoker RPCs keep membership and position changes atomic and subject to RLS.
+create function public.add_workspace_member(p_org uuid,p_user uuid,p_name text,p_email text,p_positions uuid[])
+returns void language plpgsql security invoker set search_path='' as $
+begin
+ if not met_private.is_owner(p_org) then raise exception 'Not authorized' using errcode='42501'; end if;
+ insert into public.memberships(organization_id,user_id,display_name,email) values(p_org,p_user,p_name,p_email);
+ insert into public.membership_positions(organization_id,user_id,position_id)
+ select distinct p_org,p_user,x from unnest(coalesce(p_positions,array[]::uuid[])) as t(x);
+end; $;
+create function public.edit_workspace_member(p_org uuid,p_user uuid,p_name text,p_active boolean,p_positions uuid[])
+returns void language plpgsql security invoker set search_path='' as $
+begin
+ if not met_private.is_owner(p_org) then raise exception 'Not authorized' using errcode='42501'; end if;
+ update public.memberships set display_name=p_name,active=p_active where organization_id=p_org and user_id=p_user;
+ if not found then raise exception 'Membership not found'; end if;
+ delete from public.membership_positions where organization_id=p_org and user_id=p_user;
+ insert into public.membership_positions(organization_id,user_id,position_id)
+ select distinct p_org,p_user,x from unnest(coalesce(p_positions,array[]::uuid[])) as t(x);
+end; $;
+revoke all on function public.add_workspace_member(uuid,uuid,text,text,uuid[]),public.edit_workspace_member(uuid,uuid,text,boolean,uuid[]) from public,anon,authenticated;
+grant execute on function public.add_workspace_member(uuid,uuid,text,text,uuid[]),public.edit_workspace_member(uuid,uuid,text,boolean,uuid[]) to authenticated;
 commit;
 
 -- Bootstrap separately in SQL editor AFTER creating the initial owner in Auth > Users.
