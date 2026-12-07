@@ -33,8 +33,21 @@
 }
 
 .heroVisual {
-  width: 140px;
-  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-right: clamp(24px, 8vw, 140px);
+}
+
+/* No tile — the avatar sits straight on the page. Multiply keeps the
+   file's white background invisible against the white page; the mask
+   fades out the cropped legs so the figure doesn't end in a hard line. */
+.avatar {
+  width: auto;
+  height: 460px;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
 }
 
 .cardGrid {

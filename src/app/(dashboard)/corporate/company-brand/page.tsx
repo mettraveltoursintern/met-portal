@@ -1,9 +1,11 @@
-import { UserRound, Target, Palette, Landmark } from "lucide-react";
+import Image from "next/image";
+import { Target, Palette, Landmark } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { ResourceCard, type ResourceCardVariant } from "@/components/data/ResourceCard";
 import { companyBrandFixture as data } from "@/lib/fixtures/company-brand";
+import metAvatar from "@/assets/met-avatar.jpg";
 import styles from "./page.module.css";
 
 const resourceIcons: Record<ResourceCardVariant, LucideIcon> = {
@@ -30,19 +32,13 @@ export default function CompanyBrandPage() {
           </div>
         </div>
 
-        <div
-          className={styles.heroVisual}
-          style={{
-            borderRadius: "var(--radius-lg)",
-            background: "var(--brand-soft)",
-            color: "var(--brand)",
-            display: "grid",
-            placeItems: "center",
-          }}
-          aria-label="MET corporate avatar placeholder — not an approved brand asset"
-          role="img"
-        >
-          <UserRound size={48} strokeWidth={1.5} aria-hidden="true" />
+        <div className={styles.heroVisual}>
+          <Image
+            src={metAvatar}
+            alt="MET corporate avatar"
+            className={styles.avatar}
+            priority
+          />
         </div>
       </section>
 

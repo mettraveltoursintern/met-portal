@@ -27,9 +27,9 @@ export function AuthShell({ children }: AuthShellProps) {
 
           <div className={styles.intro}>
             <p className={styles.headline}>
-              Welcome to
+              Expertly Planned.
               <br />
-              <span className={styles.headlineAccent}>MET Executive OS.</span>
+              <span className={styles.headlineAccent}>Seamlessly Met.</span>
             </p>
             <p className={styles.tagline}>
               One home for MET&apos;s operations, teams, and everyday work.
