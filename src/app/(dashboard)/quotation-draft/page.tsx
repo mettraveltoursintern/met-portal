@@ -1,14 +1,15 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { useDemoRecords } from "@/lib/demo/records";
+import {useQuotations,quoteStatuses,emptyQuoteLinks,type QuoteLinks,type SavedQuote,type QuoteStatus,type Quote,type Day,type Service} from "@/lib/demo/quotations";
+import {useAccounts} from "@/lib/demo/corporate";
+import {useVendors,useRates} from "@/lib/demo/sourcing";
+import {useEstimates} from "@/lib/demo/workflows";
+import Link from "next/link";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import styles from "./page.module.css";
 
-type Day = { route: string; activities: string };
-type Flight = { route: string; time: string };
 type Kind = "inclusions" | "exclusions";
-type Service = "tour" | "education" | "transport" | "accommodation" | "ticketing";
 type ServiceConfig = { label: string; heading: string; priceLabel: string; itinerary: boolean; flights: boolean; fields: string[] };
 const services: Record<Service, ServiceConfig> = {
   tour: { label:"Tour Packages", heading:"Travel Package Quotation", priceLabel:"Price per passenger (PHP)", itinerary:true, flights:true, fields:["Number of passengers", "Accommodation / room arrangement"] },
@@ -19,18 +20,6 @@ const services: Record<Service, ServiceConfig> = {
 };
 const isTourLike = (s: Service) => s === "tour" || s === "education";
 const demoIdentity = { creator:"Demo employee (authentication pending)", approver:"Rizza Narra", designation:"Head of Business Development, Sales and Marketing" }; // Sample identity only; confirm with MET.
-type Quote = {
-  title: string; destination: string; packageType: string; dates: string;
-  client: string; email: string; phone: string; price: string; reference: string;
-  issued: string; meeting: string; coverage: string; days: Day[];
-  inclusions: string[]; exclusions: string[]; flights: Flight[];
-  notes: string; terms: string; cancellation: string; validity: string;
-  extra: Record<string,string>;
-};
-type QuoteStatus = "Draft" | "Sent (demo)" | "Accepted (demo)" | "Declined (demo)";
-type SavedQuote={id:string;service:Service;quote:Quote;status:QuoteStatus;updated:string};
-const quoteSeed:SavedQuote[]=[];
-const quoteStatuses:QuoteStatus[]=["Draft","Sent (demo)","Accepted (demo)","Declined (demo)"];
 type Preset = Omit<Quote, "client" | "email" | "phone" | "price" | "reference" | "issued" | "dates" | "extra">;
 type Library = { inclusions: string[]; exclusions: string[]; itineraries: {name: string; days: Day[]}[]; presets: {name: string; data: Preset}[] };
 const sampleDays: Day[] = [
@@ -96,7 +85,7 @@ export default function QuotationDraftPage() {
   const [tab,setTab]=useState<"builder"|"library"|"history">("builder");
   const [q,setQ]=useState<Quote>(()=>({...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"}));
   const [status,setStatus]=useState("");
-  const [history,saveHistory]=useDemoRecords("met-demo-quotation-history-v1",quoteSeed);
+  const [history,saveHistory]=useQuotations();const [accounts]=useAccounts();const [vendors]=useVendors();const [rates]=useRates();const [estimates]=useEstimates();const [links,setLinks]=useState<QuoteLinks>(emptyQuoteLinks);
   const [activeId,setActiveId]=useState<string|null>(null);
   const [quoteStatus,setQuoteStatus]=useState<QuoteStatus>("Draft");
   const [historyQuery,setHistoryQuery]=useState("");
@@ -109,10 +98,11 @@ export default function QuotationDraftPage() {
   const [editing,setEditing]=useState<number|null>(null);
   const [presetName,setPresetName]=useState("");
   const preview=useRef<HTMLDivElement>(null);
-  function resetRecord(){setActiveId(null);setQuoteStatus("Draft");}
+  function resetRecord(){setActiveId(null);setQuoteStatus("Draft");setLinks(emptyQuoteLinks);}
   function saveQuote(){
     if(!q.title.trim()){setStatus("Enter a quotation title before saving.");return;}
-    const record:SavedQuote={id:activeId||crypto.randomUUID(),service,quote:structuredClone(q),status:quoteStatus,updated:new Date().toISOString()};
+    if((links.total.trim()&&(!Number.isFinite(Number(links.total))||Number(links.total)<=0))||(links.directCost.trim()&&(!Number.isFinite(Number(links.directCost))||Number(links.directCost)<0))){setStatus("Enter a positive total selling price and nonnegative direct cost, or leave unknown values blank.");return;}
+    const record:SavedQuote={id:activeId||crypto.randomUUID(),service,quote:structuredClone(q),status:quoteStatus,updated:new Date().toISOString(),links:{...links}};
     const next=activeId?history.map(x=>x.id===activeId?record:x):[record,...history];
     if(activeId&&!history.some(x=>x.id===activeId)){setStatus("Saved quotation no longer exists. Start a new quotation or duplicate an existing record.");return;}
     if(saveHistory(next)){setActiveId(record.id);setStatus("Quotation snapshot saved in this browser.");}else setStatus("Browser storage unavailable; quotation not saved.");
@@ -120,7 +110,7 @@ export default function QuotationDraftPage() {
   function openQuote(record:SavedQuote,duplicate=false){
     if(!window.confirm("Replace the current editor contents? Unsaved edits will be discarded."))return;
     setService(record.service);setQ({...structuredClone(record.quote),...(duplicate?{reference:"",issued:""}:{})});
-    setActiveId(duplicate?null:record.id);setQuoteStatus(duplicate?"Draft":record.status);
+    setLinks(duplicate?emptyQuoteLinks:{...emptyQuoteLinks,...record.links});setActiveId(duplicate?null:record.id);setQuoteStatus(duplicate?"Draft":record.status);
     setNewItems({inclusions:"",exclusions:""});setCustom({inclusions:"",exclusions:""});setEditing(null);setItName("");setItDays([{route:"",activities:""}]);setPresetName("");setTab("builder");
     setStatus(duplicate?"Copied to a new unsaved draft. Review dates, rates and client information.":"Saved snapshot opened. Changes will not affect history until saved.");
   }
@@ -181,8 +171,9 @@ export default function QuotationDraftPage() {
     </div>:<div className={styles.columns}><div className={styles.stack}>
       <section className={styles.panel}><h2>Start quotation</h2><div className={styles.actions}><button onClick={()=>{if(window.confirm("Replace the current editor contents?")){resetRecord();setQ(structuredClone(blank));}}}>Blank quotation</button><button onClick={loadSample}>{service==="tour"?"Load Boracay sample":"Load fictional example"}</button></div><label className={styles.field}><span>Apply a saved preset (replaces current draft)</span><select value="" onChange={e=>{if(e.target.value!==""&&window.confirm("Replace the current editor contents?")){resetRecord();setQ(fromPreset(library.presets[Number(e.target.value)].data));}}}><option value="">Choose preset…</option>{library.presets.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label></section>
       <section className={styles.panel}><h2>Save quotation snapshot</h2><p className={styles.muted}>{activeId?"Editing an existing saved quotation.":"New unsaved quotation."}</p><label className={styles.field}><span>Review status</span><select value={quoteStatus} onChange={e=>setQuoteStatus(e.target.value as QuoteStatus)}>{quoteStatuses.map(x=><option key={x}>{x}</option>)}</select></label><button className={styles.primary} onClick={saveQuote}>{activeId?"Update saved quotation":"Save new quotation"}</button></section>
-      <section className={styles.panel}><h2>Client information</h2><div className={styles.two}>{f("Client name","client")}{f("Email","email")}{f("Contact number","phone")}{f("CRM reference","reference")}{f("Date issued","issued")}</div></section>
-      <section className={styles.panel}><h2>{config.label} details</h2><div className={styles.two}>{f(isTourLike(service)?"Tour name":"Quotation title","title")}{isTourLike(service)&&<>{f("Travel dates","dates")}{f("Destination","destination")}{f("Package type / plan","packageType")}{f("Meeting point","meeting")}{f("Tour coverage","coverage")}</>}{config.fields.map(label=><Field key={label} label={label} value={q.extra[label]||""} onChange={v=>update("extra",{...q.extra,[label]:v})}/>)}{f(config.priceLabel,"price")}</div><p className={styles.muted}>Enter the selling price manually. No supplier-rate or tax calculations are performed.</p></section>
+      <section className={styles.panel}><h2>Client information</h2><label className={styles.field}><span>Copy demo account (optional)</span><select value={links.accountId} onChange={e=>{const a=accounts.find(a=>a.id===e.target.value);setLinks(o=>({...o,accountId:e.target.value}));if(a)setQ(o=>({...o,client:a.name,email:a.email,phone:a.phone}));}}><option value="">Manual client</option>{accounts.filter(a=>a.status==="active"||a.id===links.accountId).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><div className={styles.two}>{f("Client name","client")}{f("Email","email")}{f("Contact number","phone")}{f("CRM reference","reference")}{f("Date issued","issued")}</div></section>
+      <section className={styles.panel}><h2>{config.label} details</h2><div className={styles.two}>{f(isTourLike(service)?"Tour name":"Quotation title","title")}{isTourLike(service)&&<>{f("Travel dates","dates")}{f("Destination","destination")}{f("Package type / plan","packageType")}{f("Meeting point","meeting")}{f("Tour coverage","coverage")}</>}{config.fields.map(label=><Field key={label} label={label} value={q.extra[label]||""} onChange={v=>update("extra",{...q.extra,[label]:v})}/>)}{f(config.priceLabel,"price")}</div><p className={styles.muted}>Client-facing price remains manual and may be per passenger or another rate basis.</p></section>
+      <section className={styles.panel}><h2>Internal costing &amp; references</h2><p className={styles.muted}>Internal only; excluded from PDF and presets. Copy PHP estimates without overwriting the client-facing unit price. Confirm total amounts manually.</p><label className={styles.field}><span>Supplier reference</span><select value={links.vendorId} onChange={e=>setLinks(o=>({...o,vendorId:e.target.value,rateId:""}))}><option value="">Unassigned</option>{vendors.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label><label className={styles.field}><span>Contracted rate reference (not a total)</span><select value={links.rateId} onChange={e=>{const r=rates.find(r=>r.id===e.target.value);setLinks(o=>({...o,rateId:e.target.value,vendorId:r?.vendorId||o.vendorId}));}}><option value="">Unassigned</option>{rates.map(r=><option key={r.id} value={r.id}>{r.partner} · {r.currency} {r.net} / {r.unit} · {r.start} to {r.end}</option>)}</select></label><label className={styles.field}><span>Copy saved PHP package estimate</span><select value={links.estimateId} onChange={e=>{const estimate=estimates.find(x=>x.id===e.target.value);setLinks(o=>({...o,estimateId:e.target.value,...(estimate?{total:estimate.selling,directCost:estimate.cost,basis:"Total package estimate (review before use)"}:{})}));}}><option value="">Manual costing</option>{estimates.filter(x=>x.currency==="PHP").map(x=><option key={x.id} value={x.id}>{x.name} · PHP {x.selling}</option>)}</select></label><Field label="Total selling price PHP (whole transaction, not per pax)" value={links.total} onChange={v=>setLinks(o=>({...o,total:v}))}/><Field label="Total direct cost PHP (whole transaction)" value={links.directCost} onChange={v=>setLinks(o=>({...o,directCost:v}))}/><Field label="Internal price basis / notes" value={links.basis} onChange={v=>setLinks(o=>({...o,basis:v}))}/><Link href="/operations">Open workflow hub</Link></section>
       {config.itinerary&&<section className={styles.panel}><h2>Itinerary</h2><label className={styles.field}><span>Apply itinerary template (replaces current days)</span><select value="" onChange={e=>{if(e.target.value!=="")update("days",structuredClone(library.itineraries[Number(e.target.value)].days));}}><option value="">Choose template…</option>{library.itineraries.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label><Days days={q.days} onChange={v=>update("days",v)}/></section>}
       {(["inclusions","exclusions"] as const).map(k=><section className={styles.panel} key={k}><h2>{k==="inclusions"?"Package inclusions":"Package exclusions"}</h2><div className={styles.stack}>{Array.from(new Set([...library[k],...q[k]])).map(x=><label className={styles.check} key={x}><input type="checkbox" checked={q[k].includes(x)} onChange={e=>e.target.checked?addSelection(k,x):update(k,q[k].filter(y=>y!==x))}/>{x}</label>)}</div><Field label="Custom entry (this quotation only)" value={custom[k]} onChange={v=>setCustom(old=>({...old,[k]:v}))}/><button disabled={!custom[k].trim()} onClick={()=>{addSelection(k,custom[k].trim());setCustom(old=>({...old,[k]:""}));}}>+ Add custom entry</button></section>)}
       {config.flights&&<section className={styles.panel}><h2>Flight details</h2><p className={styles.muted}>Leave empty for packages without flights.</p>{q.flights.map((x,i)=><div className={styles.item} key={i}><Field label="Route" value={x.route} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,route:v}:y))}/><Field label="Time" value={x.time} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,time:v}:y))}/><button onClick={()=>update("flights",q.flights.filter((_,j)=>i!==j))}>Remove flight</button></div>)}<button onClick={()=>update("flights",[...q.flights,{route:"",time:""}])}>+ Add flight</button></section>}
