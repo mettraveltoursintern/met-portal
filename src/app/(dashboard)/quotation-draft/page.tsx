@@ -57,9 +57,9 @@ const demoQuotes: Record<Exclude<Service,"tour">, Partial<Quote>> = {
 };
 const seed: Library = { inclusions:sampleInclusions, exclusions:sampleExclusions, itineraries:[{name:"Boracay 4D3N",days:sampleDays}], presets:[{name:"All In Boracay (sample)",data:sample}] };
 const emptyLibrary: Library = {inclusions:[],exclusions:[],itineraries:[],presets:[]};
-const libraryKey = (service: Service) => service === "tour" ? "met-quotation-review-library-v1" : "met-quotation-review-library-v1-" + service;
+const libraryKey = (service: Service, scope:string) => "met-quotation-review-library-v2-"+scope+"-"+service;
 const defaultSnapshot = (service: Service) => JSON.stringify(service === "tour" ? seed : emptyLibrary);
-function snapshot(service:Service) { try { return localStorage.getItem(libraryKey(service)) || defaultSnapshot(service); } catch { return defaultSnapshot(service); } }
+function snapshot(service:Service,scope:string) { try { return localStorage.getItem(libraryKey(service,scope)) || defaultSnapshot(service); } catch { return defaultSnapshot(service); } }
 function subscribe(fn: () => void) {
   window.addEventListener("storage", fn);
   window.addEventListener("met-quotation-library", fn);
@@ -86,9 +86,10 @@ function Days({days,onChange}: {days:Day[];onChange:(d:Day[])=>void}) {
 }
 export default function QuotationDraftPage() {
   const identity=useIdentity();
+  const scope=identity.organizationId+":"+identity.userId;
   const [service,setService]=useState<Service>("tour");
   const config=services[service];
-  const raw=useSyncExternalStore(subscribe,()=>snapshot(service),()=>defaultSnapshot(service));
+  const raw=useSyncExternalStore(subscribe,()=>snapshot(service,scope),()=>defaultSnapshot(service));
   const library=readLibrary(raw,service);
   const [tab,setTab]=useState<"builder"|"library">("builder");
   const [q,setQ]=useState<Quote>(()=>({...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"}));
@@ -110,7 +111,7 @@ export default function QuotationDraftPage() {
     setStatus(service==="tour"?"Loaded the supplied Boracay sample. Verify dates and rates before use.":"Loaded a fictional example for review. No actual MET prices supplied.");
   }
   function persist(next:Library) {
-    try { localStorage.setItem(libraryKey(service),JSON.stringify(next));window.dispatchEvent(new Event("met-quotation-library"));setStatus("Library saved in this browser."); }
+    try { localStorage.setItem(libraryKey(service,scope),JSON.stringify(next));window.dispatchEvent(new Event("met-quotation-library"));setStatus("Library saved in this browser."); }
     catch { setStatus("Browser storage is unavailable. Library change was not saved."); }
   }
   function update<K extends keyof Quote>(k:K,v:Quote[K]) {setQ(old=>({...old,[k]:v}));}
