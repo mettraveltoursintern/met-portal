@@ -43,6 +43,11 @@ export async function setPassword(form:FormData){
  redirect("/");
 }
 const team="/settings/team";
+function positionIds(form:FormData){
+ const ids=Array.from(new Set(form.getAll("positions").map(x=>String(x))));
+ if(ids.some(x=>!uuid(x)))message(team,"Choose valid positions.");
+ return ids;
+}
 export async function createPosition(form:FormData){
  const {db,organization}=await requireOwner();
  const title=value(form,"title"),department=value(form,"department");
@@ -61,9 +66,9 @@ export async function editPosition(form:FormData){
 }
 export async function addMember(form:FormData){
  const {db,organization}=await requireOwner();
- const name=value(form,"name"),email=value(form,"email").toLowerCase(),position=value(form,"position");
- if(!name||name.length>150||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||(position&&!uuid(position)))message(team,"Enter a valid name, email and position.");
- if(position){const {data}=await db.from("positions").select("id").eq("organization_id",organization.id).eq("id",position).maybeSingle();if(!data)message(team,"Choose a position in this organization.");}
+ const name=value(form,"name"),email=value(form,"email").toLowerCase(),positions=positionIds(form);
+ if(!name||name.length>150||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))message(team,"Enter a valid name and email.");
+ if(positions.length){const {data,error}=await db.from("positions").select("id").eq("organization_id",organization.id).in("id",positions);if(error||data?.length!==positions.length)message(team,"Choose positions in this organization.");}
  if(!process.env.SUPABASE_SECRET_KEY||!process.env.MET_APP_URL)message(team,"Account provisioning has not been configured.");
  const admin=adminClient();
  const {data:existing,error:lookupError}=await admin.from("account_directory").select("user_id,email").eq("email",email).maybeSingle();
@@ -75,15 +80,15 @@ export async function addMember(form:FormData){
   if(error||!data.user)message(team,"Invitation could not be sent. Check the address and email configuration.");
   id=data.user.id;verifiedEmail=data.user.email||email;
  }
- const {error}=await db.from("memberships").insert({organization_id:organization.id,user_id:id,display_name:name,email:verifiedEmail||email,position_id:position||null});
+ const {error}=await db.rpc("add_workspace_member",{p_org:organization.id,p_user:id,p_name:name,p_email:verifiedEmail||email,p_positions:positions});
  if(error)message(team,"Membership not added. The account may already exist in this workspace, or an invitation may have been sent without membership. Retry or contact your administrator.");
  revalidatePath(team);message(team,existing?"Existing account added to this workspace.":"Invitation sent and membership added.");
 }
 export async function editMember(form:FormData){
  const {db,organization}=await requireOwner();
- const id=value(form,"id"),name=value(form,"name"),position=value(form,"position"),active=value(form,"active")==="true";
- if(!uuid(id)||!name||name.length>150||(position&&!uuid(position)))message(team,"Invalid membership details.");
- const {data,error}=await db.from("memberships").update({display_name:name,position_id:position||null,active}).eq("organization_id",organization.id).eq("user_id",id).select("user_id").maybeSingle();
- if(error||!data)message(team,"Could not update membership. Owners cannot deactivate themselves.");
+ const id=value(form,"id"),name=value(form,"name"),positions=positionIds(form),active=value(form,"active")==="true";
+ if(!uuid(id)||!name||name.length>150)message(team,"Invalid membership details.");
+ const {error}=await db.rpc("edit_workspace_member",{p_org:organization.id,p_user:id,p_name:name,p_active:active,p_positions:positions});
+ if(error)message(team,"Could not update membership. Check positions and membership status; owners cannot deactivate themselves.");
  revalidatePath(team);message(team,"Membership updated.");
 }
