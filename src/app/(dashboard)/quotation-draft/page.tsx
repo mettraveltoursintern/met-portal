@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import { useIdentity } from "@/lib/auth/Identity";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import styles from "./page.module.css";
 
@@ -84,6 +85,7 @@ function Days({days,onChange}: {days:Day[];onChange:(d:Day[])=>void}) {
   </div>)}<button onClick={()=>onChange([...days,{route:"",activities:""}])}>+ Add day</button></div>;
 }
 export default function QuotationDraftPage() {
+  const identity=useIdentity();
   const [service,setService]=useState<Service>("tour");
   const config=services[service];
   const raw=useSyncExternalStore(subscribe,()=>snapshot(service),()=>defaultSnapshot(service));
@@ -141,7 +143,7 @@ export default function QuotationDraftPage() {
   return <div className={styles.page}>
     <Breadcrumb/>
     <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} disabled={tab!=="builder"} onClick={printQuote}>Print / Save PDF</button></div>
-    <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries are stored only in this browser; no live rates, authentication, approvals, bank details or shared database. Do not issue these drafts to clients.</div>
+    <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries are stored only in this browser; no live rates, recorded approvals, bank details or shared quotation database. Do not issue these drafts to clients.</div>
     <section className={styles.panel}><h2>Service type</h2><p className={styles.muted}>Select the service to adapt the form, content library and PDF. Fields are proposed for MET review.</p><div className={styles.serviceGrid}>{(Object.keys(services) as Service[]).map(s=><button key={s} aria-pressed={s===service} onClick={()=>changeService(s)}>{services[s].label}</button>)}</div></section>
     <div className={styles.tabs}><button aria-pressed={tab==="builder"} onClick={()=>setTab("builder")}>Create quotation</button><button aria-pressed={tab==="library"} onClick={()=>setTab("library")}>Quotation library</button></div>
     <p role="status" className={styles.muted}>{status}</p>
@@ -156,12 +158,12 @@ export default function QuotationDraftPage() {
       {config.itinerary&&<section className={styles.panel}><h2>Itinerary</h2><label className={styles.field}><span>Apply itinerary template (replaces current days)</span><select value="" onChange={e=>{if(e.target.value!=="")update("days",structuredClone(library.itineraries[Number(e.target.value)].days));}}><option value="">Choose template…</option>{library.itineraries.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label><Days days={q.days} onChange={v=>update("days",v)}/></section>}
       {(["inclusions","exclusions"] as const).map(k=><section className={styles.panel} key={k}><h2>{k==="inclusions"?"Package inclusions":"Package exclusions"}</h2><div className={styles.stack}>{Array.from(new Set([...library[k],...q[k]])).map(x=><label className={styles.check} key={x}><input type="checkbox" checked={q[k].includes(x)} onChange={e=>e.target.checked?addSelection(k,x):update(k,q[k].filter(y=>y!==x))}/>{x}</label>)}</div><Field label="Custom entry (this quotation only)" value={custom[k]} onChange={v=>setCustom(old=>({...old,[k]:v}))}/><button disabled={!custom[k].trim()} onClick={()=>{addSelection(k,custom[k].trim());setCustom(old=>({...old,[k]:""}));}}>+ Add custom entry</button></section>)}
       {config.flights&&<section className={styles.panel}><h2>Flight details</h2><p className={styles.muted}>Leave empty for packages without flights.</p>{q.flights.map((x,i)=><div className={styles.item} key={i}><Field label="Route" value={x.route} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,route:v}:y))}/><Field label="Time" value={x.time} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,time:v}:y))}/><button onClick={()=>update("flights",q.flights.filter((_,j)=>i!==j))}>Remove flight</button></div>)}<button onClick={()=>update("flights",[...q.flights,{route:"",time:""}])}>+ Add flight</button></section>}
-      <section className={styles.panel}><h2>Notes, terms &amp; signatories</h2>{(["notes","terms","cancellation","validity"] as const).map(k=><Field key={k} label={{notes:"Special notes",terms:"Payment terms",cancellation:"Cancellation policy",validity:"Offer validity"}[k]} value={q[k]} multi onChange={v=>update(k,v)}/>)}<div className={styles.two}><div className={styles.identity}><strong>Created by · automatic (demo)</strong><p>{demoIdentity.creator}</p></div><div className={styles.identity}><strong>Approved by · locked (sample)</strong><p>{demoIdentity.approver}</p><small>{demoIdentity.designation}</small></div></div><p className={styles.muted}>The actual creator will be retrieved from the signed-in account. The sample approver is pending confirmation. Displaying the name is not approval.</p></section>
+      <section className={styles.panel}><h2>Notes, terms &amp; signatories</h2>{(["notes","terms","cancellation","validity"] as const).map(k=><Field key={k} label={{notes:"Special notes",terms:"Payment terms",cancellation:"Cancellation policy",validity:"Offer validity"}[k]} value={q[k]} multi onChange={v=>update(k,v)}/>)}<div className={styles.two}><div className={styles.identity}><strong>Created by · signed-in account</strong><p>{identity.name}</p></div><div className={styles.identity}><strong>Approved by · locked (sample)</strong><p>{demoIdentity.approver}</p><small>{demoIdentity.designation}</small></div></div><p className={styles.muted}>Created By is retrieved from the active workspace membership. The sample approver is pending confirmation. Displaying the name is not approval.</p></section>
       <section className={styles.panel}><h2>Save reusable preset</h2><Field label="Preset name" value={presetName} onChange={setPresetName}/><button disabled={!presetName.trim()||!q.title.trim()} onClick={()=>{if(library.presets.some(x=>x.name.toLowerCase()===presetName.trim().toLowerCase())){setStatus("Preset name already exists.");return;}persist({...library,presets:[...library.presets,{name:presetName.trim(),data:toPreset(q)}]});setPresetName("");}}>Save as preset</button><p className={styles.muted}>Only reusable content is saved. Service-specific fields are cleared to avoid carrying over passenger, school, hotel or transport details. Do not enter client information in reusable text.</p></section>
-    </div><aside className={styles.previewPanel}><div className={styles.line}><h2>Live PDF preview</h2><span className={styles.eyebrow}>DRAFT</span></div><div className={styles.paper} ref={preview}><QuotePreview q={q} service={service}/></div></aside></div>}
+    </div><aside className={styles.previewPanel}><div className={styles.line}><h2>Live PDF preview</h2><span className={styles.eyebrow}>DRAFT</span></div><div className={styles.paper} ref={preview}><QuotePreview q={q} service={service} creator={identity.name}/></div></aside></div>}
   </div>;
 }
-function QuotePreview({q,service}:{q:Quote;service:Service}) {
+function QuotePreview({q,service,creator}:{q:Quote;service:Service;creator:string}) {
   const config=services[service];
   const detail=(label:string,v:string)=>v.trim()?<p><strong>{label}:</strong> {v}</p>:null;
   const price=q.price.trim()&&Number.isFinite(Number(q.price))&&Number(q.price)>=0?Number(q.price).toLocaleString("en-PH",{style:"currency",currency:"PHP"}):"Not set";
