@@ -127,7 +127,6 @@
 .tableWrap {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  overflow-x: auto;
 }
 
 .table {
@@ -137,6 +136,10 @@
 }
 
 .table th {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 1;
+  background: var(--bg);
   text-align: left;
   font-weight: 500;
   color: var(--text-muted);
@@ -152,7 +155,6 @@
   padding: var(--space-sm) var(--space-md);
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
-  white-space: nowrap;
 }
 
 .table tr:last-child td {
