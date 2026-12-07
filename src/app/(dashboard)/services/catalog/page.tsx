@@ -59,21 +59,21 @@ export default function ServicesCatalogPage() {
         <div className={styles.viewToggle} role="group" aria-label="Switch view">
           <button
             type="button"
-            className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
-            onClick={() => setView("tile")}
-            aria-label="Tile view"
-            aria-pressed={view === "tile"}
-          >
-            <LayoutGrid size={15} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
             className={`${styles.viewBtn} ${view === "table" ? styles.viewBtnActive : ""}`}
             onClick={() => setView("table")}
             aria-label="Table view"
             aria-pressed={view === "table"}
           >
             <List size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("tile")}
+            aria-label="Tile view"
+            aria-pressed={view === "tile"}
+          >
+            <LayoutGrid size={15} aria-hidden="true" />
           </button>
         </div>
       </div>

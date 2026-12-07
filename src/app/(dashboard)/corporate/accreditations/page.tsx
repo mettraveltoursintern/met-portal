@@ -68,25 +68,6 @@ export default function AccreditationsPage() {
       </div>
 
       <div className={styles.toolbar}>
-        <div className={styles.viewSwitcher}>
-          <button
-            type="button"
-            className={view === "grid" ? styles.isActive : ""}
-            onClick={() => setView("grid")}
-          >
-            <LayoutGrid size={14} aria-hidden="true" />
-            Grid
-          </button>
-          <button
-            type="button"
-            className={view === "list" ? styles.isActive : ""}
-            onClick={() => setView("list")}
-          >
-            <List size={14} aria-hidden="true" />
-            List
-          </button>
-        </div>
-
         <SearchInput value={query} onChange={setQuery} placeholder="Search documents…" />
 
         <FilterSelect value={category} onChange={setCategory} label="Filter by category">
@@ -104,6 +85,27 @@ export default function AccreditationsPage() {
           <option value="expiring">Expiring Soon</option>
           <option value="expired">Expired</option>
         </FilterSelect>
+
+        <div className={styles.viewToggle} role="group" aria-label="Switch view">
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "list" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("list")}
+            aria-label="Table view"
+            aria-pressed={view === "list"}
+          >
+            <List size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "grid" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("grid")}
+            aria-label="Tile view"
+            aria-pressed={view === "grid"}
+          >
+            <LayoutGrid size={15} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {filtered.length === 0 ? (
