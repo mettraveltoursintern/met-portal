@@ -18,5 +18,5 @@ export const usePermits=()=>useDemoRecords("met-demo-permits-v1",permits);
 export const useAccounts=()=>useDemoRecords("met-demo-accounts-v1",accountSeed);
 export const useContacts=()=>useDemoRecords("met-demo-contacts-v1",contactSeed);
 export const useCommitments=()=>useDemoRecords("met-demo-service-commitments-v1",empty);
-export const manilaDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+export function manilaDate(){const p=new Intl.DateTimeFormat("en",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());return ["year","month","day"].map(k=>p.find(x=>x.type===k)?.value||"").join("-");}
 export function permitStatus(expiry:string,asOf:string){if(!expiry)return "No expiry entered";const days=(Date.parse(expiry+"T00:00:00Z")-Date.parse(asOf+"T00:00:00Z"))/86400000;if(!Number.isFinite(days))return "Check date";return days<0?"Expired":days<=30?"Expiring soon":"Within validity period";}
