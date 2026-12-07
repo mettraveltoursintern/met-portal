@@ -7,15 +7,26 @@ import styles from "./page.module.css";
 type Day = { route: string; activities: string };
 type Flight = { route: string; time: string };
 type Kind = "inclusions" | "exclusions";
+type Service = "tour" | "education" | "transport" | "accommodation" | "ticketing";
+type ServiceConfig = { label: string; heading: string; priceLabel: string; itinerary: boolean; flights: boolean; fields: string[] };
+const services: Record<Service, ServiceConfig> = {
+  tour: { label:"Tour Packages", heading:"Travel Package Quotation", priceLabel:"Price per passenger (PHP)", itinerary:true, flights:true, fields:["Number of passengers", "Accommodation / room arrangement"] },
+  education: { label:"Educational Tours", heading:"Educational Tour Quotation", priceLabel:"Price per student (PHP)", itinerary:true, flights:false, fields:["School / institution", "Grade / year level", "Number of students", "Number of accompanying adults", "Learning objectives", "Educational destinations", "Transport arrangement", "Meal arrangement"] },
+  transport: { label:"Transport", heading:"Transport Quotation", priceLabel:"Quoted service price (PHP)", itinerary:false, flights:false, fields:["Vehicle type", "Number of vehicles", "Passenger count", "Pickup location", "Drop-off location", "Pickup date and time", "Rental duration", "Driver arrangement"] },
+  accommodation: { label:"Accommodation", heading:"Accommodation Quotation", priceLabel:"Quoted accommodation price (PHP)", itinerary:false, flights:false, fields:["Hotel / property", "Room type", "Number of rooms", "Number of guests", "Check-in", "Check-out", "Meal arrangement", "Rate basis (per room / night / stay)"] },
+  ticketing: { label:"Ticketing", heading:"Ticketing Quotation", priceLabel:"Price per passenger (PHP)", itinerary:false, flights:true, fields:["Passenger count", "Origin", "Destination", "Departure date", "Return date (if applicable)", "Airline", "Cabin class", "Baggage allowance"] },
+};
+const isTourLike = (s: Service) => s === "tour" || s === "education";
+const demoIdentity = { creator:"Demo employee (authentication pending)", approver:"Rizza Narra", designation:"Head of Business Development, Sales and Marketing" }; // Sample identity only; confirm with MET.
 type Quote = {
   title: string; destination: string; packageType: string; dates: string;
   client: string; email: string; phone: string; price: string; reference: string;
   issued: string; meeting: string; coverage: string; days: Day[];
   inclusions: string[]; exclusions: string[]; flights: Flight[];
   notes: string; terms: string; cancellation: string; validity: string;
-  prepared: string; approved: string;
+  extra: Record<string,string>;
 };
-type Preset = Omit<Quote, "client" | "email" | "phone" | "price" | "reference" | "issued" | "dates" | "prepared" | "approved">;
+type Preset = Omit<Quote, "client" | "email" | "phone" | "price" | "reference" | "issued" | "dates" | "extra">;
 type Library = { inclusions: string[]; exclusions: string[]; itineraries: {name: string; days: Day[]}[]; presets: {name: string; data: Preset}[] };
 const sampleDays: Day[] = [
   { route: "Clark to Boracay", activities: "Depart Clark; arrive at Caticlan.\nTransfer by boat to Boracay, hotel check-in and free time at White Beach." },
@@ -35,21 +46,22 @@ const sample: Preset = {
   cancellation: "Non-refundable, non-rebookable (sample policy).",
   validity: "Until further notice (sample policy).",
 };
-const blank: Quote = { title:"", destination:"", packageType:"", dates:"", client:"", email:"", phone:"", price:"", reference:"", issued:"", meeting:"", coverage:"", days:[], inclusions:[], exclusions:[], flights:[], notes:"", terms:"", cancellation:"", validity:"", prepared:"", approved:"" };
+const blank: Quote = { title:"", destination:"", packageType:"", dates:"", client:"", email:"", phone:"", price:"", reference:"", issued:"", meeting:"", coverage:"", days:[], inclusions:[], exclusions:[], flights:[], notes:"", terms:"", cancellation:"", validity:"", extra:{} };
 const seed: Library = { inclusions:sampleInclusions, exclusions:sampleExclusions, itineraries:[{name:"Boracay 4D3N",days:sampleDays}], presets:[{name:"All In Boracay (sample)",data:sample}] };
-const key = "met-quotation-review-library-v1";
-const defaultSnapshot = JSON.stringify(seed);
-function snapshot() { try { return localStorage.getItem(key) || defaultSnapshot; } catch { return defaultSnapshot; } }
+const emptyLibrary: Library = {inclusions:[],exclusions:[],itineraries:[],presets:[]};
+const libraryKey = (service: Service) => service === "tour" ? "met-quotation-review-library-v1" : "met-quotation-review-library-v1-" + service;
+const defaultSnapshot = (service: Service) => JSON.stringify(service === "tour" ? seed : emptyLibrary);
+function snapshot(service:Service) { try { return localStorage.getItem(libraryKey(service)) || defaultSnapshot(service); } catch { return defaultSnapshot(service); } }
 function subscribe(fn: () => void) {
   window.addEventListener("storage", fn);
   window.addEventListener("met-quotation-library", fn);
   return () => { window.removeEventListener("storage", fn); window.removeEventListener("met-quotation-library", fn); };
 }
-function readLibrary(value: string): Library {
+function readLibrary(value: string, service: Service): Library {
   try { const x = JSON.parse(value) as Library; if (Array.isArray(x.inclusions) && Array.isArray(x.exclusions) && Array.isArray(x.itineraries) && Array.isArray(x.presets)) return x; } catch { /* Invalid local draft data falls back to the sample. */ }
-  return seed;
+  return service === "tour" ? seed : emptyLibrary;
 }
-function fromPreset(data: Preset): Quote { return {...blank, ...structuredClone(data)}; }
+function fromPreset(data: Preset): Quote { return {...structuredClone(blank), ...structuredClone(data), extra:{}}; }
 function toPreset(q: Quote): Preset {
   return {title:q.title,destination:q.destination,packageType:q.packageType,meeting:q.meeting,coverage:q.coverage,days:structuredClone(q.days),inclusions:[...q.inclusions],exclusions:[...q.exclusions],flights:structuredClone(q.flights),notes:q.notes,terms:q.terms,cancellation:q.cancellation,validity:q.validity};
 }
@@ -65,8 +77,10 @@ function Days({days,onChange}: {days:Day[];onChange:(d:Day[])=>void}) {
   </div>)}<button onClick={()=>onChange([...days,{route:"",activities:""}])}>+ Add day</button></div>;
 }
 export default function QuotationDraftPage() {
-  const raw=useSyncExternalStore(subscribe,snapshot,()=>defaultSnapshot);
-  const library=readLibrary(raw);
+  const [service,setService]=useState<Service>("tour");
+  const config=services[service];
+  const raw=useSyncExternalStore(subscribe,()=>snapshot(service),()=>defaultSnapshot(service));
+  const library=readLibrary(raw,service);
   const [tab,setTab]=useState<"builder"|"library">("builder");
   const [q,setQ]=useState<Quote>(()=>({...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"}));
   const [status,setStatus]=useState("");
@@ -77,8 +91,13 @@ export default function QuotationDraftPage() {
   const [editing,setEditing]=useState<number|null>(null);
   const [presetName,setPresetName]=useState("");
   const preview=useRef<HTMLDivElement>(null);
+  function changeService(next:Service) {
+    if(next===service)return;
+    if(!window.confirm("Switch service? The current unsaved quotation and editor changes will be cleared. Saved libraries will remain."))return;
+    setService(next);setQ(structuredClone(blank));setStatus("");setNewItems({inclusions:"",exclusions:""});setCustom({inclusions:"",exclusions:""});setItName("");setItDays([{route:"",activities:""}]);setEditing(null);setPresetName("");
+  }
   function persist(next:Library) {
-    try { localStorage.setItem(key,JSON.stringify(next));window.dispatchEvent(new Event("met-quotation-library"));setStatus("Library saved in this browser."); }
+    try { localStorage.setItem(libraryKey(service),JSON.stringify(next));window.dispatchEvent(new Event("met-quotation-library"));setStatus("Library saved in this browser."); }
     catch { setStatus("Browser storage is unavailable. Library change was not saved."); }
   }
   function update<K extends keyof Quote>(k:K,v:Quote[K]) {setQ(old=>({...old,[k]:v}));}
@@ -103,45 +122,48 @@ export default function QuotationDraftPage() {
     if(!win){setStatus("Allow pop-ups to open the print preview.");return;}
     win.opener=null;
     win.document.open();
-    win.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MET quotation draft</title><style>@page{size:A4;margin:15mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#222;max-width:190mm;margin:20px auto;overflow-wrap:anywhere}h1{color:#0b918d;font-size:25px;margin:8px 0}h2{font-size:13px;background:#c52666;color:white;padding:7px 9px;break-after:avoid;margin:18px 0 8px}h3{font-size:12px;break-after:avoid}p{white-space:pre-wrap;line-height:1.5}ul{padding-left:20px}li{margin:4px 0;white-space:pre-wrap}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ddd;padding:8px;vertical-align:top;white-space:pre-wrap}th{background:#f5f5f5;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}button{padding:10px 15px}header{border-bottom:2px solid #0dbab4;padding-bottom:12px}small{color:#555} @media print{body{margin:0;max-width:none}button{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><button id="print">Print / Save as PDF</button>'+preview.current.innerHTML+'</body></html>');
+    win.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MET quotation draft</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:11px Arial,sans-serif;color:#222;max-width:190mm;margin:20px auto;overflow-wrap:anywhere}h1{color:#0b918d;font-size:25px;margin:8px 0}h2{font-size:13px;background:#c52666;color:white;padding:5px 8px;break-after:avoid;margin:11px 0 5px}h3{font-size:12px;break-after:avoid}p{white-space:pre-wrap;line-height:1.35;margin:3px 0}ul{padding-left:18px;margin:5px 0}li{margin:2px 0;white-space:pre-wrap}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ddd;padding:5px;vertical-align:top;white-space:pre-wrap}th{background:#f5f5f5;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}button{padding:10px 15px}header{border-bottom:2px solid #0dbab4;padding-bottom:7px}.quote-signatories{display:grid;grid-template-columns:1fr 1fr;gap:16px;break-inside:avoid}.quote-price{background:#fceaf1;padding:8px;break-inside:avoid}.quote-columns{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}small{color:#555} @media print{body{margin:0;max-width:none}button{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><button id="print">Print / Save as PDF</button>'+preview.current.innerHTML+'</body></html>');
     win.document.close();
     win.document.getElementById("print")?.addEventListener("click",()=>win.print());
   }
-  const f=(label:string,k:Exclude<keyof Quote,"days"|"flights"|"inclusions"|"exclusions">)=> <Field label={label} value={q[k]} onChange={v=>update(k,v)}/>;
+  const f=(label:string,k:Exclude<keyof Quote,"days"|"flights"|"inclusions"|"exclusions"|"extra">)=> <Field label={label} value={q[k]} onChange={v=>update(k,v)}/>;
   return <div className={styles.page}>
     <Breadcrumb/>
     <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} disabled={tab!=="builder"} onClick={printQuote}>Print / Save PDF</button></div>
-    <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries are stored only in this browser; no live rates, approvals, bank details or shared database. Do not issue these drafts to clients.</div>
+    <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries are stored only in this browser; no live rates, authentication, approvals, bank details or shared database. Do not issue these drafts to clients.</div>
+    <section className={styles.panel}><h2>Service type</h2><p className={styles.muted}>Select the service to adapt the form, content library and PDF. Fields are proposed for MET review.</p><div className={styles.serviceGrid}>{(Object.keys(services) as Service[]).map(s=><button key={s} aria-pressed={s===service} onClick={()=>changeService(s)}>{services[s].label}</button>)}</div></section>
     <div className={styles.tabs}><button aria-pressed={tab==="builder"} onClick={()=>setTab("builder")}>Create quotation</button><button aria-pressed={tab==="library"} onClick={()=>setTab("library")}>Quotation library</button></div>
     <p role="status" className={styles.muted}>{status}</p>
     {tab==="library"?<div className={styles.stack}>
-      <section className={styles.panel}><h2>Reusable inclusions &amp; exclusions</h2><p className={styles.muted}>Add once, select whenever needed. Removing a library entry does not change a draft already using it.</p><div className={styles.two}>{(["inclusions","exclusions"] as const).map(k=><div key={k} className={styles.stack}><h3>{k==="inclusions"?"Inclusions":"Exclusions"}</h3>{library[k].map((x,i)=><div className={styles.line} key={i}><span>{x}</span><button onClick={()=>persist({...library,[k]:library[k].filter((_,j)=>j!==i)})}>Remove</button></div>)}<Field label="New entry" value={newItems[k]} onChange={v=>setNewItems(old=>({...old,[k]:v}))}/><button onClick={()=>addLibrary(k)}>+ Add to library</button></div>)}</div></section>
-      <section className={styles.panel}><h2>Itinerary templates</h2>{library.itineraries.map((x,i)=><div className={styles.line} key={i}><span>{x.name} · {x.days.length} days</span><div className={styles.actions}><button onClick={()=>{setEditing(i);setItName(x.name);setItDays(structuredClone(x.days));}}>Edit</button><button onClick={()=>{persist({...library,itineraries:library.itineraries.filter((_,j)=>j!==i)});setEditing(null);setItName("");setItDays([{route:"",activities:""}]);}}>Remove</button></div></div>)}<Field label="Template name" value={itName} onChange={setItName}/><Days days={itDays} onChange={setItDays}/><div className={styles.actions}><button className={styles.primary} onClick={saveItinerary}>{editing===null?"Save new itinerary":"Update itinerary"}</button>{editing!==null&&<button onClick={()=>{setEditing(null);setItName("");setItDays([{route:"",activities:""}]);}}>Cancel edit</button>}</div></section>
+      <section className={styles.panel}><h2>Reusable inclusions &amp; exclusions · {config.label}</h2><p className={styles.muted}>Add once, select whenever needed. Removing a library entry does not change a draft already using it.</p><div className={styles.two}>{(["inclusions","exclusions"] as const).map(k=><div key={k} className={styles.stack}><h3>{k==="inclusions"?"Inclusions":"Exclusions"}</h3>{library[k].map((x,i)=><div className={styles.line} key={i}><span>{x}</span><button onClick={()=>persist({...library,[k]:library[k].filter((_,j)=>j!==i)})}>Remove</button></div>)}<Field label="New entry" value={newItems[k]} onChange={v=>setNewItems(old=>({...old,[k]:v}))}/><button onClick={()=>addLibrary(k)}>+ Add to library</button></div>)}</div></section>
+      {config.itinerary&&<section className={styles.panel}><h2>Itinerary templates</h2>{library.itineraries.map((x,i)=><div className={styles.line} key={i}><span>{x.name} · {x.days.length} days</span><div className={styles.actions}><button onClick={()=>{setEditing(i);setItName(x.name);setItDays(structuredClone(x.days));}}>Edit</button><button onClick={()=>{persist({...library,itineraries:library.itineraries.filter((_,j)=>j!==i)});setEditing(null);setItName("");setItDays([{route:"",activities:""}]);}}>Remove</button></div></div>)}<Field label="Template name" value={itName} onChange={setItName}/><Days days={itDays} onChange={setItDays}/><div className={styles.actions}><button className={styles.primary} onClick={saveItinerary}>{editing===null?"Save new itinerary":"Update itinerary"}</button>{editing!==null&&<button onClick={()=>{setEditing(null);setItName("");setItDays([{route:"",activities:""}]);}}>Cancel edit</button>}</div></section>}
       <section className={styles.panel}><h2>Saved quotation presets</h2><p className={styles.muted}>Save a reusable combination from the builder. Client fields, dates and prices are not saved to presets.</p>{library.presets.map((x,i)=><div className={styles.line} key={i}><span>{x.name}</span><div className={styles.actions}><button onClick={()=>{setQ(fromPreset(x.data));setTab("builder");}}>Use preset</button><button onClick={()=>persist({...library,presets:library.presets.filter((_,j)=>j!==i)})}>Remove</button></div></div>)}</section>
     </div>:<div className={styles.columns}><div className={styles.stack}>
-      <section className={styles.panel}><h2>Start quotation</h2><div className={styles.actions}><button onClick={()=>setQ({...blank})}>Blank quotation</button><button onClick={()=>setQ({...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"})}>Load Boracay sample</button></div><label className={styles.field}><span>Apply a saved preset (replaces current draft)</span><select value="" onChange={e=>{if(e.target.value!=="")setQ(fromPreset(library.presets[Number(e.target.value)].data));}}><option value="">Choose preset…</option>{library.presets.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label></section>
-      <section className={styles.panel}><h2>Client &amp; travel details</h2><div className={styles.two}>{f("Client name","client")}{f("Email","email")}{f("Contact number","phone")}{f("CRM reference","reference")}{f("Date issued","issued")}{f("Travel dates","dates")}{f("Tour name","title")}{f("Destination","destination")}{f("Package type / plan","packageType")}{f("Price per passenger (PHP)","price")}{f("Meeting point","meeting")}{f("Tour coverage","coverage")}</div></section>
-      <section className={styles.panel}><h2>Itinerary</h2><label className={styles.field}><span>Apply itinerary template (replaces current days)</span><select value="" onChange={e=>{if(e.target.value!=="")update("days",structuredClone(library.itineraries[Number(e.target.value)].days));}}><option value="">Choose template…</option>{library.itineraries.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label><Days days={q.days} onChange={v=>update("days",v)}/></section>
+      <section className={styles.panel}><h2>Start quotation</h2><div className={styles.actions}><button onClick={()=>setQ(structuredClone(blank))}>Blank quotation</button>{service==="tour"&&<button onClick={()=>setQ({...fromPreset(sample),dates:"November 15–18, 2026",price:"20612.50"})}>Load Boracay sample</button>}</div><label className={styles.field}><span>Apply a saved preset (replaces current draft)</span><select value="" onChange={e=>{if(e.target.value!=="")setQ(fromPreset(library.presets[Number(e.target.value)].data));}}><option value="">Choose preset…</option>{library.presets.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label></section>
+      <section className={styles.panel}><h2>Client information</h2><div className={styles.two}>{f("Client name","client")}{f("Email","email")}{f("Contact number","phone")}{f("CRM reference","reference")}{f("Date issued","issued")}</div></section>
+      <section className={styles.panel}><h2>{config.label} details</h2><div className={styles.two}>{f(isTourLike(service)?"Tour name":"Quotation title","title")}{isTourLike(service)&&<>{f("Travel dates","dates")}{f("Destination","destination")}{f("Package type / plan","packageType")}{f("Meeting point","meeting")}{f("Tour coverage","coverage")}</>}{config.fields.map(label=><Field key={label} label={label} value={q.extra[label]||""} onChange={v=>update("extra",{...q.extra,[label]:v})}/>)}{f(config.priceLabel,"price")}</div><p className={styles.muted}>Enter the selling price manually. No supplier-rate or tax calculations are performed.</p></section>
+      {config.itinerary&&<section className={styles.panel}><h2>Itinerary</h2><label className={styles.field}><span>Apply itinerary template (replaces current days)</span><select value="" onChange={e=>{if(e.target.value!=="")update("days",structuredClone(library.itineraries[Number(e.target.value)].days));}}><option value="">Choose template…</option>{library.itineraries.map((x,i)=><option key={i} value={i}>{x.name}</option>)}</select></label><Days days={q.days} onChange={v=>update("days",v)}/></section>}
       {(["inclusions","exclusions"] as const).map(k=><section className={styles.panel} key={k}><h2>{k==="inclusions"?"Package inclusions":"Package exclusions"}</h2><div className={styles.stack}>{Array.from(new Set([...library[k],...q[k]])).map(x=><label className={styles.check} key={x}><input type="checkbox" checked={q[k].includes(x)} onChange={e=>e.target.checked?addSelection(k,x):update(k,q[k].filter(y=>y!==x))}/>{x}</label>)}</div><Field label="Custom entry (this quotation only)" value={custom[k]} onChange={v=>setCustom(old=>({...old,[k]:v}))}/><button disabled={!custom[k].trim()} onClick={()=>{addSelection(k,custom[k].trim());setCustom(old=>({...old,[k]:""}));}}>+ Add custom entry</button></section>)}
-      <section className={styles.panel}><h2>Flight details</h2><p className={styles.muted}>Leave empty for packages without flights.</p>{q.flights.map((x,i)=><div className={styles.item} key={i}><Field label="Route" value={x.route} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,route:v}:y))}/><Field label="Time" value={x.time} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,time:v}:y))}/><button onClick={()=>update("flights",q.flights.filter((_,j)=>i!==j))}>Remove flight</button></div>)}<button onClick={()=>update("flights",[...q.flights,{route:"",time:""}])}>+ Add flight</button></section>
-      <section className={styles.panel}><h2>Notes, terms &amp; signatories</h2>{(["notes","terms","cancellation","validity"] as const).map(k=><Field key={k} label={{notes:"Special notes",terms:"Payment terms",cancellation:"Cancellation policy",validity:"Offer validity"}[k]} value={q[k]} multi onChange={v=>update(k,v)}/>)}{f("Prepared by","prepared")}{f("Approved by (display only)","approved")}</section>
-      <section className={styles.panel}><h2>Save reusable preset</h2><Field label="Preset name" value={presetName} onChange={setPresetName}/><button disabled={!presetName.trim()||!q.title.trim()} onClick={()=>{if(library.presets.some(x=>x.name.toLowerCase()===presetName.trim().toLowerCase())){setStatus("Preset name already exists.");return;}persist({...library,presets:[...library.presets,{name:presetName.trim(),data:toPreset(q)}]});setPresetName("");}}>Save as preset</button><p className={styles.muted}>Only reusable content is saved. Do not enter client information in reusable text.</p></section>
-    </div><aside className={styles.previewPanel}><div className={styles.line}><h2>Live PDF preview</h2><span className={styles.eyebrow}>DRAFT</span></div><div className={styles.paper} ref={preview}><QuotePreview q={q}/></div></aside></div>}
+      {config.flights&&<section className={styles.panel}><h2>Flight details</h2><p className={styles.muted}>Leave empty for packages without flights.</p>{q.flights.map((x,i)=><div className={styles.item} key={i}><Field label="Route" value={x.route} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,route:v}:y))}/><Field label="Time" value={x.time} onChange={v=>update("flights",q.flights.map((y,j)=>i===j?{...y,time:v}:y))}/><button onClick={()=>update("flights",q.flights.filter((_,j)=>i!==j))}>Remove flight</button></div>)}<button onClick={()=>update("flights",[...q.flights,{route:"",time:""}])}>+ Add flight</button></section>}
+      <section className={styles.panel}><h2>Notes, terms &amp; signatories</h2>{(["notes","terms","cancellation","validity"] as const).map(k=><Field key={k} label={{notes:"Special notes",terms:"Payment terms",cancellation:"Cancellation policy",validity:"Offer validity"}[k]} value={q[k]} multi onChange={v=>update(k,v)}/>)}<div className={styles.two}><div className={styles.identity}><strong>Created by · automatic (demo)</strong><p>{demoIdentity.creator}</p></div><div className={styles.identity}><strong>Approved by · locked (sample)</strong><p>{demoIdentity.approver}</p><small>{demoIdentity.designation}</small></div></div><p className={styles.muted}>The actual creator will be retrieved from the signed-in account. The sample approver is pending confirmation. Displaying the name is not approval.</p></section>
+      <section className={styles.panel}><h2>Save reusable preset</h2><Field label="Preset name" value={presetName} onChange={setPresetName}/><button disabled={!presetName.trim()||!q.title.trim()} onClick={()=>{if(library.presets.some(x=>x.name.toLowerCase()===presetName.trim().toLowerCase())){setStatus("Preset name already exists.");return;}persist({...library,presets:[...library.presets,{name:presetName.trim(),data:toPreset(q)}]});setPresetName("");}}>Save as preset</button><p className={styles.muted}>Only reusable content is saved. Service-specific fields are cleared to avoid carrying over passenger, school, hotel or transport details. Do not enter client information in reusable text.</p></section>
+    </div><aside className={styles.previewPanel}><div className={styles.line}><h2>Live PDF preview</h2><span className={styles.eyebrow}>DRAFT</span></div><div className={styles.paper} ref={preview}><QuotePreview q={q} service={service}/></div></aside></div>}
   </div>;
 }
-function QuotePreview({q}:{q:Quote}) {
+function QuotePreview({q,service}:{q:Quote;service:Service}) {
+  const config=services[service];
   const detail=(label:string,v:string)=>v.trim()?<p><strong>{label}:</strong> {v}</p>:null;
   const price=q.price.trim()&&Number.isFinite(Number(q.price))&&Number(q.price)>=0?Number(q.price).toLocaleString("en-PH",{style:"currency",currency:"PHP"}):"Not set";
-  return <article><header><strong>MET TRAVEL &amp; TOURS</strong><h1>Travel Package Quotation</h1><small>REVIEW DRAFT · Not for client issuance</small></header>
+  return <article><header><strong>MET TRAVEL &amp; TOURS</strong><h1>{config.heading}</h1><small>REVIEW DRAFT · Not for client issuance</small></header>
     {detail("Date issued",q.issued)}{detail("CRM reference",q.reference)}
     <h2>Client information</h2>{detail("Client name",q.client)}{detail("Email",q.email)}{detail("Contact",q.phone)}
-    <h2>Travel information</h2>{detail("Tour name",q.title)}{detail("Destination",q.destination)}{detail("Tour dates",q.dates)}{detail("Itinerary length",q.days.length?q.days.length+" days":"")}{detail("Package type",q.packageType)}{detail("Price per pax",price)}{detail("Meeting point",q.meeting)}{detail("Tour coverage",q.coverage)}
+    <h2>{config.label} details</h2>{detail(isTourLike(service)?"Tour name":"Quotation title",q.title)}<div className="quote-columns">{isTourLike(service)&&<>{detail("Destination",q.destination)}{detail("Tour dates",q.dates)}{detail("Itinerary length",q.days.length?q.days.length+" days":"")}{detail("Package type",q.packageType)}{detail("Meeting point",q.meeting)}{detail("Tour coverage",q.coverage)}</>}{config.fields.filter(label=>q.extra[label]?.trim()).map(label=><div key={label}>{detail(label,q.extra[label])}</div>)}</div><div className="quote-price">{detail(config.priceLabel,price)}</div>
     {!!q.inclusions.length&&<><h2>Package inclusions</h2><ul>{q.inclusions.map((x,i)=><li key={i}>{x}</li>)}</ul></>}
     {!!q.exclusions.length&&<><h2>Exclusions</h2><ul>{q.exclusions.map((x,i)=><li key={i}>{x}</li>)}</ul></>}
-    {!!q.days.length&&<><h2>Itinerary</h2><table><thead><tr><th style={{width:"16%"}}>Day</th><th style={{width:"27%"}}>Route</th><th>Activities</th></tr></thead><tbody>{q.days.map((d,i)=><tr key={i}><td>Day {i+1}</td><td>{d.route}</td><td>{d.activities}</td></tr>)}</tbody></table></>}
-    {!!q.flights.length&&<><h2>Flight details</h2><table><thead><tr><th>Route</th><th>Time</th></tr></thead><tbody>{q.flights.map((x,i)=><tr key={i}><td>{x.route}</td><td>{x.time}</td></tr>)}</tbody></table></>}
+    {config.itinerary&&!!q.days.length&&<><h2>Itinerary</h2><table><thead><tr><th style={{width:"16%"}}>Day</th><th style={{width:"27%"}}>Route</th><th>Activities</th></tr></thead><tbody>{q.days.map((d,i)=><tr key={i}><td>Day {i+1}</td><td>{d.route}</td><td>{d.activities}</td></tr>)}</tbody></table></>}
+    {config.flights&&!!q.flights.length&&<><h2>Flight details</h2><table><thead><tr><th>Route</th><th>Time</th></tr></thead><tbody>{q.flights.map((x,i)=><tr key={i}><td>{x.route}</td><td>{x.time}</td></tr>)}</tbody></table></>}
     {q.notes.trim()&&<><h2>Notes</h2><p>{q.notes}</p></>}
     {(q.terms.trim()||q.cancellation.trim()||q.validity.trim())&&<><h2>Payment terms &amp; conditions</h2>{detail("Payment",q.terms)}{detail("Cancellation",q.cancellation)}{detail("Validity",q.validity)}</>}
-    <h2>Signatories</h2><p>Prepared by: {q.prepared||"____________________"}</p><p>Approved by: {q.approved||"____________________"}</p><p>Client conformity: ____________________</p><small>Signature / date · Prototype only</small>
+    <h2>Signatories</h2><div className="quote-signatories"><div><strong>Created by</strong><p>{demoIdentity.creator}</p></div><div><strong>Approved by (designated, unconfirmed)</strong><p>{demoIdentity.approver}</p><small>{demoIdentity.designation}</small></div></div><p>Client conformity: ____________________</p><small>Signature / date · Prototype only. No approval recorded.</small>
   </article>;
 }
