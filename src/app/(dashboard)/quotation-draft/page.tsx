@@ -46,7 +46,7 @@ function subscribe(fn: () => void) {
   return () => { window.removeEventListener("storage", fn); window.removeEventListener("met-quotation-library", fn); };
 }
 function readLibrary(value: string): Library {
-  try { const x = JSON.parse(value) as Library; if (Array.isArray(x.inclusions) && Array.isArray(x.exclusions) && Array.isArray(x.itineraries) && Array.isArray(x.presets)) return x; } catch {}
+  try { const x = JSON.parse(value) as Library; if (Array.isArray(x.inclusions) && Array.isArray(x.exclusions) && Array.isArray(x.itineraries) && Array.isArray(x.presets)) return x; } catch { /* Invalid local draft data falls back to the sample. */ }
   return seed;
 }
 function fromPreset(data: Preset): Quote { return {...blank, ...structuredClone(data)}; }
@@ -107,10 +107,10 @@ export default function QuotationDraftPage() {
     win.document.close();
     win.document.getElementById("print")?.addEventListener("click",()=>win.print());
   }
-  const f=(label:string,k:keyof Quote)=> <Field label={label} value={q[k] as string} onChange={v=>update(k,v)}/>;
+  const f=(label:string,k:Exclude<keyof Quote,"days"|"flights"|"inclusions"|"exclusions">)=> <Field label={label} value={q[k]} onChange={v=>update(k,v)}/>;
   return <div className={styles.page}>
     <Breadcrumb/>
-    <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} onClick={printQuote}>Print / Save PDF</button></div>
+    <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} disabled={tab!=="builder"} onClick={printQuote}>Print / Save PDF</button></div>
     <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries are stored only in this browser; no live rates, approvals, bank details or shared database. Do not issue these drafts to clients.</div>
     <div className={styles.tabs}><button aria-pressed={tab==="builder"} onClick={()=>setTab("builder")}>Create quotation</button><button aria-pressed={tab==="library"} onClick={()=>setTab("library")}>Quotation library</button></div>
     <p role="status" className={styles.muted}>{status}</p>
