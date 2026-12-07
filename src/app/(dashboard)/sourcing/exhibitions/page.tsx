@@ -76,31 +76,17 @@ export default function ExhibitionsPage() {
             Track, plan, and manage industry exhibitions, travel expos, and trade shows.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Exhibition
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Add Exhibition
+          </button>
+        </div>
       </div>
 
       <div className={styles.toolbar}>
-        <div className={styles.viewSwitcher}>
-          <button
-            type="button"
-            className={view === "list" ? styles.isActive : ""}
-            onClick={() => setView("list")}
-          >
-            <List size={14} aria-hidden="true" />
-            List
-          </button>
-          <button
-            type="button"
-            className={view === "grid" ? styles.isActive : ""}
-            onClick={() => setView("grid")}
-          >
-            <LayoutGrid size={14} aria-hidden="true" />
-            Grid
-          </button>
-        </div>
-
         <SearchInput value={query} onChange={setQuery} placeholder="Search exhibitions…" />
         <FilterSelect value={quarter} onChange={setQuarter} label="Filter by quarter">
           <option value="all">All Quarters</option>
@@ -121,6 +107,26 @@ export default function ExhibitionsPage() {
             </option>
           ))}
         </FilterSelect>
+        <div className={styles.viewToggle} role="group" aria-label="Switch view">
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "list" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("list")}
+            aria-label="Table view"
+            aria-pressed={view === "list"}
+          >
+            <List size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`${styles.viewBtn} ${view === "grid" ? styles.viewBtnActive : ""}`}
+            onClick={() => setView("grid")}
+            aria-label="Tile view"
+            aria-pressed={view === "grid"}
+          >
+            <LayoutGrid size={15} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {view === "grid" ? (

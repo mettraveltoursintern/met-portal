@@ -349,6 +349,22 @@ export default function PoliciesPage() {
                   <FileText size={13} aria-hidden="true" />
                   {selected.documentLabel}
                 </button>
+
+                <div className={styles.panelActions}>
+                  <button type="button" className={styles.panelPrimaryBtn} title="Not implemented yet">
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.panelSecondaryBtn}
+                    title="Not implemented yet"
+                  >
+                    Duplicate
+                  </button>
+                  <button type="button" className={styles.panelDangerBtn} title="Not implemented yet">
+                    Archive
+                  </button>
+                </div>
               </aside>
             )}
           </div>

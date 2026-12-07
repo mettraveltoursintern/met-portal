@@ -23,69 +23,43 @@
   max-width: 64ch;
 }
 
-.primaryBtn {
+.headerActions {
+  flex: none;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.primaryBtn,
+.secondaryBtn {
   flex: none;
   display: inline-flex;
   align-items: center;
   height: 38px;
   padding: 0 var(--space-md);
-  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.primaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
 }
 
 .primaryBtn:hover {
   background: var(--brand-action);
 }
 
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-md);
-}
-
-.chipRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 var(--space-md);
+.secondaryBtn {
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
 }
 
-.chip span {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.chip:hover {
+.secondaryBtn:hover {
   background: var(--surface-muted);
-}
-
-.chipActive {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand-action);
-}
-
-.chipActive span {
-  color: var(--brand-action);
 }
 
 .toolbar {
@@ -298,18 +272,8 @@
   gap: 6px;
 }
 
-@media (max-width: 1100px) {
-  .metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 640px) {
   .header {
     flex-direction: column;
-  }
-
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

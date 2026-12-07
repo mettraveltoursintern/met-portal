@@ -23,29 +23,43 @@
   max-width: 64ch;
 }
 
-.primaryBtn {
+.headerActions {
+  flex: none;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.primaryBtn,
+.secondaryBtn {
   flex: none;
   display: inline-flex;
   align-items: center;
   height: 38px;
   padding: 0 var(--space-md);
-  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.primaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
 }
 
 .primaryBtn:hover {
   background: var(--brand-action);
 }
 
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-md);
+.secondaryBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.secondaryBtn:hover {
+  background: var(--surface-muted);
 }
 
 .toolbar {
@@ -55,35 +69,37 @@
   gap: var(--space-sm);
 }
 
-.viewSwitcher {
-  flex: none;
-  display: flex;
-  gap: 2px;
+.viewToggle {
+  display: inline-flex;
+  margin-left: auto;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
-  padding: 2px;
-  background: var(--surface-muted);
+  overflow: hidden;
 }
 
-.viewSwitcher button {
+.viewBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 var(--space-md);
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 500;
+  background: var(--bg);
+  color: var(--text-muted);
   cursor: pointer;
 }
 
-.viewSwitcher button.isActive {
-  background: var(--bg);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(17, 20, 28, 0.08);
+.viewBtn + .viewBtn {
+  border-left: 1px solid var(--border-control);
+}
+
+.viewBtn:hover {
+  background: var(--surface-muted);
+}
+
+.viewBtnActive {
+  background: var(--brand-soft);
+  color: var(--brand-action);
 }
 
 .grid {
@@ -197,18 +213,11 @@
 }
 
 @media (max-width: 1024px) {
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 640px) {
   .header {
     flex-direction: column;
-  }
-
-  .metrics {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .grid {

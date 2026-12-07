@@ -50,9 +50,14 @@ export default function SisterAccountsPage() {
             Our key partner organizations, sister companies, and major corporate accounts.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Account
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Add Account
+          </button>
+        </div>
       </div>
 
       <div className={styles.toolbar}>

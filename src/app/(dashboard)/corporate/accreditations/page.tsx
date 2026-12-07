@@ -62,9 +62,14 @@ export default function AccreditationsPage() {
             certificates of MET Travel &amp; Tours.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Document
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Add Document
+          </button>
+        </div>
       </div>
 
       <div className={styles.toolbar}>

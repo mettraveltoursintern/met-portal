@@ -7,14 +7,12 @@
   background: var(--bg);
   transition:
     border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+    box-shadow 0.15s ease;
 }
 
 .card:hover {
   border-color: var(--border-control);
   box-shadow: 0 4px 12px rgba(17, 20, 28, 0.08);
-  transform: translateY(-2px);
 }
 
 .thumb {

@@ -390,6 +390,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg);
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
 }
 
 .panelClose {
@@ -479,6 +481,41 @@
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
+}
+
+.panelActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.panelPrimaryBtn,
+.panelDangerBtn {
+  height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panelPrimaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
+}
+
+.panelPrimaryBtn:hover {
+  background: var(--brand-action);
+}
+
+.panelDangerBtn {
+  border: 1px solid transparent;
+  background: var(--attention-soft);
+  color: var(--attention);
+}
+
+.panelDangerBtn:hover {
+  filter: brightness(0.97);
 }
 
 .docBtn:hover {

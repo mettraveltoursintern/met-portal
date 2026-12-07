@@ -35,10 +35,10 @@ const statusLabel: Record<TrainingStatus, string> = {
   completed: "Completed",
 };
 
-const statusTone: Record<TrainingStatus, "success" | "info" | "neutral"> = {
+const statusTone: Record<TrainingStatus, "success" | "info"> = {
   active: "success",
   scheduled: "info",
-  completed: "neutral",
+  completed: "success",
 };
 
 const enrollmentStatusLabel: Record<EnrollmentStatus, string> = {
@@ -377,6 +377,15 @@ export default function TrainingPage() {
                   <FileText size={13} aria-hidden="true" />
                   {selected.documentLabel}
                 </button>
+
+                <div className={styles.panelActions}>
+                  <button type="button" className={styles.panelPrimaryBtn} title="Not implemented yet">
+                    Edit Program
+                  </button>
+                  <button type="button" className={styles.panelDangerBtn} title="Not implemented yet">
+                    Archive
+                  </button>
+                </div>
               </aside>
             )}
           </div>

@@ -219,6 +219,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg);
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
 }
 
 .panelClose {
@@ -313,6 +315,21 @@
   gap: var(--space-sm);
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+.panelPrimaryBtn {
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panelPrimaryBtn:hover {
+  background: var(--brand-action);
 }
 
 @media (max-width: 900px) {

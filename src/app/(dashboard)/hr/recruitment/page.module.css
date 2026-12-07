@@ -488,6 +488,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg);
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
 }
 
 .panelClose {

@@ -32,9 +32,9 @@ const statusLabel: Record<JobDescriptionStatus, string> = {
   archived: "Archived",
 };
 
-const statusTone: Record<JobDescriptionStatus, "success" | "attention" | "neutral"> = {
+const statusTone: Record<JobDescriptionStatus, "success" | "neutral"> = {
   published: "success",
-  draft: "attention",
+  draft: "neutral",
   archived: "neutral",
 };
 

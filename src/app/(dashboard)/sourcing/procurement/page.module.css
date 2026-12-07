@@ -23,23 +23,43 @@
   max-width: 62ch;
 }
 
-.primaryBtn {
+.headerActions {
+  flex: none;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.primaryBtn,
+.secondaryBtn {
   flex: none;
   display: inline-flex;
   align-items: center;
   height: 38px;
   padding: 0 var(--space-md);
-  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
+.primaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
+}
+
 .primaryBtn:hover {
   background: var(--brand-action);
+}
+
+.secondaryBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.secondaryBtn:hover {
+  background: var(--surface-muted);
 }
 
 .banner {
@@ -59,12 +79,6 @@
   flex: none;
   color: var(--attention);
   margin-top: 2px;
-}
-
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-md);
 }
 
 .resources {
@@ -231,7 +245,6 @@
 }
 
 @media (max-width: 1024px) {
-  .metrics,
   .resources {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -242,7 +255,6 @@
     flex-direction: column;
   }
 
-  .metrics,
   .resources {
     grid-template-columns: minmax(0, 1fr);
   }

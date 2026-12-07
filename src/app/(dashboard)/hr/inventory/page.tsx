@@ -16,11 +16,11 @@ const prStatusLabel: Record<PRStatus, string> = {
   completed: "Completed",
 };
 
-const prStatusTone: Record<PRStatus, "success" | "attention" | "neutral" | "info"> = {
+const prStatusTone: Record<PRStatus, "success" | "attention" | "neutral"> = {
   pending: "attention",
   approved: "success",
-  rejected: "attention",
-  completed: "info",
+  rejected: "neutral",
+  completed: "success",
 };
 
 function formatMoney(amount: number) {
@@ -66,9 +66,14 @@ export default function InventoryPage() {
             Unified view of office equipment inventory, supplies, and purchase requests.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + New Purchase Request
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + New Purchase Request
+          </button>
+        </div>
       </div>
 
       <div className={styles.tabs} role="tablist">

@@ -331,6 +331,10 @@ export default function PerformancePage() {
                   <span className={styles.panelSectionTitle}>Development Notes</span>
                   <p className={styles.panelSummary}>{selected.developmentNotes}</p>
                 </div>
+
+                <button type="button" className={styles.panelPrimaryBtn} title="Not implemented yet">
+                  Edit Review
+                </button>
               </aside>
             )}
           </div>

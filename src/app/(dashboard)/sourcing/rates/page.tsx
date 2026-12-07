@@ -61,9 +61,14 @@ export default function ContractedRatesPage() {
             and other partners.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Rate
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Add Rate
+          </button>
+        </div>
       </div>
 
       <div className={styles.toolbar}>

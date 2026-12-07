@@ -98,9 +98,14 @@ export default function EmployeesPage() {
             Manage employee records, roles, departments, and employment information.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Employee
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Add Employee
+          </button>
+        </div>
       </div>
 
       <div className={styles.tabs} role="tablist">

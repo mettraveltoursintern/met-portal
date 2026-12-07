@@ -61,9 +61,14 @@ export default function ExpensesPage() {
             Track, manage, and approve company expenses.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + New Expense
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + New Expense
+          </button>
+        </div>
       </div>
 
       {pending.length > 0 && (

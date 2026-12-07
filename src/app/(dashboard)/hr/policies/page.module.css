@@ -465,6 +465,52 @@
   cursor: pointer;
 }
 
+.panelActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.panelPrimaryBtn,
+.panelSecondaryBtn,
+.panelDangerBtn {
+  height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panelPrimaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: #fff;
+}
+
+.panelPrimaryBtn:hover {
+  background: var(--brand-action);
+}
+
+.panelSecondaryBtn {
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.panelSecondaryBtn:hover {
+  background: var(--surface-muted);
+}
+
+.panelDangerBtn {
+  border: 1px solid transparent;
+  background: var(--attention-soft);
+  color: var(--attention);
+}
+
+.panelDangerBtn:hover {
+  filter: brightness(0.97);
+}
+
 .docBtn:hover {
   background: var(--surface-muted);
 }

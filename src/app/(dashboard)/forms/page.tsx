@@ -100,9 +100,14 @@ export default function FormsPage() {
             Create, manage, and process company forms and requests.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Create Form
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Create Form
+          </button>
+        </div>
       </div>
 
       <div className={styles.tabs} role="tablist">

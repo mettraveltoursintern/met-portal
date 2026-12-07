@@ -22,11 +22,11 @@ const statusLabel: Record<BookingStatus, string> = {
   cancelled: "Cancelled",
 };
 
-const statusTone: Record<BookingStatus, "success" | "info" | "attention" | "neutral"> = {
+const statusTone: Record<BookingStatus, "success" | "info" | "attention"> = {
   confirmed: "success",
   requested: "info",
   pending: "attention",
-  completed: "neutral",
+  completed: "success",
   cancelled: "attention",
 };
 
@@ -62,9 +62,14 @@ export default function ProcurementPage() {
             Supplier bookings, reservations, pricing policy, and procurement SOP resources.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Booking
-        </button>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
+          </button>
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Add Booking
+          </button>
+        </div>
       </div>
 
       <div className={styles.banner}>

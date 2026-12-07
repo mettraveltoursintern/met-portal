@@ -34,12 +34,6 @@ export default function VendorsPage() {
   const [status, setStatus] = useState<"all" | VendorStatus>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const v of vendors) counts.set(v.category, (counts.get(v.category) ?? 0) + 1);
-    return counts;
-  }, []);
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return vendors
@@ -65,33 +59,26 @@ export default function VendorsPage() {
             corporate requirements.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Add Vendor
-        </button>
-      </div>
-
-      <div className={styles.chipRow}>
-        <button
-          type="button"
-          className={`${styles.chip} ${category === "all" ? styles.chipActive : ""}`}
-          onClick={() => setCategory("all")}
-        >
-          All Categories <span>{vendors.length}</span>
-        </button>
-        {vendorCategories.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className={`${styles.chip} ${category === c ? styles.chipActive : ""}`}
-            onClick={() => setCategory(c)}
-          >
-            {c} <span>{categoryCounts.get(c) ?? 0}</span>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+            Export
           </button>
-        ))}
+          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+            + Add Vendor
+          </button>
+        </div>
       </div>
 
       <div className={styles.toolbar}>
         <SearchInput value={query} onChange={setQuery} placeholder="Search vendors…" />
+        <FilterSelect value={category} onChange={setCategory} label="Filter by category">
+          <option value="all">All Categories</option>
+          {vendorCategories.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </FilterSelect>
         <FilterSelect
           value={status}
           onChange={(v) => setStatus(v as typeof status)}
