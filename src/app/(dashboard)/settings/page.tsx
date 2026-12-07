@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { SettingsDraft } from "@/components/data/PresentationModules";
 
 export default function Page() {
-  return <PlaceholderPage title="Settings Directory" />;
+  return <SettingsDraft />;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ChevronRight,
   ChevronDown,
@@ -100,9 +101,7 @@ export default function FormsPage() {
             Create, manage, and process company forms and requests.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          + Create Form
-        </button>
+        <Link href="/quotation-draft" className={styles.primaryBtn}>+ Create Quotation</Link>
       </div>
 
       <div className={styles.tabs} role="tablist">
