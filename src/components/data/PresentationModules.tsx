@@ -10,6 +10,7 @@ import {useEmployees} from "@/lib/demo/hr";
 import {useAccounts} from "@/lib/demo/corporate";
 import { useDemoExpenses } from "@/lib/demo/expenses";
 import styles from "./PresentationModules.module.css";
+import {CompactTabs,InlineMetrics} from "./CompactNavigation";
 
 const channels=["Tour Packages","Educational Tours","Transport","Accommodation","Ticketing","Other"]; // historical demo labels; existing snapshots retain their original service names
 const money=(n:number)=>n.toLocaleString("en-PH",{style:"currency",currency:"PHP",maximumFractionDigits:2});
@@ -18,7 +19,7 @@ function Shell({title,description,action,children}:{title:string;description:str
  return <div className={styles.page}><Breadcrumb/><div className={styles.header}><div><h1>{title}</h1><p>{description}</p></div>{action}</div><div className={styles.notice}>Review prototype · All records and amounts are illustrative. Do not enter confidential information. Changes are local to this browser or session, not shared company records.</div>{children}</div>;
 }
 function Metrics({items}:{items:{label:string;value:string;note?:string}[]}){
- return <div className={styles.metrics}>{items.map(x=><div className={styles.metric} key={x.label}><p>{x.label}</p><strong>{x.value}</strong>{x.note&&<small>{x.note}</small>}</div>)}</div>;
+ return <InlineMetrics items={items}/>;
 }
 function Field({label,value,onChange,type="text",options}:{label:string;value:string;onChange:(v:string)=>void;type?:string;options?:string[]}){
  return <label className={styles.field}><span>{label}</span>{options?<select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x}>{x}</option>)}</select>:<input type={type} min={type==="number"?0:undefined} step={type==="number"?"0.01":undefined} value={value} onChange={e=>onChange(e.target.value)}/>}</label>;
