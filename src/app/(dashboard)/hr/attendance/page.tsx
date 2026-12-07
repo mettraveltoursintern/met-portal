@@ -138,6 +138,23 @@ export default function AttendancePage() {
 
   return (
     <div className={styles.page}>
+      {now && (
+        <div className={styles.greeting}>
+          <h2 className={styles.greetingText}>
+            {greetingFor(now.getHours())}, {currentUserName}
+          </h2>
+          <p className={styles.greetingDate}>
+            Today is{" "}
+            {now.toLocaleDateString("en-PH", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
+        </div>
+      )}
+
       <Breadcrumb />
 
       <div className={styles.header}>
@@ -156,23 +173,6 @@ export default function AttendancePage() {
           </button>
         </div>
       </div>
-
-      {now && (
-        <div className={styles.greeting}>
-          <h2 className={styles.greetingText}>
-            {greetingFor(now.getHours())}, {currentUserName}
-          </h2>
-          <p className={styles.greetingDate}>
-            Today is{" "}
-            {now.toLocaleDateString("en-PH", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </p>
-        </div>
-      )}
 
       <div className={styles.tabs} role="tablist">
         <button
