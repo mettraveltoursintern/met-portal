@@ -1,5 +1,6 @@
 "use client";
 
+import { exportFinanceCsv } from "@/lib/demo/finance";
 import { useMemo, useState } from "react";
 import { BarChart3, Calendar, Target, Layers, LayoutGrid, X } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
@@ -141,10 +142,10 @@ export default function PerformancePage() {
           </p>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+          <button type="button" className={styles.secondaryBtn} onClick={()=>exportFinanceCsv("demo-performance.csv",[["Employee","Department","Period","Status","Score"],...filtered.map(r=>[r.employee,r.department,r.reviewPeriod,r.status,r.score??""])])}>
             Export
           </button>
-          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+          <button type="button" disabled className={styles.primaryBtn} title="Deferred until performance review requirements are confirmed">
             + Start Review Cycle
           </button>
         </div>

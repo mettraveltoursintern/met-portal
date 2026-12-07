@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { exportFinanceCsv } from "@/lib/demo/finance";
 import { useMemo, useState } from "react";
 import {
   Banknote,
@@ -148,10 +150,10 @@ export default function PoliciesPage() {
           </p>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
+          <button type="button" className={styles.secondaryBtn} onClick={()=>exportFinanceCsv("demo-policies.csv",[["Title","Category","Version","Effective date","Status"],...filtered.map(p=>[p.title,p.category,p.version,p.effectiveDate,p.status])])}>
             Export
           </button>
-          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
+          <button type="button" disabled className={styles.primaryBtn} title="Deferred until policy management requirements are confirmed">
             + New Policy
           </button>
         </div>
@@ -345,10 +347,7 @@ export default function PoliciesPage() {
                   </dl>
                 </div>
 
-                <button type="button" className={styles.docBtn} title="Not implemented yet">
-                  <FileText size={13} aria-hidden="true" />
-                  {selected.documentLabel}
-                </button>
+                <Link className={styles.docBtn} href="/corporate/documents"><FileText size={13} aria-hidden="true" />Find source in document library (pending)</Link>
               </aside>
             )}
           </div>

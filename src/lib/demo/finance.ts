@@ -2,7 +2,7 @@
 import {useDemoRecords} from "./records";
 import type {DemoRow} from "@/components/data/DemoRegister";
 import type {DemoExpense} from "./expenses";
-export type Sale={id:string;date:string;client:string;service:string;handler:string;amount:number;cost?:number;proof?:string;projectId?:string;accountId?:string;status:"Quoted"|"Confirmed"|"Collected"};
+export type Sale={id:string;date:string;client:string;service:string;handler:string;amount:number;cost?:number;proof?:string;projectId?:string;accountId?:string;quotationId?:string;bookingId?:string;employeeId?:string;status:"Quoted"|"Confirmed"|"Collected"};
 export type Budget={id:string;period:string;department:string;purpose:string;allocated:number;used:number;usageMode?:"manual"|"linked";category?:string;source?:string;status:"Draft"|"For review"|"Approved"};
 const salesSeed:Sale[]=[
 {id:"DEMO-001",date:"2026-12-01",client:"Example Client A",service:"Tour Packages",handler:"Demo Coordinator A",amount:41225,status:"Confirmed"},
