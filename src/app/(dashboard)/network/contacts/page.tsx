@@ -1,29 +1,57 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  ChevronDown,
-  LayoutGrid,
-  Link as LinkIcon,
-  List,
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { Phone, Mail, MapPin, LayoutGrid, Link as LinkIcon, List, X } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { PendingAssetTile } from "@/components/data/PendingAssetTile";
 import { headquarters } from "@/lib/brand";
-import { hqContacts } from "@/lib/fixtures/hq-contacts";
+import { hqContacts, type HqContact } from "@/lib/fixtures/hq-contacts";
 import styles from "./page.module.css";
 
 type ViewMode = "table" | "tile";
 
+function ContactCard({ contact, onClose }: { contact: HqContact; onClose: () => void }) {
+  return (
+    <>
+      <button type="button" className={styles.panelClose} onClick={onClose} aria-label="Close panel">
+        <X size={16} aria-hidden="true" />
+      </button>
+
+      <div className={styles.panelHead}>
+        <span className={styles.panelAvatar} aria-hidden="true">
+          {contact.name.charAt(0)}
+        </span>
+        <div className={styles.panelName}>{contact.name}</div>
+        <div className={styles.panelPosition}>{contact.position}</div>
+        <div className={styles.panelBadgeRow}>
+          <Badge>{contact.department}</Badge>
+          <Badge tone={contact.status === "active" ? "success" : "attention"}>
+            {contact.status === "active" ? "Active" : "On Leave"}
+          </Badge>
+        </div>
+      </div>
+
+      <div className={styles.panelSection}>
+        <span className={styles.panelSectionTitle}>Contact</span>
+        <div className={styles.panelContacts}>
+          <a href={`tel:${contact.phone.replace(/\s/g, "")}`}>
+            <Phone size={13} aria-hidden="true" /> {contact.phone}
+          </a>
+          <a href={`mailto:${contact.email}`}>
+            <Mail size={13} aria-hidden="true" /> {contact.email}
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function ClarkHqContactsPage() {
   const [view, setView] = useState<ViewMode>("table");
   const [query, setQuery] = useState("");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -35,6 +63,8 @@ export default function ClarkHqContactsPage() {
         c.department.toLowerCase().includes(q),
     );
   }, [query]);
+
+  const selectedContact = hqContacts.find((c) => c.id === selectedId) ?? null;
 
   return (
     <div className={styles.page}>
@@ -129,113 +159,102 @@ export default function ClarkHqContactsPage() {
           </div>
         </div>
 
-        {view === "table" ? (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Position</th>
-                  <th>Department</th>
-                  <th>Status</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((contact) => {
-                  const isExpanded = expandedId === contact.id;
-                  return (
-                    <Fragment key={contact.id}>
-                      <tr
-                        className={styles.row}
-                        onClick={() => setExpandedId(isExpanded ? null : contact.id)}
-                      >
-                        <td className={styles.nameCell}>
-                          <span className={styles.avatar} aria-hidden="true">
-                            {contact.name.charAt(0)}
-                          </span>
-                          {contact.name}
-                        </td>
-                        <td className={styles.muted}>{contact.position}</td>
-                        <td>
-                          <Badge>{contact.department}</Badge>
-                        </td>
-                        <td>
-                          <Badge tone={contact.status === "active" ? "success" : "attention"}>
-                            {contact.status === "active" ? "Active" : "On Leave"}
-                          </Badge>
-                        </td>
-                        <td>
-                          <ChevronDown
-                            size={16}
-                            className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ""}`}
-                            aria-hidden="true"
-                          />
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className={styles.detailRow}>
-                          <td colSpan={5}>
-                            <div className={styles.detail}>
-                              <span>
-                                <Phone size={13} aria-hidden="true" /> {contact.phone}
+        <div className={styles.content}>
+          <div className={styles.main}>
+            {view === "table" ? (
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Position</th>
+                      <th>Department</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((contact) => {
+                      const isSelected = selectedId === contact.id;
+                      return (
+                        <tr
+                          key={contact.id}
+                          className={`${styles.row} ${isSelected ? styles.rowSelected : ""}`}
+                        >
+                          <td>
+                            <button
+                              type="button"
+                              className={styles.nameCell}
+                              onClick={() => setSelectedId(isSelected ? null : contact.id)}
+                              aria-pressed={isSelected}
+                            >
+                              <span className={styles.avatar} aria-hidden="true">
+                                {contact.name.charAt(0)}
                               </span>
-                              <span>
-                                <Mail size={13} aria-hidden="true" /> {contact.email}
-                              </span>
-                            </div>
+                              {contact.name}
+                            </button>
+                          </td>
+                          <td className={styles.muted}>{contact.position}</td>
+                          <td>
+                            <Badge>{contact.department}</Badge>
+                          </td>
+                          <td>
+                            <Badge tone={contact.status === "active" ? "success" : "attention"}>
+                              {contact.status === "active" ? "Active" : "On Leave"}
+                            </Badge>
                           </td>
                         </tr>
-                      )}
-                    </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+
+                {filtered.length === 0 && (
+                  <p className={styles.empty}>No contacts match your search.</p>
+                )}
+              </div>
+            ) : (
+              <div className={styles.cardGrid}>
+                {filtered.map((contact) => {
+                  const isSelected = selectedId === contact.id;
+                  return (
+                    <article
+                      key={contact.id}
+                      className={`${styles.card} ${isSelected ? styles.cardSelected : ""}`}
+                    >
+                      <span className={styles.cardAvatar} aria-hidden="true">
+                        {contact.name.charAt(0)}
+                      </span>
+                      <button
+                        type="button"
+                        className={styles.cardName}
+                        onClick={() => setSelectedId(isSelected ? null : contact.id)}
+                        aria-pressed={isSelected}
+                      >
+                        {contact.name}
+                      </button>
+                      <div className={styles.cardPosition}>{contact.position}</div>
+                      <div className={styles.cardBadgeRow}>
+                        <Badge>{contact.department}</Badge>
+                        <Badge tone={contact.status === "active" ? "success" : "attention"}>
+                          {contact.status === "active" ? "Active" : "On Leave"}
+                        </Badge>
+                      </div>
+                    </article>
                   );
                 })}
-              </tbody>
-            </table>
+                {filtered.length === 0 && (
+                  <p className={styles.empty}>No contacts match your search.</p>
+                )}
+              </div>
+            )}
+          </div>
 
-            {filtered.length === 0 && (
-              <p className={styles.empty}>No contacts match your search.</p>
-            )}
-          </div>
-        ) : (
-          <div className={styles.cardGrid}>
-            {filtered.map((contact) => {
-              const isExpanded = expandedId === contact.id;
-              return (
-                <article
-                  key={contact.id}
-                  className={`${styles.card} ${isExpanded ? styles.cardSelected : ""}`}
-                  onClick={() => setExpandedId(isExpanded ? null : contact.id)}
-                >
-                  <span className={styles.cardAvatar} aria-hidden="true">
-                    {contact.name.charAt(0)}
-                  </span>
-                  <div className={styles.cardName}>{contact.name}</div>
-                  <div className={styles.cardPosition}>{contact.position}</div>
-                  <div className={styles.cardBadgeRow}>
-                    <Badge>{contact.department}</Badge>
-                    <Badge tone={contact.status === "active" ? "success" : "attention"}>
-                      {contact.status === "active" ? "Active" : "On Leave"}
-                    </Badge>
-                  </div>
-                  {isExpanded && (
-                    <div className={styles.cardDetail}>
-                      <span>
-                        <Phone size={13} aria-hidden="true" /> {contact.phone}
-                      </span>
-                      <span>
-                        <Mail size={13} aria-hidden="true" /> {contact.email}
-                      </span>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-            {filtered.length === 0 && (
-              <p className={styles.empty}>No contacts match your search.</p>
-            )}
-          </div>
-        )}
+          {selectedContact && (
+            <aside className={styles.panel}>
+              <ContactCard contact={selectedContact} onClose={() => setSelectedId(null)} />
+            </aside>
+          )}
+        </div>
       </div>
     </div>
   );

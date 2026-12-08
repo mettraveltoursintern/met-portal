@@ -1,12 +1,12 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
-import { ChevronDown, LayoutGrid, List, Mail, Phone } from "lucide-react";
+import { useMemo, useState } from "react";
+import { LayoutGrid, List, Mail, Phone, UserRound, X } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterSelect } from "@/components/ui/FilterSelect";
-import { accounts, type AccountCategory } from "@/lib/fixtures/accounts";
+import { accounts, type Account, type AccountCategory } from "@/lib/fixtures/accounts";
 import styles from "./page.module.css";
 
 const categories: AccountCategory[] = [
@@ -19,12 +19,56 @@ const categories: AccountCategory[] = [
 
 type ViewMode = "table" | "tile";
 
+function ContactCard({ account, onClose }: { account: Account; onClose: () => void }) {
+  return (
+    <>
+      <button type="button" className={styles.panelClose} onClick={onClose} aria-label="Close panel">
+        <X size={16} aria-hidden="true" />
+      </button>
+
+      <div className={styles.panelHead}>
+        <span className={styles.panelAvatar} aria-hidden="true">
+          {account.name.charAt(0)}
+        </span>
+        <div className={styles.panelName}>{account.name}</div>
+        <div className={styles.panelPosition}>{account.relationship}</div>
+        <div className={styles.panelBadgeRow}>
+          <Badge>{account.category}</Badge>
+          <Badge tone={account.status === "active" ? "success" : "neutral"}>
+            {account.status === "active" ? "Active" : "Inactive"}
+          </Badge>
+        </div>
+      </div>
+
+      <div className={styles.panelSection}>
+        <span className={styles.panelSectionTitle}>Overview</span>
+        <p className={styles.panelDescription}>{account.description}</p>
+      </div>
+
+      <div className={styles.panelSection}>
+        <span className={styles.panelSectionTitle}>Contact</span>
+        <div className={styles.panelContacts}>
+          <span>
+            <UserRound size={13} aria-hidden="true" /> {account.contactPerson}
+          </span>
+          <a href={`tel:${account.contactPhone.replace(/\s/g, "")}`}>
+            <Phone size={13} aria-hidden="true" /> {account.contactPhone}
+          </a>
+          <a href={`mailto:${account.contactEmail}`}>
+            <Mail size={13} aria-hidden="true" /> {account.contactEmail}
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function SisterAccountsPage() {
   const [view, setView] = useState<ViewMode>("table");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | AccountCategory>("all");
   const [status, setStatus] = useState<"all" | "active" | "inactive">("all");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -38,6 +82,8 @@ export default function SisterAccountsPage() {
           a.contactPerson.toLowerCase().includes(q),
       );
   }, [query, category, status]);
+
+  const selectedAccount = accounts.find((a) => a.id === selectedId) ?? null;
 
   return (
     <div className={styles.page}>
@@ -105,122 +151,107 @@ export default function SisterAccountsPage() {
         </div>
       </div>
 
-      {view === "table" ? (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Account Name</th>
-                <th>Type</th>
-                <th>Relationship</th>
-                <th>Contact Person</th>
-                <th>Status</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((account) => {
-                const isExpanded = expandedId === account.id;
-                return (
-                  <Fragment key={account.id}>
-                    <tr
-                      className={styles.row}
-                      onClick={() => setExpandedId(isExpanded ? null : account.id)}
-                    >
-                      <td>
-                        <div className={styles.nameCell}>
-                          <span className={styles.avatar} aria-hidden="true">
-                            {account.name.charAt(0)}
-                          </span>
-                          {account.name}
-                        </div>
-                      </td>
-                      <td>
-                        <Badge>{account.category}</Badge>
-                      </td>
-                      <td className={styles.muted}>{account.relationship}</td>
-                      <td className={styles.muted}>{account.contactPerson}</td>
-                      <td>
-                        <Badge tone={account.status === "active" ? "success" : "neutral"}>
-                          {account.status === "active" ? "Active" : "Inactive"}
-                        </Badge>
-                      </td>
-                      <td>
-                        <ChevronDown
-                          size={16}
-                          className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ""}`}
-                          aria-hidden="true"
-                        />
-                      </td>
-                    </tr>
-                    {isExpanded && (
-                      <tr className={styles.detailRow}>
-                        <td colSpan={6}>
-                          <div className={styles.detail}>
-                            <p>{account.description}</p>
-                            <div className={styles.detailContacts}>
-                              <span>
-                                <Phone size={13} aria-hidden="true" /> {account.contactPhone}
-                              </span>
-                              <span>
-                                <Mail size={13} aria-hidden="true" /> {account.contactEmail}
-                              </span>
-                            </div>
-                          </div>
+      <div className={styles.content}>
+        <div className={styles.main}>
+          {view === "table" ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Account Name</th>
+                    <th>Type</th>
+                    <th>Relationship</th>
+                    <th>Contact Person</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((account) => {
+                    const isSelected = selectedId === account.id;
+                    return (
+                      <tr
+                        key={account.id}
+                        className={`${styles.row} ${isSelected ? styles.rowSelected : ""}`}
+                      >
+                        <td>
+                          <button
+                            type="button"
+                            className={styles.nameCell}
+                            onClick={() => setSelectedId(isSelected ? null : account.id)}
+                            aria-pressed={isSelected}
+                          >
+                            <span className={styles.avatar} aria-hidden="true">
+                              {account.name.charAt(0)}
+                            </span>
+                            {account.name}
+                          </button>
+                        </td>
+                        <td>
+                          <Badge>{account.category}</Badge>
+                        </td>
+                        <td className={styles.muted}>{account.relationship}</td>
+                        <td className={styles.muted}>{account.contactPerson}</td>
+                        <td>
+                          <Badge tone={account.status === "active" ? "success" : "neutral"}>
+                            {account.status === "active" ? "Active" : "Inactive"}
+                          </Badge>
                         </td>
                       </tr>
-                    )}
-                  </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+
+              {filtered.length === 0 && (
+                <p className={styles.empty}>No accounts match your filters.</p>
+              )}
+            </div>
+          ) : (
+            <div className={styles.cardGrid}>
+              {filtered.map((account) => {
+                const isSelected = selectedId === account.id;
+                return (
+                  <article
+                    key={account.id}
+                    className={`${styles.card} ${isSelected ? styles.cardSelected : ""}`}
+                  >
+                    <span className={styles.cardAvatar} aria-hidden="true">
+                      {account.name.charAt(0)}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.cardName}
+                      onClick={() => setSelectedId(isSelected ? null : account.id)}
+                      aria-pressed={isSelected}
+                    >
+                      {account.name}
+                    </button>
+                    <div className={styles.cardBadgeRow}>
+                      <Badge>{account.category}</Badge>
+                      <Badge tone={account.status === "active" ? "success" : "neutral"}>
+                        {account.status === "active" ? "Active" : "Inactive"}
+                      </Badge>
+                    </div>
+                    <div className={styles.cardMeta}>
+                      <span>{account.relationship}</span>
+                      <span>{account.contactPerson}</span>
+                    </div>
+                  </article>
                 );
               })}
-            </tbody>
-          </table>
+              {filtered.length === 0 && (
+                <p className={styles.empty}>No accounts match your filters.</p>
+              )}
+            </div>
+          )}
+        </div>
 
-          {filtered.length === 0 && <p className={styles.empty}>No accounts match your filters.</p>}
-        </div>
-      ) : (
-        <div className={styles.cardGrid}>
-          {filtered.map((account) => {
-            const isExpanded = expandedId === account.id;
-            return (
-              <article
-                key={account.id}
-                className={`${styles.card} ${isExpanded ? styles.cardSelected : ""}`}
-                onClick={() => setExpandedId(isExpanded ? null : account.id)}
-              >
-                <span className={styles.cardAvatar} aria-hidden="true">
-                  {account.name.charAt(0)}
-                </span>
-                <div className={styles.cardName}>{account.name}</div>
-                <div className={styles.cardBadgeRow}>
-                  <Badge>{account.category}</Badge>
-                  <Badge tone={account.status === "active" ? "success" : "neutral"}>
-                    {account.status === "active" ? "Active" : "Inactive"}
-                  </Badge>
-                </div>
-                <div className={styles.cardMeta}>
-                  <span>{account.relationship}</span>
-                  <span>{account.contactPerson}</span>
-                </div>
-                {isExpanded && (
-                  <div className={styles.cardDetail}>
-                    <p>{account.description}</p>
-                    <div className={styles.detailContacts}>
-                      <span>
-                        <Phone size={13} aria-hidden="true" /> {account.contactPhone}
-                      </span>
-                      <span>
-                        <Mail size={13} aria-hidden="true" /> {account.contactEmail}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-          {filtered.length === 0 && <p className={styles.empty}>No accounts match your filters.</p>}
-        </div>
-      )}
+        {selectedAccount && (
+          <aside className={styles.panel}>
+            <ContactCard account={selectedAccount} onClose={() => setSelectedId(null)} />
+          </aside>
+        )}
+      </div>
     </div>
   );
 }
