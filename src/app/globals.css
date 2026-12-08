@@ -19,7 +19,7 @@ body {
   color: #1a1b25;
   background: #ffffff;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

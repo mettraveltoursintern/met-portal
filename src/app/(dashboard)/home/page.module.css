@@ -1,57 +1,162 @@
+/* Reclaims the content area's own top/bottom padding (via a matching
+   negative margin) so this page can size itself against the topbar
+   alone — `calc(100dvh - topbar - 2 * padding)` drifted a few px from
+   the real remaining space and left a gap above the bottom edge. */
 .page {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  min-height: calc(100dvh - 60px);
+  margin: clamp(-40px, -3vw, -16px) 0;
 }
 
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 32px;
-  align-items: center;
-  border-radius: 10px;
-  padding: 24px 32px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
 }
 
+/* One continuous mesh spanning the FULL hero width — under the text
+   and the avatar alike, not a boxed panel on one side — bleeding past
+   the content area's own left/right/bottom padding to reach the
+   actual browser edges. Same technique and color pairing as the
+   Login/Sign Up page's bottom band (layered radial gradients + a soft
+   hump + two translucent wave ribbons), just taller. */
+.heroMesh {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  margin: 0 clamp(-40px, -3vw, -16px) 0 clamp(-40px, -3vw, -16px);
+  overflow: hidden;
+  border-radius: 20px;
+  /* Wavy top edge — only the area below this curve is colored. Without
+     this the gradient fills its whole box as a plain rectangle. */
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,435 C200,355 360,475 580,415 C800,355 900,235 1120,265 C1300,290 1380,175 1440,125 L1440,600 L0,600 Z' fill='black'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,435 C200,355 360,475 580,415 C800,355 900,235 1120,265 C1300,290 1380,175 1440,125 L1440,600 L0,600 Z' fill='black'/></svg>");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background:
+    radial-gradient(at 8% 92%, #faaab5 0, transparent 42%),
+    radial-gradient(at 24% 78%, #ed3c82 0, transparent 46%),
+    radial-gradient(at 18% 50%, #0dbab4 0, transparent 40%),
+    radial-gradient(at 48% 70%, #c52666 0, transparent 44%),
+    radial-gradient(at 64% 34%, #ed3c82 0, transparent 42%),
+    radial-gradient(at 84% 16%, #0dbab4 0, transparent 38%),
+    radial-gradient(at 94% 56%, #faaab5 0, transparent 44%),
+    linear-gradient(120deg, #0dbab4 0%, #ed3c82 50%, #faaab5 100%);
+}
+
+.heroMeshHump {
+  position: absolute;
+  right: -20%;
+  bottom: -40%;
+  width: 70%;
+  height: 110%;
+  border-radius: 50%;
+  background:
+    radial-gradient(at 30% 30%, #c6fce8 0, transparent 55%),
+    radial-gradient(at 60% 40%, #faaab5 0, transparent 60%),
+    radial-gradient(at 40% 60%, #e7fffe 0, transparent 60%);
+  opacity: 0.75;
+}
+
+.heroMeshWave,
+.heroMeshWaveAlt {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.heroMeshWave {
+  opacity: 0.22;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,470 C200,410 340,520 560,460 C780,400 880,320 1080,345 C1260,368 1340,250 1440,210 L1440,600 L0,600 Z' fill='black'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,470 C200,410 340,520 560,460 C780,400 880,320 1080,345 C1260,368 1340,250 1440,210 L1440,600 L0,600 Z' fill='black'/></svg>");
+}
+
+.heroMeshWaveAlt {
+  opacity: 0.16;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,540 C240,500 380,580 620,535 C860,490 960,430 1160,450 C1300,464 1380,400 1440,380 L1440,600 L0,600 Z' fill='black'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,540 C240,500 380,580 620,535 C860,490 960,430 1160,450 C1300,464 1380,400 1440,380 L1440,600 L0,600 Z' fill='black'/></svg>");
+}
+
+.heroGrid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 32px;
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 0 24px clamp(8px, 3vw, 40px);
+}
+
+/* Hero title, deliberately larger and heavier than the standard
+   internal-page `.title` (clamp(30,36)px) — Home is the landing page,
+   not a module page, and should read as one. A wider clamp range (not
+   just a bigger max) so it also scales DOWN enough on narrow phones to
+   avoid wrapping awkwardly, instead of just capping on large screens. */
 .title {
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin-bottom: 16px;
+  font-size: clamp(28px, 5.5vw, 56px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+
+.titleAccent {
+  color: #ed3c82;
 }
 
 .lead {
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.6;
   color: #596171;
   max-width: 66ch;
   margin-bottom: 24px;
 }
 
-.badgeRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .heroVisual {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-right: clamp(24px, 8vw, 140px);
+  height: 100%;
 }
 
-/* No tile — the avatar sits straight on the page. Multiply keeps the
-   file's white background invisible against the white page; the mask
-   fades out the cropped legs so the figure doesn't end in a hard line. */
+/* Real transparent-background PNG now — no multiply/mask workaround
+   needed for the sides/top. Flush with the bottom of the hero (which
+   itself reaches the viewport's bottom edge, see `.hero`), with just
+   the bottom edge (feet) faded instead of ending in a hard cut line. */
 .avatar {
+  position: relative;
+  z-index: 1;
   width: auto;
-  height: 460px;
-  mix-blend-mode: multiply;
-  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  height: clamp(460px, 48vw, 680px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
 }
 
 @media (max-width: 860px) {
-  .hero {
+  .page {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .heroGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 

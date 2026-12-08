@@ -11,17 +11,11 @@
 
 .content {
   width: 100%;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 32px;
+  padding: clamp(16px, 3vw, 40px);
 }
 
 @media (max-width: 900px) {
   .main {
     margin-left: 0;
-  }
-
-  .content {
-    padding: 16px;
   }
 }
