@@ -4,6 +4,8 @@ import styles from "./PendingAssetTile.module.css";
 interface PendingAssetTileProps {
   label: string;
   caption?: string;
+  /** CSS aspect-ratio for the frame, e.g. "4 / 3" (default) or "2 / 1" for a wider, landscape placeholder. */
+  aspectRatio?: string;
 }
 
 /**
@@ -13,10 +15,15 @@ interface PendingAssetTileProps {
  * renders an honest "awaiting the real file" placeholder instead of a
  * generated approximation.
  */
-export function PendingAssetTile({ label, caption }: PendingAssetTileProps) {
+export function PendingAssetTile({ label, caption, aspectRatio }: PendingAssetTileProps) {
   return (
     <figure className={styles.tile}>
-      <div className={styles.frame} role="img" aria-label={`${label} — awaiting official asset file`}>
+      <div
+        className={styles.frame}
+        style={aspectRatio ? { aspectRatio } : undefined}
+        role="img"
+        aria-label={`${label} — awaiting official asset file`}
+      >
         <ImageOff size={22} aria-hidden="true" />
       </div>
       <figcaption>
