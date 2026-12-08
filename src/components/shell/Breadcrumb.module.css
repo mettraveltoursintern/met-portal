@@ -3,22 +3,22 @@
   align-items: center;
   gap: 6px;
   width: fit-content;
-  padding: 6px var(--space-md);
-  margin-bottom: var(--space-sm);
-  border-radius: var(--radius-full);
-  background: var(--surface-muted);
+  padding: 6px 16px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: #f5f8fa;
   font-size: 13px;
 }
 
 .pillGroup {
-  color: var(--text-muted);
+  color: #87909f;
 }
 
 .pillSeparator {
-  color: var(--text-muted);
+  color: #87909f;
 }
 
 .pillPage {
-  color: var(--text);
+  color: #1a1b25;
   font-weight: 600;
 }

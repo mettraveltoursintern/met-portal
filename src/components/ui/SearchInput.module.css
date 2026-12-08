@@ -3,13 +3,13 @@
   min-width: 200px;
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
   height: 38px;
-  padding: 0 var(--space-md);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  background: var(--bg);
+  padding: 0 16px;
+  border: 1px solid #d4dbe0;
+  border-radius: 6px;
+  color: #87909f;
+  background: #ffffff;
 }
 
 .search input {
@@ -18,5 +18,5 @@
   outline: none;
   background: none;
   font: inherit;
-  color: var(--text);
+  color: #1a1b25;
 }

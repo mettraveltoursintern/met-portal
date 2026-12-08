@@ -1,41 +1,41 @@
 .card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid #ebeef1;
+  border-radius: 10px;
   overflow: hidden;
-  background: var(--bg);
+  background: #ffffff;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
 
 .card:hover {
-  border-color: var(--border-control);
+  border-color: #d4dbe0;
   box-shadow: 0 4px 12px rgba(17, 20, 28, 0.08);
 }
 
 .thumb {
   position: relative;
   aspect-ratio: 16 / 10;
-  padding: var(--space-md);
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-md);
-  color: var(--brand-action);
+  gap: 16px;
+  color: #c52666;
 }
 
 .badge {
   position: absolute;
-  left: var(--space-md);
-  bottom: var(--space-md);
+  left: 16px;
+  bottom: 16px;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-sm);
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
   background: rgba(17, 20, 28, 0.72);
   color: #fff;
   font-size: 11.5px;
@@ -46,41 +46,41 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: 8px;
   align-items: flex-start;
-  padding: var(--space-lg);
+  padding: 24px;
 }
 
 .title {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  font-size: var(--text-subheading);
+  gap: 8px;
+  font-size: 18px;
   font-weight: 600;
-  color: var(--text);
+  color: #1a1b25;
 }
 
 .title .icon {
-  color: var(--brand);
+  color: #ed3c82;
   flex: none;
 }
 
 .description {
   font-size: 13.5px;
   line-height: 1.55;
-  color: var(--text-secondary);
+  color: #596171;
 }
 
 /* ---- thumbnail tints per variant (abstract, not real brand assets) ---- */
 
 .promise {
-  background: linear-gradient(135deg, var(--brand-soft), var(--brand-blush-pink));
+  background: linear-gradient(135deg, #fceaf1, #faaab5);
 }
 
 .palette {
-  background: linear-gradient(135deg, var(--brand-ice-aqua), var(--brand-mint-green));
+  background: linear-gradient(135deg, #e7fffe, #c6fce8);
 }
 
 .identity {
-  background: linear-gradient(135deg, var(--brand-ice-aqua), var(--bg));
+  background: linear-gradient(135deg, #e7fffe, #ffffff);
 }

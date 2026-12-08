@@ -21,8 +21,10 @@ export interface NavGroup {
 }
 
 export type NavIconName =
+  | "home"
   | "corporate"
   | "services"
+  | "brand"
   | "network"
   | "sourcing"
   | "hr"
@@ -32,21 +34,28 @@ export type NavIconName =
 
 export const navGroups: NavGroup[] = [
   {
-    label: "Corporate",
+    label: "Home",
+    icon: "home",
+    links: [{ label: "Landing Page", href: "/home" }],
+  },
+  {
+    label: "Company",
     icon: "corporate",
     links: [
-      { label: "Company & Brand", href: "/corporate/company-brand" },
+      { label: "Company Information", href: "/corporate/company-brand" },
+      { label: "Organizational Structure", href: "/corporate/org-chart" },
       { label: "Accreditations & Permits", href: "/corporate/accreditations" },
-      { label: "Organizational Chart", href: "/corporate/org-chart" },
     ],
   },
   {
-    label: "Services & Brand",
+    label: "Services",
     icon: "services",
-    links: [
-      { label: "Services Offered", href: "/services/catalog" },
-      { label: "Brand Guidelines & Avatar", href: "/services/brand" },
-    ],
+    links: [{ label: "Services Offered", href: "/services/catalog" }],
+  },
+  {
+    label: "Brand & Identity",
+    icon: "brand",
+    links: [{ label: "Brand Guidelines", href: "/services/brand" }],
   },
   {
     label: "Network",

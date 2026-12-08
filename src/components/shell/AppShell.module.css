@@ -4,16 +4,16 @@
 
 .main {
   min-width: 0;
-  margin-left: var(--sidebar-w);
+  margin-left: 280px;
   display: flex;
   flex-direction: column;
 }
 
 .content {
   width: 100%;
-  max-width: var(--content-max);
+  max-width: 1160px;
   margin: 0 auto;
-  padding: var(--space-xl);
+  padding: 32px;
 }
 
 @media (max-width: 900px) {
@@ -22,6 +22,6 @@
   }
 
   .content {
-    padding: var(--space-md);
+    padding: 16px;
   }
 }

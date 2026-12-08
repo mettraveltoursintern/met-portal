@@ -1,31 +1,31 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: 32px;
 }
 
 .header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-lg);
+  gap: 24px;
 }
 
 .title {
-  font-size: var(--text-title);
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  margin-bottom: var(--space-xs);
+  margin-bottom: 4px;
 }
 
 .description {
-  color: var(--text-secondary);
+  color: #596171;
 }
 
 .headerActions {
   flex: none;
   display: flex;
-  gap: var(--space-sm);
+  gap: 8px;
 }
 
 .primaryBtn,
@@ -34,8 +34,8 @@
   align-items: center;
   gap: 6px;
   height: 38px;
-  padding: 0 var(--space-md);
-  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  border-radius: 6px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -43,28 +43,28 @@
 
 .primaryBtn {
   border: 0;
-  background: var(--brand);
+  background: #ed3c82;
   color: #fff;
 }
 
 .primaryBtn:hover {
-  background: var(--brand-action);
+  background: #c52666;
 }
 
 .secondaryBtn {
-  border: 1px solid var(--border-control);
-  background: var(--bg);
-  color: var(--text-secondary);
+  border: 1px solid #d4dbe0;
+  background: #ffffff;
+  color: #596171;
 }
 
 .secondaryBtn:hover {
-  background: var(--surface-muted);
+  background: #f5f8fa;
 }
 
 .chartCard {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-xl);
+  border: 1px solid #ebeef1;
+  border-radius: 10px;
+  padding: 32px;
   overflow-x: auto;
 }
 

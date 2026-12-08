@@ -1,38 +1,38 @@
 .topbar {
-  height: var(--topbar-h);
+  height: 60px;
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
-  padding: 0 var(--space-xl);
+  gap: 24px;
+  padding: 0 32px;
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  background: #ffffff;
+  border-bottom: 1px solid #ebeef1;
 }
 
 .search {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
   width: 100%;
   height: 36px;
-  padding: 0 var(--space-md);
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-  color: var(--text-muted);
+  padding: 0 16px;
+  border-radius: 6px;
+  background: #f5f8fa;
+  color: #87909f;
   font-size: 14px;
 }
 
 .search .icon {
-  color: var(--text-muted);
+  color: #87909f;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
 }
 
 .iconButton {
@@ -42,21 +42,21 @@
   place-items: center;
   border: 0;
   background: none;
-  border-radius: var(--radius-full);
-  color: var(--text-secondary);
+  border-radius: 999px;
+  color: #596171;
   cursor: pointer;
 }
 
 .iconButton:hover {
-  background: var(--surface-muted);
+  background: #f5f8fa;
 }
 
 .avatar {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-full);
-  background: var(--brand);
-  color: var(--brand-contrast);
+  border-radius: 999px;
+  background: #ed3c82;
+  color: #ffffff;
   display: grid;
   place-items: center;
   font-size: 12px;

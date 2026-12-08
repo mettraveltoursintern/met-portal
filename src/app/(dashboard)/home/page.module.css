@@ -1,0 +1,61 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: center;
+  border-radius: 10px;
+  padding: 24px 32px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+
+.lead {
+  color: #596171;
+  max-width: 66ch;
+  margin-bottom: 24px;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heroVisual {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-right: clamp(24px, 8vw, 140px);
+}
+
+/* No tile — the avatar sits straight on the page. Multiply keeps the
+   file's white background invisible against the white page; the mask
+   fades out the cropped legs so the figure doesn't end in a hard line. */
+.avatar {
+  width: auto;
+  height: 460px;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heroVisual {
+    display: none;
+  }
+}

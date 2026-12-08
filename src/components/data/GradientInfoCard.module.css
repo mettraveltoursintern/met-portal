@@ -1,22 +1,22 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md);
+  gap: 8px;
+  border-radius: 10px;
+  padding: 16px;
   color: #fff;
 }
 
 .variantA {
-  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-action) 100%);
+  background: linear-gradient(135deg, #ed3c82 0%, #c52666 100%);
 }
 
 .variantB {
-  background: linear-gradient(135deg, var(--brand-action) 0%, var(--brand-aqua-teal) 100%);
+  background: linear-gradient(135deg, #c52666 0%, #0dbab4 100%);
 }
 
 .variantC {
-  background: linear-gradient(135deg, var(--brand-aqua-teal) 0%, var(--brand) 100%);
+  background: linear-gradient(135deg, #0dbab4 0%, #ed3c82 100%);
 }
 
 .title {

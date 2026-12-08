@@ -14,7 +14,7 @@ export default function OrgChartPage() {
 
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Organizational Chart</h1>
+          <h1 className={styles.title}>Organizational Structure</h1>
           <p className={styles.description}>
             Official reporting structure of MET Travel &amp; Tours Corp.
           </p>

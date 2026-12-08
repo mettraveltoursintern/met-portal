@@ -8,11 +8,11 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-full);
-  border: 2px solid var(--bg);
+  border-radius: 999px;
+  border: 2px solid #ffffff;
   font-size: 10px;
   font-weight: 700;
-  color: var(--text);
+  color: #1a1b25;
   flex: none;
 }
 
@@ -21,24 +21,24 @@
 }
 
 .tintPink {
-  background: var(--brand-blush-pink);
+  background: #faaab5;
 }
 
 .tintTeal {
-  background: var(--brand-aqua-teal);
+  background: #0dbab4;
   color: #fff;
 }
 
 .tintMint {
-  background: var(--brand-mint-green);
+  background: #c6fce8;
 }
 
 .tintIce {
-  background: var(--brand-ice-aqua);
+  background: #e7fffe;
 }
 
 .overflow {
-  background: var(--surface-container);
-  color: var(--text-secondary);
+  background: #ebeef1;
+  color: #596171;
   font-size: 9.5px;
 }

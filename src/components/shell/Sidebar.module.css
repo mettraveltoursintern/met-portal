@@ -1,10 +1,10 @@
 .sidebar {
-  width: var(--sidebar-w);
+  width: 280px;
   flex: none;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid #ebeef1;
   border-top-right-radius: 32px;
   border-bottom-right-radius: 32px;
-  padding: var(--space-lg) var(--space-md);
+  padding: 24px 16px;
   position: fixed;
   top: 0;
   left: 0;
@@ -12,27 +12,20 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--surface-muted);
+  background: #f5f8fa;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: 0 var(--space-xs);
-  margin-bottom: var(--space-xl);
+  gap: 8px;
+  padding: 0 4px;
+  margin-bottom: 32px;
 }
 
 .brandMark {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  background: var(--brand);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 12.5px;
+  width: auto;
+  height: 36px;
   flex: none;
 }
 
@@ -44,7 +37,7 @@
 
 .brandSub {
   font-size: 12px;
-  color: var(--text-muted);
+  color: #87909f;
 }
 
 .navScroll {
@@ -59,19 +52,19 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: 4px;
 }
 
 .groupButton {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
   width: 100%;
-  padding: var(--space-sm) var(--space-md);
+  padding: 8px 16px;
   border: 0;
   background: none;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  border-radius: 8px;
+  color: #596171;
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -94,53 +87,53 @@
 }
 
 .groupButton.isOpen {
-  background: var(--bg);
-  color: var(--text);
+  background: #ffffff;
+  color: #1a1b25;
   font-weight: 600;
 }
 
 .groupIcon {
   width: 17px;
   height: 17px;
-  color: var(--text-muted);
+  color: #87909f;
   flex: none;
   transition: color 0.18s ease;
 }
 
 .groupButton.isOpen .groupIcon {
-  color: var(--brand);
+  color: #ed3c82;
 }
 
 .chevron {
   flex: none;
   width: 14px;
   height: 14px;
-  color: var(--text-muted);
+  color: #87909f;
   transition: transform 0.15s ease;
 }
 
 .chevron.isOpen {
   transform: rotate(90deg);
-  color: var(--brand);
+  color: #ed3c82;
 }
 
 .childList {
   list-style: none;
-  margin: var(--space-xs) 0 var(--space-sm);
+  margin: 4px 0 8px;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xxs);
+  gap: 2px;
 }
 
 .childLink {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-sm) var(--space-sm) 44px;
-  border-radius: var(--radius-sm);
+  gap: 8px;
+  padding: 8px 8px 8px 44px;
+  border-radius: 6px;
   font-size: 13.5px;
-  color: var(--text-secondary);
+  color: #596171;
 }
 
 .childDot {
@@ -149,11 +142,11 @@
 
 .childLink:hover {
   background: rgba(17, 20, 28, 0.04);
-  color: var(--text);
+  color: #1a1b25;
 }
 
 .childLink.isActive {
-  color: var(--brand-action);
+  color: #c52666;
   font-weight: 600;
 }
 
@@ -162,28 +155,28 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--brand);
+  background: #ed3c82;
   flex: none;
   margin-left: -17px;
 }
 
 .footer {
   flex: none;
-  margin-top: var(--space-md);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ebeef1;
 }
 
 .logoutButton {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
   width: 100%;
-  padding: var(--space-sm) var(--space-md);
+  padding: 8px 16px;
   border: 0;
   background: none;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  border-radius: 8px;
+  color: #596171;
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -192,9 +185,9 @@
 
 .logoutButton:hover {
   background: rgba(17, 20, 28, 0.04);
-  color: var(--attention);
+  color: #a82c00;
 }
 
 .logoutButton:hover .groupIcon {
-  color: var(--attention);
+  color: #a82c00;
 }

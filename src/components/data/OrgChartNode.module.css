@@ -6,17 +6,17 @@
 .card {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-sm) var(--space-md);
-  background: var(--bg);
+  gap: 8px;
+  border: 1px solid #ebeef1;
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: #ffffff;
 }
 
 .card.vacant {
   border-style: dashed;
-  border-color: var(--border-control);
-  background: var(--surface-muted);
+  border-color: #d4dbe0;
+  background: #f5f8fa;
 }
 
 .avatar {
@@ -24,15 +24,15 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-full);
-  background: var(--brand-soft);
-  color: var(--brand-action);
+  border-radius: 999px;
+  background: #fceaf1;
+  color: #c52666;
   flex: none;
 }
 
 .vacant .avatar {
-  background: var(--surface-container);
-  color: var(--text-muted);
+  background: #ebeef1;
+  color: #87909f;
 }
 
 .text {
@@ -43,35 +43,35 @@
 .name {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text);
+  color: #1a1b25;
 }
 
 .vacant .name {
-  color: var(--text-muted);
+  color: #87909f;
   font-style: italic;
   font-weight: 500;
 }
 
 .titleLine {
   font-size: 12.5px;
-  color: var(--text-secondary);
+  color: #596171;
 }
 
 .department {
   font-size: 11px;
-  color: var(--text-muted);
+  color: #87909f;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
 .children {
   list-style: none;
-  margin: var(--space-sm) 0 0 15px;
-  padding: 0 0 0 var(--space-lg);
-  border-left: 2px solid var(--border-strong);
+  margin: 8px 0 0 15px;
+  padding: 0 0 0 24px;
+  border-left: 2px solid #d8dee3;
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: 16px;
 }
 
 .children > .item {
@@ -81,9 +81,9 @@
 .children > .item::before {
   content: "";
   position: absolute;
-  left: calc(-1 * var(--space-lg));
+  left: calc(-1 * 24px);
   top: 20px;
-  width: var(--space-lg);
+  width: 24px;
   height: 2px;
-  background: var(--border-strong);
+  background: #d8dee3;
 }

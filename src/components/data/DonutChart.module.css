@@ -1,7 +1,7 @@
 .wrap {
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
+  gap: 24px;
 }
 
 .ring {
@@ -18,7 +18,7 @@
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: var(--bg);
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -28,12 +28,12 @@
 .value {
   font-size: 15px;
   font-weight: 700;
-  color: var(--text);
+  color: #1a1b25;
 }
 
 .label {
   font-size: 10.5px;
-  color: var(--text-muted);
+  color: #87909f;
   text-align: center;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .legendLabel {
-  color: var(--text-muted);
+  color: #87909f;
   font-size: 11.5px;
 }
 
@@ -73,7 +73,7 @@
 }
 
 .legendValue {
-  color: var(--text);
+  color: #1a1b25;
   font-weight: 700;
   font-size: 15px;
 }

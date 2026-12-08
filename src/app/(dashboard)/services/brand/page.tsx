@@ -21,7 +21,12 @@ import {
   logoVariants,
   identityItems,
 } from "@/lib/brand";
+import { companyBrandFixture } from "@/lib/fixtures/company-brand";
 import styles from "./page.module.css";
+
+const paletteSummary = companyBrandFixture.resourceCards.find(
+  (card) => card.variant === "palette",
+);
 
 const tints = ["tintPink", "tintTeal", "tintMint", "tintIce"] as const;
 
@@ -83,6 +88,12 @@ export default function BrandGuidelinesPage() {
             A full-service travel agency and consultancy that delivers personalized travel, visa,
             and aviation-related solutions with professionalism, reliability, and global reach.
           </p>
+
+          {paletteSummary && (
+            <p className={styles.body}>
+              <strong>{paletteSummary.title}:</strong> {paletteSummary.description}
+            </p>
+          )}
 
           <div className={styles.statRow}>
             <div className={styles.stat}>

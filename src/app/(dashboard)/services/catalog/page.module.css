@@ -1,18 +1,18 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: 32px;
 }
 
 .title {
-  font-size: var(--text-title);
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  margin-bottom: var(--space-xs);
+  margin-bottom: 4px;
 }
 
 .description {
-  color: var(--text-secondary);
+  color: #596171;
   max-width: 68ch;
 }
 
@@ -20,14 +20,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
 }
 
 .viewToggle {
   display: inline-flex;
   margin-left: auto;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border: 1px solid #d4dbe0;
+  border-radius: 6px;
   overflow: hidden;
 }
 
@@ -38,27 +38,27 @@
   width: 38px;
   height: 38px;
   border: 0;
-  background: var(--bg);
-  color: var(--text-muted);
+  background: #ffffff;
+  color: #87909f;
   cursor: pointer;
 }
 
 .viewBtn + .viewBtn {
-  border-left: 1px solid var(--border-control);
+  border-left: 1px solid #d4dbe0;
 }
 
 .viewBtn:hover {
-  background: var(--surface-muted);
+  background: #f5f8fa;
 }
 
 .viewBtnActive {
-  background: var(--brand-soft);
-  color: var(--brand-action);
+  background: #fceaf1;
+  color: #c52666;
 }
 
 .tableWrap {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid #ebeef1;
+  border-radius: 10px;
 }
 
 .table {
@@ -78,24 +78,24 @@
 
 .table th {
   position: sticky;
-  top: var(--topbar-h);
+  top: 60px;
   z-index: 1;
-  background: var(--bg);
+  background: #ffffff;
   text-align: left;
   font-weight: 500;
-  color: var(--text-muted);
+  color: #87909f;
   font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  padding: var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  border-bottom: 1px solid #ebeef1;
   white-space: nowrap;
 }
 
 .table td {
-  padding: var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--border);
-  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-bottom: 1px solid #ebeef1;
+  color: #596171;
 }
 
 .table tr:last-child td {
@@ -103,24 +103,24 @@
 }
 
 .strong {
-  color: var(--text);
+  color: #1a1b25;
   font-weight: 600;
 }
 
 .muted {
-  color: var(--text-secondary);
+  color: #596171;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-md);
+  gap: 16px;
 }
 
 .empty {
-  color: var(--text-muted);
+  color: #87909f;
   text-align: center;
-  padding: var(--space-xxl) 0;
+  padding: 48px 0;
 }
 
 @media (max-width: 1100px) {

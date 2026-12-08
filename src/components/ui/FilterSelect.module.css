@@ -4,22 +4,22 @@
   align-items: center;
   gap: 6px;
   height: 38px;
-  padding: 0 var(--space-md);
-  padding-right: calc(var(--space-md) + 14px);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text-secondary);
+  padding: 0 16px;
+  padding-right: calc(16px + 14px);
+  border: 1px solid #d4dbe0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #596171;
   cursor: pointer;
 }
 
 .filter:hover {
-  background: var(--surface-muted);
+  background: #f5f8fa;
 }
 
 .icon {
   flex: none;
-  color: var(--text-muted);
+  color: #87909f;
 }
 
 .select {
@@ -29,13 +29,13 @@
   outline: none;
   font: inherit;
   font-size: 13.5px;
-  color: var(--text-secondary);
+  color: #596171;
   cursor: pointer;
 }
 
 .chevron {
   position: absolute;
-  right: var(--space-sm);
-  color: var(--text-muted);
+  right: 8px;
+  color: #87909f;
   pointer-events: none;
 }

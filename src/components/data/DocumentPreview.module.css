@@ -1,19 +1,19 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md);
-  background: var(--bg);
+  gap: 8px;
+  border: 1px solid #ebeef1;
+  border-radius: 10px;
+  padding: 16px;
+  background: #ffffff;
 }
 
 .thumb {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--brand-soft), var(--brand-ice-aqua));
-  color: var(--brand-action);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fceaf1, #e7fffe);
+  color: #c52666;
   display: grid;
   place-items: center;
 }
@@ -23,27 +23,27 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: var(--text);
-  margin-top: var(--space-xs);
+  color: #1a1b25;
+  margin-top: 4px;
 }
 
 .description {
   font-size: 13.5px;
   line-height: 1.55;
-  color: var(--text-secondary);
+  color: #596171;
   flex: 1;
 }
 
 .action {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
   align-self: flex-start;
   height: 34px;
-  padding: 0 var(--space-md);
+  padding: 0 16px;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--brand);
+  border-radius: 6px;
+  background: #ed3c82;
   color: #fff;
   font-size: 13px;
   font-weight: 600;

@@ -22,14 +22,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Sidebar />
       </div>
 
-      {isNavOpen && (
-        <button
-          type="button"
-          className={mobileStyles.scrim}
-          aria-label="Close navigation"
-          onClick={() => setIsNavOpen(false)}
-        />
-      )}
+      <button
+        type="button"
+        className={`${mobileStyles.scrim} ${isNavOpen ? mobileStyles.isOpen : ""}`}
+        aria-label="Close navigation"
+        aria-hidden={!isNavOpen}
+        tabIndex={isNavOpen ? 0 : -1}
+        onClick={() => setIsNavOpen(false)}
+      />
 
       <div className={styles.main}>
         <div className={mobileStyles.mobileTopbar}>

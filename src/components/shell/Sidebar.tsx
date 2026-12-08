@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, LogOut } from "lucide-react";
 import { useState } from "react";
 import { navGroups, findActiveGroupLabel } from "@/lib/nav/registry";
 import { navIconMap } from "./nav-icons";
+import metLogo from "@/assets/met-logo-transparent.png";
 import styles from "./Sidebar.module.css";
 
 /**
@@ -33,13 +35,12 @@ export function Sidebar() {
   }
 
   const setOpenGroup = setManualOpenGroup;
+  const activeGroupLabel = findActiveGroupLabel(pathname);
 
   return (
     <nav className={styles.sidebar} aria-label="Primary">
       <div className={styles.brand}>
-        <span className={styles.brandMark} aria-hidden="true">
-          met
-        </span>
+        <Image src={metLogo} alt="" className={styles.brandMark} aria-hidden="true" priority />
         <span>
           <span className={styles.brandName}>MET Travel &amp; Tours</span>
           <br />
@@ -51,28 +52,48 @@ export function Sidebar() {
         <ul className={styles.groupList}>
           {navGroups.map((group) => {
             const Icon = navIconMap[group.icon];
-            const isOpen = openGroup === group.label;
+
+            const isCurrent = activeGroupLabel === group.label;
+
+            if (group.label === "Home") {
+              const link = group.links[0];
+              return (
+                <li key={group.label}>
+                  <Link
+                    href={link.href}
+                    className={`${styles.groupButton} ${isCurrent ? styles.isOpen : ""}`}
+                    aria-current={isCurrent ? "page" : undefined}
+                  >
+                    <Icon className={styles.groupIcon} aria-hidden="true" />
+                    <span className={styles.groupLabel}>{group.label}</span>
+                  </Link>
+                </li>
+              );
+            }
+
+            const isExpanded = openGroup === group.label;
+            const activeIndex = group.links.findIndex((l) => pathname.startsWith(l.href));
             return (
               <li key={group.label}>
                 <button
                   type="button"
-                  className={`${styles.groupButton} ${isOpen ? styles.isOpen : ""}`}
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenGroup(isOpen ? null : group.label)}
+                  className={`${styles.groupButton} ${isCurrent ? styles.isOpen : ""}`}
+                  aria-expanded={isExpanded}
+                  onClick={() => setOpenGroup(isExpanded ? null : group.label)}
                 >
                   <Icon className={styles.groupIcon} aria-hidden="true" />
                   <span className={styles.groupLabel}>{group.label}</span>
                   <ChevronRight
-                    className={`${styles.chevron} ${isOpen ? styles.isOpen : ""}`}
+                    className={`${styles.chevron} ${isExpanded ? styles.isOpen : ""}`}
                     aria-hidden="true"
                   />
                 </button>
-                {isOpen && (
+                {isExpanded && (
                   <ul className={styles.childList}>
-                    {group.links.map((link) => {
-                      const isActive = pathname.startsWith(link.href);
+                    {group.links.map((link, i) => {
+                      const isActive = i === activeIndex;
                       return (
-                        <li key={link.href}>
+                        <li key={`${link.href}-${link.label}`}>
                           <Link
                             href={link.href}
                             className={`${styles.childLink} ${isActive ? styles.isActive : ""}`}
