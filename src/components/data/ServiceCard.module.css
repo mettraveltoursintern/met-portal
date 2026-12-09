@@ -1,52 +1,78 @@
 .card {
   display: flex;
   flex-direction: column;
-  border: 1px solid #ebeef1;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #ffffff;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.card:hover {
-  border-color: #d4dbe0;
-  box-shadow: 0 4px 12px rgba(17, 20, 28, 0.06);
-}
-
-.photo {
-  aspect-ratio: 4 / 3;
-  display: grid;
-  place-items: center;
-  color: #c52666;
-}
-
-.tintA {
-  background: linear-gradient(135deg, #fceaf1, #faaab5);
-}
-
-.tintB {
-  background: linear-gradient(135deg, #e7fffe, #c6fce8);
-}
-
-.tintC {
-  background: linear-gradient(135deg, #c6fce8, #fceaf1);
-}
-
-.body {
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
   padding: 16px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 8px rgba(17, 20, 28, 0.06);
+}
+
+.image {
+  width: calc(100% + 32px);
+  margin: -16px -16px 0;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.category {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.status {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.statusActive {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.statusArchived {
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }
 
 .title {
   font-size: 14.5px;
   font-weight: 600;
-  color: #1a1b25;
-  margin-bottom: 2px;
+  color: var(--text);
 }
 
 .description {
   font-size: 13px;
   line-height: 1.5;
-  color: #596171;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

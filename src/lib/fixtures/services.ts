@@ -1,5 +1,5 @@
 /** Names transcribed from MET mockup pp. 9–11; category groupings are proposed, descriptions and assets await verified source materials. */
-export interface Service {id:string;title:string;description:string;category:string;profileUrl?:string;photoUrl?:string;archived?:boolean}
+export interface Service {id:string;title:string;description:string;category:string;profileUrl?:string;photoUrl?:string;image?:string;archived?:boolean}
 export const services: Service[] = [
   {
     "id": "immigration-consultancy",

@@ -102,6 +102,14 @@
   border-bottom: 0;
 }
 
+.row {
+  cursor: pointer;
+}
+
+.row:hover td {
+  background: #f5f8fa;
+}
+
 .strong {
   color: #1a1b25;
   font-weight: 600;

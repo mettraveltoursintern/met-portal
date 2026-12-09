@@ -1,31 +1,24 @@
-import { ImageIcon } from "lucide-react";
 import type { Service } from "@/lib/fixtures/services";
 import styles from "./ServiceCard.module.css";
 
-const tints = ["tintA", "tintB", "tintC"] as const;
-
 interface ServiceCardProps {
   service: Service;
-  index: number;
+  onOpen: (service: Service) => void;
 }
 
-/**
- * Service card with a photo-placeholder thumbnail instead of an icon —
- * an honest "photo pending" tile (not a fabricated/generated image),
- * since no approved service photography has been supplied yet.
- */
-export function ServiceCard({ service, index }: ServiceCardProps) {
-  const tint = tints[index % tints.length];
-
+/** Clean, text-first service card — opens a detail dialog with full info and management actions. */
+export function ServiceCard({ service, onOpen }: ServiceCardProps) {
   return (
-    <article className={styles.card}>
-      <div className={`${styles.photo} ${styles[tint]}`} role="img" aria-label={`${service.title} — photo pending`}>
-        <ImageIcon size={22} aria-hidden="true" />
+    <button type="button" className={styles.card} onClick={() => onOpen(service)}>
+      {service.image && <img src={service.image} alt="" className={styles.image} />}
+      <div className={styles.meta}>
+        <span className={styles.category}>{service.category}</span>
+        <span className={`${styles.status} ${service.archived ? styles.statusArchived : styles.statusActive}`}>
+          {service.archived ? "Archived" : "Active"}
+        </span>
       </div>
-      <div className={styles.body}>
-        <h3 className={styles.title}>{service.title}</h3>
-        <p className={styles.description}>{service.description}</p>
-      </div>
-    </article>
+      <h3 className={styles.title}>{service.title}</h3>
+      <p className={styles.description}>{service.description}</p>
+    </button>
   );
 }
