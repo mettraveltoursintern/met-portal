@@ -8,7 +8,7 @@ const statuses=["Active","Pending Renewal","Under Review","Inactive"];
 // One selection drives both the directory classification and costing eligibility.
 const directoryKey=(label:string)=>"directory:"+encodeURIComponent(label);
 const directoryLabel=(key:string)=>{try{return decodeURIComponent(key.slice(10));}catch{return key;}};
-const primaryLabels:Record<string,string>={flights:"Airlines",accommodations:"Hotels & Resorts",tours:"Tour Operators",transport:"Transport & Transfers",extras:"Travel Insurance & Extras"};
+const primaryLabels:Record<string,string>={flights:"Airlines",accommodations:"Hotels & Resorts",tours:"Tour Operators",transport:"Transport & Transfers",extras:"Travel Insurance"};
 function choices(row:DemoRow):string[]{
  if(row.supplierCategories?.trim())return [...new Set(row.supplierCategories.split(",").filter(Boolean))];
  const list:string[]=supportedCategories(row);
@@ -26,7 +26,7 @@ const defaults:DemoRow={id:"",code:"",name:"",category:"",supplierCategories:"",
 export default function Page(){
  const [stored,save]=useVendors();
  const rows:DemoRow[]=stored.map(x=>({...x,supplierCategories:choices(x).join(",")}));
- const categories=[...CATEGORIES.map(c=>({value:c.id,label:c.label})),...Array.from(new Set([...vendorCategories,...rows.map(x=>x.category)].filter(x=>x&&!serviceCategory(x)))).map(label=>({value:directoryKey(label),label}))];
+ const categories=[...CATEGORIES.map(c=>({value:c.id,label:c.label})),...Array.from(new Set([...vendorCategories,...rows.map(x=>x.category),...rows.flatMap(x=>choices(x).filter(k=>k.startsWith("directory:")).map(directoryLabel))].filter(x=>x&&!serviceCategory(x)))).map(label=>({value:directoryKey(label),label}))];
  const labelFor=(key:string)=>categories.find(x=>x.value===key)?.label||(key.startsWith("directory:")?directoryLabel(key):key);
  return <DemoRegister allowCards title="Vendors & Suppliers" description="Supplier directory, commercial terms, contracts and accreditation references." addLabel="Add Vendor" rows={rows} save={save} defaults={defaults} filters={[{key:"supplierCategories",label:"Category",options:categories,matches:(row,value)=>choices(row).includes(value)},{key:"status",label:"Status"}]} prepare={prepareVendor} fields={[
  {key:"code",label:"Account / supplier code",required:true,placeholder:"e.g. SUP-013"},
