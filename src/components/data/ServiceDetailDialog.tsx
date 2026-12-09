@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { ImageIcon, X } from "lucide-react";
 import type { Service } from "@/lib/fixtures/services";
 import { safeExternalUrl } from "@/lib/demo/records";
 import styles from "./ServiceDetailDialog.module.css";
@@ -27,7 +27,14 @@ export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive 
             <X size={16} aria-hidden="true" />
           </button>
         </div>
-        {service.image && <img src={service.image} alt="" className={styles.image} />}
+        {service.image ? (
+          <img src={service.image} alt="" className={styles.image} />
+        ) : (
+          <div className={styles.imagePlaceholder} role="img" aria-label={`${service.title} — photo pending`}>
+            <ImageIcon size={20} aria-hidden="true" />
+            <span>Photo pending</span>
+          </div>
+        )}
         <h2 className={styles.title}>{service.title}</h2>
         <p className={styles.description}>{service.description}</p>
         {(profileUrl || photoUrl) && (
