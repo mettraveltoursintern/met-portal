@@ -36,3 +36,6 @@
 .lines .subtotal th,.lines .subtotal td{background:var(--surface-muted);font-weight:600;vertical-align:middle}
 .lines .subtotal th{text-transform:none;color:var(--text);font-size:13px}
 .lines .emptyGroup{text-align:left;white-space:normal;color:var(--text-secondary)}
+
+.groupTitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.groupTitle button{text-transform:none}
