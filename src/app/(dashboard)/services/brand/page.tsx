@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { TriangleAlert } from "lucide-react";
-import { DocumentLibrary } from "@/components/data/DocumentLibrary";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ColorSwatch } from "@/components/data/ColorSwatch";
 import { PendingAssetTile } from "@/components/data/PendingAssetTile";
@@ -29,9 +28,6 @@ export default function BrandGuidelinesPage() {
             avatar for consistent and professional use.
           </p>
         </div>
-        <a href="#asset-library" className={styles.primaryBtn}>
-          Manage brand assets
-        </a>
       </div>
 
       <section className={styles.section}>
@@ -152,9 +148,6 @@ export default function BrandGuidelinesPage() {
         </div>
       </section>
 
-      <section id="asset-library" className={styles.divided}>
-        <DocumentLibrary initialModule="Services & Brand" />
-      </section>
     </div>
   );
 }
