@@ -1,10 +1,21 @@
 .details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;align-items:end}
-.lines{min-width:1350px}
-.lines td{vertical-align:middle;white-space:nowrap}
-.lines td:first-child{min-width:210px;max-width:250px}
-.lines td:nth-child(2){min-width:230px;max-width:280px;white-space:normal}
-.lines td:nth-child(3),.lines td:nth-child(4),.lines td:nth-child(6){min-width:90px}
-.lines td input,.lines td select{padding:6px 8px;font-size:13px;margin-bottom:4px}
+/* Keep spreadsheet-like columns readable without allowing controls to spill into neighbouring cells. */
+.lines{width:100%;min-width:1450px;table-layout:fixed}
+.lines th,.lines td{box-sizing:border-box}
+.lines td{vertical-align:top;white-space:nowrap}
+.lines th:nth-child(1){width:235px}
+.lines th:nth-child(2){width:260px}
+.lines th:nth-child(3){width:100px}
+.lines th:nth-child(4){width:110px}
+.lines th:nth-child(5){width:125px}
+.lines th:nth-child(6){width:105px}
+.lines th:nth-child(7){width:125px}
+.lines th:nth-child(8){width:125px}
+.lines th:nth-child(9){width:130px}
+.lines th:nth-child(10){width:110px}
+.lines td:first-child,.lines td:nth-child(2){white-space:normal}
+.lines td input,.lines td select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:6px 8px;font-size:13px;margin:0 0 6px}
+.lines td input:last-child,.lines td select:last-child{margin-bottom:0}
 .lines td small{white-space:normal;overflow-wrap:anywhere}
 .lines td:nth-child(n+3),.summary td:nth-child(n+2){font-variant-numeric:tabular-nums}
 .summary td:nth-child(n+2){white-space:nowrap}
