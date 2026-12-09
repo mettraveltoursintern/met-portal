@@ -1,0 +1,9 @@
+# Service-specific quotation forms — review prototype
+The six sample document types are represented by service schemas. Educational tour and accommodation remain as legacy form types. Existing storage keys and quote links remain unchanged.
+- Air ticketing: alternative fare options and outbound/return inclusions; repeatable flight legs. Never sum alternatives. A PHP costing estimate can be explicitly copied to one group-rate option, not all.
+- Tour packages: package details, itinerary dates, optional flight details, grouped activity inclusions and charges.
+- Insurance: alternative plans with nested benefit groups; free-text limits and policy conditions.
+- Immigration: applicants, services, price per applicant, optional separate fees, installment schedule. Base grand total assumes every applicant receives every listed base service; optional fees excluded.
+- Vehicle rental: corporate fields, rental basis, vehicles, shifts, optional operational booking fields, demo photos.
+- Flight voucher: draft-only non-pricing document. Excluded from accepted-quotation handoff. No supplier confirmation is implied.
+Library presets store reusable structure and strip structured personal fields, transaction amounts, travel dates, booking references and photos. Free-text inputs may still contain sensitive data: use fictional examples only. Legacy full presets and history remain compatible. Company profile and HQ data provide header text. Existing logo used; optional simple cover, not the original sample artwork or accreditation marks. Browser print exports the same rendered document. Production authorization, protected data storage, real signatures, approved bank details and exact branded PDF artwork are outside the review prototype. Conflicting source validity terms and tax rates are not hardcoded.
