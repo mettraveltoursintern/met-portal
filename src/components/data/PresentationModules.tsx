@@ -17,7 +17,7 @@ const channels=["Tour Packages","Educational Tours","Transport","Accommodation",
 const money=(n:number)=>n.toLocaleString("en-PH",{style:"currency",currency:"PHP",maximumFractionDigits:2});
 const newId=(prefix:string)=>prefix+"-"+crypto.randomUUID().slice(0,8);
 function Shell({title,description,action,children}:{title:string;description:string;action?:ReactNode;children:ReactNode}){
- return <div className={styles.page}><Breadcrumb/><div className={styles.header}><div><h1>{title}</h1><p>{description}</p></div>{action}</div><div className={styles.notice}>Review prototype · All records and amounts are illustrative. Do not enter confidential information. Changes are local to this browser or session, not shared company records.</div>{children}</div>;
+ return <div className={styles.page}><Breadcrumb/><div className={styles.header}><div><h1>{title}</h1><p>{description}</p></div>{action}</div>{children}</div>;
 }
 function Metrics({items}:{items:{label:string;value:string;note?:string}[]}){
  return <InlineMetrics items={items}/>;

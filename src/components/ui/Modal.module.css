@@ -77,7 +77,8 @@
   color: var(--text);
 }
 
-.closeBtn {
+.header .closeBtn {
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -98,12 +99,10 @@
 
 .hero {
   position: relative;
-  display: flex;
-  align-items: flex-end;
+  display: block;
   flex-shrink: 0;
-  min-height: 280px;
-  background: #1a1b25;
-  color: #fff;
+  background: var(--surface-muted);
+  color: var(--text);
   isolation: isolate;
 }
 
@@ -116,7 +115,8 @@
   z-index: 3;
 }
 
-.heroClose {
+.hero .heroClose {
+  padding: 0;
   position: absolute;
   top: 16px;
   right: 16px;
@@ -126,15 +126,15 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
-  background: rgba(17, 20, 28, 0.45);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text);
   cursor: pointer;
 }
 
 .heroClose:hover {
-  background: rgba(17, 20, 28, 0.75);
+  background: #fff;
 }
 
 .body {
@@ -143,6 +143,17 @@
   min-width: 0;
   padding: 24px;
   overflow-y: auto;
+}
+
+.dialogHero .body {
+  padding-top: 24px;
+  padding-bottom: 8px;
+}
+
+.dialogHero .footer {
+  border-top: 0;
+  padding-top: 18px;
+  padding-bottom: 22px;
 }
 
 .footer {
@@ -163,5 +174,4 @@
     max-height: calc(100dvh - 24px);
   }
   .header, .body, .footer { padding-left: 20px; padding-right: 20px; }
-  .hero { min-height: 240px; }
 }

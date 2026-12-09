@@ -94,7 +94,7 @@ export function CostingLibrary({entries,save,vendors,initialTemplate,onUseTempla
  const confirmUse=(action:()=>void)=>{if((fieldEdit||itemEdit||templateEdit)&&!window.confirm("Leave the library and discard unsaved library edits?"))return;action();};
  return <div className={base.stack}>
   <div className={base.header}><div><h2>Costing library</h2><p>Create reusable values and package structures without saving a transaction. Use fictional data only.</p></div></div>
-  <p className={base.notice}>Entries are saved in this browser. Presets do not include client details, dates, quantities, supplier prices, FX rates or booking references. Review current prices before using a preset.</p>
+  
   <CompactTabs label="Library sections" items={[{value:"fields",label:"Package details",count:entries.length-itemPresets.length-templates.length},{value:"items",label:"Cost item presets",count:itemPresets.length},{value:"templates",label:"Package templates",count:templates.length}]} value={tab} onChange={switchTab}/>
   <p role="status" className={base.muted}>{message}</p>
   {tab==="fields"?<div className={styles.libraryGroups}>{fields.map(kind=><section key={kind} className={base.panel}><div className={base.header}><h3>{FIELD_LABELS[kind]}</h3><button type="button" onClick={()=>startField({id:"",kind,value:""})}>+ Add</button></div>

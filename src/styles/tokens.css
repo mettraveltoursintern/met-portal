@@ -50,6 +50,13 @@
   --text-heading: 20px;
   --text-title: 36px;
 
+  /* Card interaction (shared by all cards) */
+  --card-transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  --card-hover-border: var(--border-strong);
+  --card-hover-shadow: 0 10px 28px rgba(17, 20, 28, 0.14);
+  --card-hover-lift: translateY(-2px);
+  --card-focus-ring: 0 0 0 3px var(--brand-soft);
+
   /* Spacing */
   --space-xxs: 2px;
   --space-xs: 4px;

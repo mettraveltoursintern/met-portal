@@ -182,7 +182,7 @@ export default function QuotationDraftPage() {
   return <div className={styles.page}>
     <Breadcrumb/>
     <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} disabled={tab!=="builder"} onClick={printQuote}>Print / Save PDF</button></div>
-    <div className={styles.notice}>Demonstration only. Use fictional client details. Libraries and quotation snapshots are stored only in this browser; no live rates, authentication, approvals or shared database. Use fictional bank details, passport identifiers and sample photos only. Do not issue these drafts to clients.</div>
+    
     <section className={styles.panel}><h2>Service type</h2><p className={styles.muted}>Select the service to adapt the form, content library and PDF. Fields are proposed for MET review.</p><div className={styles.serviceGrid}>{(Object.keys(services) as Service[]).map(s=><button key={s} aria-pressed={s===service} onClick={()=>changeService(s)}>{services[s].label}</button>)}</div></section>
     <CompactTabs label="Quotation sections" items={[{value:"builder",label:"Create quotation"},{value:"library",label:"Quotation library"},{value:"history",label:"Quotation history",count:history.length}]} value={tab} onChange={v=>setTab(v as typeof tab)}/>
     <p role="status" className={styles.muted}>{status}</p>

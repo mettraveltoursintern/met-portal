@@ -18,27 +18,16 @@ export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive 
     <Modal
       title={service.title}
       onClose={onClose}
+      size="md"
       hero={
-        <>
-          {service.image ? (
-            <img src={service.image} alt="" className={styles.image} />
-          ) : (
-            <div className={styles.placeholder} role="img" aria-label={`${service.title} — photo pending`}>
-              <ImageIcon size={20} aria-hidden="true" />
-              <span>Photo pending</span>
-            </div>
-          )}
-          <div className={styles.overlayShade} aria-hidden="true" />
-          <div className={styles.heroContent}>
-            <div className={styles.meta}>
-              <span className={styles.category}>{service.category}</span>
-              <span className={`${styles.status} ${service.archived ? styles.statusArchived : styles.statusActive}`}>
-                {service.archived ? "Archived" : "Active"}
-              </span>
-            </div>
-            <h2 className={styles.title}>{service.title}</h2>
+        service.image ? (
+          <img src={service.image} alt="" className={styles.image} />
+        ) : (
+          <div className={styles.placeholder} role="img" aria-label={`${service.title} — photo pending`}>
+            <ImageIcon size={22} aria-hidden="true" />
+            <span>Photo pending</span>
           </div>
-        </>
+        )
       }
       footer={
         <>
@@ -52,6 +41,15 @@ export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive 
       }
     >
       <div className={styles.bodyInner}>
+        <div className={styles.heading}>
+          <div className={styles.meta}>
+            <span className={styles.category}>{service.category}</span>
+            <span className={`${styles.status} ${service.archived ? styles.statusArchived : styles.statusActive}`}>
+              {service.archived ? "Archived" : "Active"}
+            </span>
+          </div>
+          <h2 className={styles.title}>{service.title}</h2>
+        </div>
         <p className={styles.description}>{service.description}</p>
         {(profileUrl || photoUrl) && (
           <div className={styles.links}>
