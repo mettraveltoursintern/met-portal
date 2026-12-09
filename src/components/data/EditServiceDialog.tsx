@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
-import { ImageIcon, X } from "lucide-react";
+import { ImageIcon } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import styles from "./EditServiceDialog.module.css";
 
 export interface ServiceFormValues {
@@ -47,15 +48,17 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
   }
 
   return (
-    <div className={styles.overlay} onClick={onCancel}>
-      <form className={styles.dialog} onClick={e => e.stopPropagation()} onSubmit={submit}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>{isNew ? "Add service" : "Edit service"}</h2>
-          <button type="button" className={styles.closeBtn} aria-label="Close" onClick={onCancel}>
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
-
+    <Modal
+      title={isNew ? "Add service" : "Edit service"}
+      onClose={onCancel}
+      footer={
+        <>
+          <button type="button" className={styles.ghostBtn} onClick={onCancel}>Cancel</button>
+          <button type="submit" form="edit-service-form" className={styles.primaryBtn}>Save Changes</button>
+        </>
+      }
+    >
+      <form id="edit-service-form" className={styles.form} onSubmit={submit}>
         <label className={styles.imagePicker} onClick={() => fileRef.current?.click()}>
           {form.image ? (
             <img src={form.image} alt="" className={styles.imagePreview} />
@@ -105,12 +108,7 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
         </label>
 
         {message && <p role="status" className={styles.message}>{message}</p>}
-
-        <div className={styles.actions}>
-          <button type="button" className={styles.ghostBtn} onClick={onCancel}>Cancel</button>
-          <button type="submit" className={styles.primaryBtn}>Save Changes</button>
-        </div>
       </form>
-    </div>
+    </Modal>
   );
 }
