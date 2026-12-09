@@ -1,6 +1,6 @@
 .details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;align-items:end}
 /* Keep spreadsheet-like columns readable without allowing controls to spill into neighbouring cells. */
-.lines{width:100%;min-width:1450px;table-layout:fixed}
+.lines{width:100%;min-width:1510px;table-layout:fixed}
 .lines th,.lines td{box-sizing:border-box}
 .lines td{vertical-align:top;white-space:nowrap}
 .lines th:nth-child(1){width:235px}
@@ -12,7 +12,7 @@
 .lines th:nth-child(7){width:125px}
 .lines th:nth-child(8){width:125px}
 .lines th:nth-child(9){width:130px}
-.lines th:nth-child(10){width:110px}
+.lines th:nth-child(10){width:170px}
 .lines td:first-child,.lines td:nth-child(2){white-space:normal}
 .lines td input,.lines td select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:6px 8px;font-size:13px;margin:0 0 6px}
 .lines td input:last-child,.lines td select:last-child{margin-bottom:0}
@@ -39,3 +39,11 @@
 
 .groupTitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .groupTitle button{text-transform:none}
+
+.itemActions{display:grid;gap:6px;white-space:normal}
+.itemActions>button{justify-self:start;gap:6px}
+.actionPanel{display:grid;gap:8px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-muted)}
+.actionPanel button{width:100%;white-space:normal;text-align:center}
+.actionPanel button:disabled{opacity:.5;cursor:not-allowed}
+.actionPanel label{min-width:0}
+.actionPanel select{margin:0}
