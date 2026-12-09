@@ -10,6 +10,12 @@
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   background: var(--bg);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.search:focus-within {
+  border-color: var(--brand-action);
+  box-shadow: 0 0 0 3px var(--brand-soft);
 }
 
 .search .field {

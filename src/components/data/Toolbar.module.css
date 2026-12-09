@@ -1,6 +1,6 @@
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .filterWrap{position:relative}
-.filterTrigger{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:auto;min-width:160px;height:38px;font:inherit;font-size:14px;font-weight:400;padding:0 10px !important;background:var(--bg) !important;color:var(--text) !important;border:1px solid var(--border-control) !important;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap}
+.filterTrigger{display:inline-flex !important;align-items:center;justify-content:space-between !important;gap:8px;width:auto;min-width:160px;height:38px;font:inherit;font-size:14px;font-weight:400;padding:0 10px !important;background:var(--bg) !important;color:var(--text) !important;border:1px solid var(--border-control) !important;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap}
 .filterTrigger:hover{background:var(--surface-muted) !important}
 .viewToggle{display:inline-flex;gap:4px;border:1px solid var(--border-control);border-radius:var(--radius-sm);padding:2px}
 .viewBtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px !important;height:34px !important;border:0 !important;padding:0 !important;background:transparent !important;color:var(--text-muted) !important;border-radius:calc(var(--radius-sm) - 2px);cursor:pointer}
@@ -14,7 +14,7 @@
 .iconBtn:hover{background:var(--surface-muted) !important}
 .sortMenu{position:absolute;top:44px;left:0;z-index:20;min-width:220px;max-width:calc(100vw - 32px);display:grid;gap:2px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 12px 28px rgba(0,0,0,.12);list-style:none;margin:0}
 .sortMenuRight{left:auto;right:0}
-.sortItem,.sortItemActive{display:block;width:100% !important;text-align:center;padding:14px 16px !important;border:0 !important;background:none !important;border-radius:var(--radius-md);font:inherit;font-size:15px;font-weight:600;color:var(--text) !important;cursor:pointer}
+.sortItem,.sortItemActive{display:block !important;width:100% !important;text-align:left !important;justify-content:flex-start !important;padding:14px 16px !important;border:0 !important;background:none !important;border-radius:var(--radius-md);font:inherit;font-size:15px;font-weight:600;color:var(--text) !important;cursor:pointer}
 .sortItem:hover{background:var(--surface-muted) !important}
 .sortItemActive{background:var(--brand-soft) !important;color:var(--brand-action) !important;font-weight:700}
 @media(max-width:650px){
