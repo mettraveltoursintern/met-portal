@@ -81,14 +81,10 @@ export const navGroups: NavGroup[] = [
     label: "HR & Admin",
     icon: "hr",
     links: [
-      { label: "Employees", href: "/hr/employees" },
-      { label: "Job Descriptions", href: "/hr/job-descriptions" },
-      { label: "Recruitment", href: "/hr/recruitment" },
-      { label: "Leave & Attendance", href: "/hr/attendance" },
-      { label: "Petty Cash & Liquidation", href: "/hr/petty-cash" },
-      { label: "Performance", href: "/hr/performance" },
-      { label: "Training & Development", href: "/hr/training" },
+      { label: "Manpower & JDs", href: "/hr/manpower" },
+      { label: "Employee Training", href: "/hr/training" },
       { label: "Inventory, Supplies & PRs", href: "/hr/inventory" },
+      { label: "Leave, OT & Petty Cash", href: "/hr/leave-petty-cash" },
     ],
   },
   {
