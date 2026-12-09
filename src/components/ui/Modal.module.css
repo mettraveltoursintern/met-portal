@@ -65,6 +65,12 @@
   min-width: 0;
 }
 
+.footer {
+  flex-shrink: 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
 @media (max-width: 560px) {
   .overlay { padding: 12px; }
   .dialog { max-height: calc(100vh - 24px); }

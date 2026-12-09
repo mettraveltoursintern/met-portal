@@ -1,80 +1,143 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
+  justify-content: flex-end;
   width: 100%;
+  aspect-ratio: 4 / 5;
+  min-height: 400px;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-top: 3px solid var(--brand);
   border-radius: var(--radius-lg);
-  background: var(--bg);
-  padding: 16px;
+  background: #1a1b25;
+  color: #fff;
   text-align: left;
-  font: inherit;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  isolation: isolate;
+  transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--brand);
+  z-index: 3;
 }
 
 .card:hover,
 .card:focus-visible {
   border-color: var(--border-strong);
-  border-top-color: var(--brand);
-  box-shadow: 0 4px 12px rgba(17, 20, 28, 0.07);
-  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(17, 20, 28, 0.18);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.card:focus-visible {
+  box-shadow: 0 0 0 3px var(--brand-soft), 0 10px 28px rgba(17, 20, 28, 0.18);
 }
 
 .image,
-.imagePlaceholder {
+.placeholder {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 120px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  height: 100%;
+  z-index: 0;
 }
 
 .image {
   object-fit: cover;
+  transition: transform 0.4s ease;
 }
 
-.imagePlaceholder {
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.placeholder {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: var(--surface-muted);
-  color: var(--text-muted);
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 72px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(237, 60, 130, 0.22), transparent 60%),
+    #262733;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
-.imagePlaceholder svg {
-  opacity: 0.7;
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(17, 20, 28, 0.94) 0%,
+    rgba(17, 20, 28, 0.78) 38%,
+    rgba(17, 20, 28, 0.18) 70%,
+    rgba(17, 20, 28, 0) 100%
+  );
 }
 
-.imagePlaceholder span {
-  font-size: 11px;
-  font-weight: 500;
+.content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
 }
 
 .category {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .title {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #fff;
 }
 
 .description {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  margin-top: 8px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.card:hover .action,
+.card:focus-visible .action {
+  background: var(--brand-action);
+  color: #fff;
 }

@@ -1,7 +1,7 @@
 .page{display:flex;flex-direction:column;gap:20px;padding-bottom:40px;min-width:0;max-width:var(--content-max);margin:0 auto}
 .header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.header h1{font-size:var(--text-title);letter-spacing:-.035em;margin-bottom:5px}
-.header p,.muted{font-size:13px;line-height:1.5;color:var(--text-secondary)}
+.header h1{font-size:var(--text-title);letter-spacing:-.035em;line-height:1.15;margin-bottom:8px}
+.muted{font-size:13px;line-height:1.5;color:var(--text-secondary)}.header p{font-size:16px;line-height:1.6;color:var(--text-secondary);max-width:720px}
 .notice{background:var(--surface-muted);border:1px solid var(--border);border-left:3px solid var(--brand);padding:11px 14px;border-radius:var(--radius-sm);font-size:13px;line-height:1.5;color:var(--text-secondary)}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .metric{border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:17px;display:grid;gap:7px;min-width:0;background:var(--bg)}
@@ -24,6 +24,7 @@
 .tableWrap table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
 .tableWrap th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);font-weight:600;background:var(--surface-muted);white-space:nowrap}
 .tableWrap th,.tableWrap td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tableWrap th:first-child,.tableWrap td:first-child{width:22%;min-width:190px;text-align:left}
 .tableWrap tr:last-child td{border-bottom:0}
 .tableWrap td small{display:block;margin-top:4px;color:var(--text-secondary);font-size:11px}
 .tableWrap td strong{font-weight:600}

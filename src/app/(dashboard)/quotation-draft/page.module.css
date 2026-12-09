@@ -1,5 +1,5 @@
 .page{width:100%;display:grid;gap:18px;min-width:0;padding-bottom:40px}
-.page h1{font-size:30px;letter-spacing:-.035em}
+.page h1{font-size:var(--text-title);letter-spacing:-.035em}
 .page h2{font-size:18px;letter-spacing:-.015em}
 .page h3{font-size:14px}
 .eyebrow{font-size:11px;letter-spacing:.09em;font-weight:700;color:#c52666}

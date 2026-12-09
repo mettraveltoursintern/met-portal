@@ -7,11 +7,13 @@ export function Modal({
   title,
   onClose,
   children,
+  footer,
   size = "md",
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  footer?: ReactNode;
   size?: "sm" | "md" | "lg";
 }) {
   return (
@@ -30,6 +32,7 @@ export function Modal({
           </button>
         </div>
         <div className={styles.body}>{children}</div>
+        {footer && <div className={styles.footer}>{footer}</div>}
       </div>
     </div>
   );
