@@ -56,3 +56,5 @@
 .lines td .rowField{display:grid;gap:4px;font-size:11px;font-weight:600;line-height:1.35;color:var(--text-secondary);white-space:normal;min-width:0}
 .sourceFields{display:grid;gap:8px;min-width:0}
 .lines td .rowField input,.lines td .rowField select{margin:0}
+
+.libraryFields input[aria-invalid="true"]{border-color:#b42343;outline:1px solid #b42343}.fieldError{color:#b42343;font-size:12px;font-weight:500;line-height:1.4}.libraryFields input{scroll-margin-top:90px}
