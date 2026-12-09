@@ -13,14 +13,13 @@ import {
   logoVariants,
   identityItems,
 } from "@/lib/brand";
-import { companyBrandFixture } from "@/lib/fixtures/company-brand";
 import styles from "./page.module.css";
 
 const tabs = ["Overview", "Colors", "Typography", "Logos", "Identity Items", "Asset Library"] as const;
 type Tab = (typeof tabs)[number];
 
 export default function BrandGuidelinesPage() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("Overview");
 
   return (
     <div className={styles.page}>
@@ -34,38 +33,38 @@ export default function BrandGuidelinesPage() {
             avatar for consistent and professional use.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} onClick={()=>setTab("Asset Library")}>Manage brand assets</button>
+        <button type="button" className={styles.primaryBtn} onClick={() => setTab("Asset Library")}>
+          Manage brand assets
+        </button>
       </div>
 
       <div className={styles.tabs} role="tablist">
-        {tabs.map((t) => {
-          const Icon = t.icon;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              className={`${styles.tab} ${tab === t.id ? styles.isActive : ""}`}
-              onClick={() => setTab(t.id)}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {t.label}
-            </button>
-          );
-        })}
+        {tabs.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            className={`${styles.tab} ${tab === t ? styles.isActive : ""}`}
+            onClick={() => setTab(t)}
+          >
+            {t}
+          </button>
+        ))}
       </div>
 
-      {tab === "Asset Library" && <DocumentLibrary initialModule="Services & Brand"/>}
+      {tab === "Asset Library" && <DocumentLibrary initialModule="Services & Brand" />}
 
       {tab === "Overview" && (
-        <div className={styles.section}>
+        <section className={styles.section}>
           <div className={styles.card}>
             <p className={styles.sectionLabel}>Brand Identity</p>
             <p className={styles.body}>
-              <strong>{paletteSummary.title}:</strong> {paletteSummary.description}
+              Anchored on Fuchsia Pink, Aqua Teal, and Pure White, paired with secondary Ice Aqua,
+              Mint Green, and Blush Pink — MET&apos;s official palette and typefaces for
+              consistent, professional brand use.
             </p>
-          )}
+          </div>
 
           <div className={styles.statRow}>
             <div className={styles.stat}>
@@ -122,22 +121,7 @@ export default function BrandGuidelinesPage() {
         </section>
       )}
 
-      {tab === "logo-guidelines" && (
-        <section className={styles.section}>
-          <h2 className={styles.heading}>Logo Guidelines</h2>
-          <p className={styles.lead}>
-            Approved logo variants for different backgrounds. Never reproduce, recolor, or
-            recreate the mark — use the official files once supplied.
-          </p>
-          <div className={styles.logoGrid}>
-            {logoVariants.map((v) => (
-              <PendingAssetTile key={v.id} label={`${v.label} logo`} caption={v.usage} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {tab === "color-palette" && (
+      {tab === "Colors" && (
         <section className={styles.section}>
           <h2 className={styles.heading}>Color Palette</h2>
 
@@ -159,7 +143,7 @@ export default function BrandGuidelinesPage() {
         </section>
       )}
 
-      {tab === "typography" && (
+      {tab === "Typography" && (
         <section className={styles.section}>
           <h2 className={styles.heading}>Typography</h2>
 
@@ -193,38 +177,24 @@ export default function BrandGuidelinesPage() {
         </section>
       )}
 
-      {tab === "visual-elements" && (
+      {tab === "Logos" && (
         <section className={styles.section}>
-          <h2 className={styles.heading}>Visual Elements</h2>
+          <h2 className={styles.heading}>Logo Guidelines</h2>
           <p className={styles.lead}>
-            No official iconography or photography style has been supplied yet. Where the app
-            needs a stand-in for a person&apos;s photo — a staff avatar, a contact entry — it uses
-            plain initials on a brand-tint background, never a generated or stock photo. This is
-            an interim UI convention, not an approved MET brand asset.
+            Approved logo variants for different backgrounds. Never reproduce, recolor, or
+            recreate the mark — use the official files once supplied.
           </p>
-          <div className={styles.avatarRow}>
-            {["MT", "ED", "AR"].map((initials, i) => (
-              <span
-                key={initials}
-                className={`${styles.avatarSample} ${styles[tints[i % tints.length]]}`}
-                aria-hidden="true"
-              >
-                {initials}
-              </span>
+          <div className={styles.logoGrid}>
+            {logoVariants.map((v) => (
+              <PendingAssetTile key={v.id} label={`${v.label} logo`} caption={v.usage} />
             ))}
-          </div>
-          <div className={styles.banner}>
-            <TriangleAlert size={16} aria-hidden="true" />
-            The corporate avatar itself — the mark referenced in this page&apos;s title — has not
-            been supplied by MET. A generic avatar placeholder is used elsewhere in this app and is
-            labeled as such, not presented as an approved asset.
           </div>
         </section>
       )}
 
-      {tab === "brand-applications" && (
+      {tab === "Identity Items" && (
         <section className={styles.section}>
-          <h2 className={styles.heading}>Brand Applications</h2>
+          <h2 className={styles.heading}>Identity Items</h2>
           <p className={styles.lead}>
             Standard corporate identity materials. Pending official photography/artwork from MET.
           </p>

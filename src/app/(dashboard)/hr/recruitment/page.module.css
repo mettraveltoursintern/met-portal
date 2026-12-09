@@ -279,6 +279,8 @@
 }
 
 .tableWrap {
+  min-width: 0;
+  overflow-x: auto;
   border: 1px solid #ebeef1;
   border-radius: 10px;
 }
