@@ -52,3 +52,7 @@
 .templateLine{display:grid;gap:10px;border-top:1px solid var(--border);padding:12px 0;min-width:0}
 @media(max-width:1050px){.libraryGroups{grid-template-columns:1fr}.libraryFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.libraryFields{grid-template-columns:1fr}}
+
+.lines td .rowField{display:grid;gap:4px;font-size:11px;font-weight:600;line-height:1.35;color:var(--text-secondary);white-space:normal;min-width:0}
+.sourceFields{display:grid;gap:8px;min-width:0}
+.lines td .rowField input,.lines td .rowField select{margin:0}
