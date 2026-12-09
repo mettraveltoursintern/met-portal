@@ -109,45 +109,6 @@
   margin-top: 2px;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.viewToggle {
-  display: inline-flex;
-  margin-left: auto;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-
-.viewBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  background: var(--bg);
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.viewBtn + .viewBtn {
-  border-left: 1px solid var(--border-control);
-}
-
-.viewBtn:hover {
-  background: var(--surface-muted);
-}
-
-.viewBtnActive {
-  background: var(--brand-soft);
-  color: var(--brand-action);
-}
 
 .content {
   display: flex;

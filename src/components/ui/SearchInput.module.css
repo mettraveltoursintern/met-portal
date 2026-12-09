@@ -6,17 +6,20 @@
   gap: 8px;
   height: 38px;
   padding: 0 16px;
-  border: 1px solid #d4dbe0;
-  border-radius: 6px;
-  color: #87909f;
-  background: #ffffff;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  background: var(--bg);
 }
 
-.search input {
+.search .field {
   flex: 1;
+  width: 100%;
   border: 0;
   outline: none;
   background: none;
+  padding: 0;
   font: inherit;
-  color: #1a1b25;
+  font-size: 14px;
+  color: var(--text);
 }

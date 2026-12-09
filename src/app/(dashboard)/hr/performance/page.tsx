@@ -5,8 +5,7 @@ import { useMemo, useState } from "react";
 import { BarChart3, Calendar, Target, Layers, LayoutGrid, X } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { FilterSelect } from "@/components/ui/FilterSelect";
+import { Toolbar } from "@/components/data/Toolbar";
 import { DonutChart } from "@/components/data/DonutChart";
 import {
   performanceReviews,
@@ -213,29 +212,31 @@ export default function PerformancePage() {
             />
           </div>
 
-          <div className={styles.toolbar}>
-            <SearchInput value={query} onChange={setQuery} placeholder="Search employee…" />
-            <FilterSelect value={department} onChange={setDepartment} label="Filter by department">
-              <option value="all">All Departments</option>
-              {departments.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </FilterSelect>
-            <FilterSelect
-              value={status}
-              onChange={(v) => setStatus(v as typeof status)}
-              label="Filter by status"
-            >
-              <option value="all">All Statuses</option>
-              {Object.entries(statusLabel).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </FilterSelect>
-          </div>
+          <Toolbar
+            search={{ value: query, onChange: setQuery, placeholder: "Search employee…" }}
+            filters={[
+              {
+                key: "department",
+                label: "Department",
+                value: department,
+                onChange: setDepartment,
+                options: [
+                  { value: "all", label: "All Departments" },
+                  ...departments.map((d) => ({ value: d, label: d })),
+                ],
+              },
+              {
+                key: "status",
+                label: "Status",
+                value: status,
+                onChange: (v) => setStatus(v as typeof status),
+                options: [
+                  { value: "all", label: "All Statuses" },
+                  ...Object.entries(statusLabel).map(([value, label]) => ({ value, label })),
+                ],
+              },
+            ]}
+          />
 
           <div className={styles.content}>
             <div className={styles.main}>

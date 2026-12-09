@@ -8,8 +8,6 @@ import {
   Calendar,
   Clock,
   FileText,
-  LayoutGrid,
-  List,
   Plane,
   ShieldCheck,
   TriangleAlert,
@@ -18,8 +16,7 @@ import {
 } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { FilterSelect } from "@/components/ui/FilterSelect";
+import { Toolbar } from "@/components/data/Toolbar";
 import {
   policies,
   policyAcknowledgments,
@@ -93,11 +90,11 @@ function PolicyCard({
 }
 
 type Tab = "all" | "category" | "acknowledgments" | "updates";
-type ViewMode = "tile" | "table";
+type ViewMode = "cards" | "table";
 
 export default function PoliciesPage() {
   const [tab, setTab] = useState<Tab>("all");
-  const [view, setView] = useState<ViewMode>("tile");
+  const [view, setView] = useState<ViewMode>("cards");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState<"all" | PolicyStatus>("all");
@@ -192,53 +189,36 @@ export default function PoliciesPage() {
 
       {tab === "all" && (
         <>
-          <div className={styles.toolbar}>
-            <SearchInput value={query} onChange={setQuery} placeholder="Search policies…" />
-            <FilterSelect value={category} onChange={setCategory} label="Filter by category">
-              <option value="all">All Categories</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </FilterSelect>
-            <FilterSelect
-              value={status}
-              onChange={(v) => setStatus(v as typeof status)}
-              label="Filter by status"
-            >
-              <option value="all">All Statuses</option>
-              {Object.entries(statusLabel).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </FilterSelect>
-            <div className={styles.viewToggle} role="group" aria-label="Switch view">
-              <button
-                type="button"
-                className={`${styles.viewBtn} ${view === "table" ? styles.viewBtnActive : ""}`}
-                onClick={() => setView("table")}
-                aria-label="Table view"
-                aria-pressed={view === "table"}
-              >
-                <List size={15} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className={`${styles.viewBtn} ${view === "tile" ? styles.viewBtnActive : ""}`}
-                onClick={() => setView("tile")}
-                aria-label="Tile view"
-                aria-pressed={view === "tile"}
-              >
-                <LayoutGrid size={15} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <Toolbar
+            search={{ value: query, onChange: setQuery, placeholder: "Search policies…" }}
+            filters={[
+              {
+                key: "category",
+                label: "Category",
+                value: category,
+                onChange: setCategory,
+                options: [
+                  { value: "all", label: "All Categories" },
+                  ...categories.map((c) => ({ value: c, label: c })),
+                ],
+              },
+              {
+                key: "status",
+                label: "Status",
+                value: status,
+                onChange: (v) => setStatus(v as typeof status),
+                options: [
+                  { value: "all", label: "All Statuses" },
+                  ...Object.entries(statusLabel).map(([value, label]) => ({ value, label })),
+                ],
+              },
+            ]}
+            view={{ value: view, onChange: setView }}
+          />
 
           <div className={styles.content}>
             <div className={styles.main}>
-              {view === "tile" ? (
+              {view === "cards" ? (
                 <div className={styles.cardGrid}>
                   {filtered.map((p) => (
                     <PolicyCard
@@ -388,21 +368,21 @@ export default function PoliciesPage() {
             here with illustrative placeholder data only.
           </div>
 
-          <div className={styles.toolbar}>
-            <SearchInput
-              value={ackQuery}
-              onChange={setAckQuery}
-              placeholder="Search employee or policy…"
-            />
-            <FilterSelect value={ackPolicy} onChange={setAckPolicy} label="Filter by policy">
-              <option value="all">All Policies</option>
-              {policies.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </FilterSelect>
-          </div>
+          <Toolbar
+            search={{ value: ackQuery, onChange: setAckQuery, placeholder: "Search employee or policy…" }}
+            filters={[
+              {
+                key: "policy",
+                label: "Policy",
+                value: ackPolicy,
+                onChange: setAckPolicy,
+                options: [
+                  { value: "all", label: "All Policies" },
+                  ...policies.map((p) => ({ value: p.id, label: p.title })),
+                ],
+              },
+            ]}
+          />
 
           <div className={styles.tableWrap}>
             <table className={styles.table}>

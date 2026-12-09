@@ -19,6 +19,7 @@ export function SearchInput({ value, onChange, placeholder, className = "" }: Se
       <Search size={15} aria-hidden="true" />
       <input
         type="text"
+        className={styles.field}
         placeholder={placeholder ?? "Search…"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
