@@ -43,9 +43,8 @@ export const navGroups: NavGroup[] = [
     icon: "corporate",
     links: [
       { label: "Company Information", href: "/corporate/company-brand" },
-      { label: "Organizational Structure", href: "/corporate/org-chart" },
-      { label: "Accreditations & Permits", href: "/corporate/accreditations" },
       { label: "Organizational Chart", href: "/corporate/org-chart" },
+      { label: "Accreditations & Permits", href: "/corporate/accreditations" },
       { label: "Document Library", href: "/corporate/documents" },
     ],
   },
@@ -90,7 +89,6 @@ export const navGroups: NavGroup[] = [
       { label: "Performance", href: "/hr/performance" },
       { label: "Training & Development", href: "/hr/training" },
       { label: "Inventory, Supplies & PRs", href: "/hr/inventory" },
-      { label: "Leave & Attendance", href: "/hr/attendance" },
     ],
   },
   {
