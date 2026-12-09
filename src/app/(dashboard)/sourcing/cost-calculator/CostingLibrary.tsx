@@ -6,6 +6,7 @@ import {CATEGORIES,type CategoryId} from "@/lib/pricing/engine";
 import {FIELD_LABELS,emptyPresetLine,lineError,templateError,reusableLine,matchingSuppliers,type FieldKind,type ItemPreset,type LibraryEntry,type PackageTemplate,type PresetLine,type SupplierRecord} from "@/lib/pricing/library";
 import base from "@/components/data/OperationalDraft.module.css";
 import styles from "./page.module.css";
+import {UnitBasisField} from "./UnitBasisField";
 
 export function SupplierSelect({vendors,category,value,onChange,disabled=false,manualLabel="Manual / unlisted supplier"}:{vendors:SupplierRecord[];category:CategoryId;value:string;onChange:(value:string)=>void;disabled?:boolean;manualLabel?:string}){
  const available=matchingSuppliers(vendors,category);
@@ -33,10 +34,10 @@ function ItemEditor({value,onChange,vendors,validation=false,fieldPrefix="item-p
  const invalidMarkup=validation&&!!value.markup.trim()&&(!Number.isFinite(Number(value.markup))||Number(value.markup)<0||Number(value.markup)>1000);
  const hint=examples[value.category];
  return <div className={styles.libraryFields}>
-  <label>Category<select value={value.category} onChange={e=>patch({category:e.target.value as CategoryId,vendorId:""})}>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+  <label>Category<select value={value.category} onChange={e=>patch({category:e.target.value as CategoryId,vendorId:"",unitBasis:""})}>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
   <label>Item / service *<input id={fieldPrefix+"-name"} aria-required="true" aria-invalid={missingName} aria-describedby={missingName?fieldPrefix+"-name-error":undefined} placeholder={"e.g. "+hint.description} value={value.description} onChange={e=>patch({description:e.target.value})}/>{missingName&&<small className={styles.fieldError} id={fieldPrefix+"-name-error"}>Enter an item or service name.</small>}</label>
   <label>Specifications<input placeholder={"e.g. "+hint.details} value={value.details} onChange={e=>patch({details:e.target.value})}/></label>
-  <label>Unit basis<input placeholder={"e.g. "+hint.basis} value={value.unitBasis} onChange={e=>patch({unitBasis:e.target.value})}/></label>
+  <UnitBasisField key={value.category} category={value.category} value={value.unitBasis} onChange={unitBasis=>patch({unitBasis})}/>
   <label>Preferred supplier (optional)<SupplierSelect vendors={vendors} category={value.category} value={value.vendorId} onChange={vendorId=>patch({vendorId})} manualLabel="No preferred supplier"/></label>
   <label>Custom markup % (optional)<input id={fieldPrefix+"-markup"} aria-invalid={invalidMarkup} aria-describedby={invalidMarkup?fieldPrefix+"-markup-error":undefined} type="number" min="0" max="1000" step="any" placeholder="Use segment recommendation" value={value.markup} onChange={e=>patch({markup:e.target.value})}/>{invalidMarkup&&<small className={styles.fieldError} id={fieldPrefix+"-markup-error"}>Enter a markup from 0 to 1,000%.</small>}</label>
  </div>;
