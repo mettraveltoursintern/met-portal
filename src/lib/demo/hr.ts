@@ -37,7 +37,6 @@ export const useBatches=()=>useDemoRecords("met-demo-training-batches-v1",empty)
 export const useAssets=()=>useDemoRecords("met-demo-assets-v1",assetSeed);
 export const useAttendance=()=>useDemoRecords("met-demo-attendance-v1",attendanceSeed);
 export const useOvertime=()=>useDemoRecords("met-demo-overtime-v1",empty);
-export const useReporting=()=>useDemoRecords("met-demo-reporting-lines-v1",empty);
 export type RequestStatus="Pending"|"Approved"|"Returned"|"Rejected";
 export type InternalRequest={id:string;type:string;filer:string;department:string;target:string;amount:string;details:string;source:string;status:RequestStatus;events:{status:RequestStatus;at:string;note:string}[];employeeId?:string;metadata?:Record<string,string>};
 const requestSeed:InternalRequest[]=[];
