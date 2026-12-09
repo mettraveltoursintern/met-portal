@@ -48,10 +48,10 @@ export interface LogoVariant {
 }
 
 export const logoVariants: LogoVariant[] = [
-  { id: "teal", label: "Teal", usage: "On white or light greyscale backgrounds" },
   { id: "pink", label: "Pink", usage: "On white or light greyscale backgrounds" },
-  { id: "teal-pink", label: "Teal & Pink", usage: "On white or light greyscale backgrounds" },
-  { id: "white", label: "White", usage: "On dark colors or dark greyscale backgrounds" },
+  { id: "pink-teal", label: "Pink & Teal", usage: "On white or light greyscale backgrounds" },
+  { id: "white-teal", label: "White on Teal", usage: "On the brand teal or other dark backgrounds" },
+  { id: "white-pink", label: "White on Pink", usage: "On the brand pink or other dark backgrounds" },
 ];
 
 export interface IdentityItem {

@@ -167,6 +167,42 @@
   margin-top: 2px;
 }
 
+.logoCard {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.logoImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border: 1px solid #ebeef1;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.logoCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logoLabel {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1a1b25;
+}
+
+.logoUsage {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #87909f;
+}
+
 .logoGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

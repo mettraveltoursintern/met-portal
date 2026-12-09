@@ -72,3 +72,4 @@
 .certGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;align-items:stretch}
 .certGrid>div{display:grid;min-width:0}
 @media(max-width:420px){.certGrid{grid-template-columns:minmax(0,1fr)}}
+.certGridCompact{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;align-items:start}

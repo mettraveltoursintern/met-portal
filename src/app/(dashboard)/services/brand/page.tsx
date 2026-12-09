@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { TriangleAlert } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ColorSwatch } from "@/components/data/ColorSwatch";
@@ -13,7 +13,18 @@ import {
   identityItems,
 } from "@/lib/brand";
 import metAvatar from "@/assets/met-avatar.png";
+import logoPink from "@/assets/brand/logo-pink.png";
+import logoPinkTeal from "@/assets/brand/logo-pink-teal.png";
+import logoWhiteOnTeal from "@/assets/brand/logo-white-on-teal.png";
+import logoWhiteOnPink from "@/assets/brand/logo-white-on-pink.png";
 import styles from "./page.module.css";
+
+const logoFiles: Record<string, StaticImageData> = {
+  pink: logoPink,
+  "pink-teal": logoPinkTeal,
+  "white-teal": logoWhiteOnTeal,
+  "white-pink": logoWhiteOnPink,
+};
 
 export default function BrandGuidelinesPage() {
   return (
@@ -37,24 +48,6 @@ export default function BrandGuidelinesPage() {
           Mint Green, and Blush Pink — MET&apos;s official palette and typefaces for consistent,
           professional brand use.
         </p>
-        <div className={styles.statRow}>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{mainColors.length + secondaryColors.length}</span>
-            <span className={styles.statLabel}>Brand Colors</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{brandTypefaces.length}</span>
-            <span className={styles.statLabel}>Typefaces</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{logoVariants.length}</span>
-            <span className={styles.statLabel}>Logo Variants</span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{identityItems.length}</span>
-            <span className={styles.statLabel}>Identity Items</span>
-          </div>
-        </div>
       </section>
 
       <section id="colors" className={`${styles.section} ${styles.divided}`}>
@@ -112,12 +105,22 @@ export default function BrandGuidelinesPage() {
       <section id="logos" className={`${styles.section} ${styles.divided}`}>
         <h2 className={styles.heading}>Logo Guidelines</h2>
         <p className={styles.lead}>
-          Approved logo variants for different backgrounds. Never reproduce, recolor, or
-          recreate the mark — use the official files once supplied.
+          Approved logo variants for different backgrounds. Never recolor, redraw or
+          alter the mark — use the supplied files as-is.
         </p>
         <div className={styles.logoGrid}>
           {logoVariants.map((v) => (
-            <PendingAssetTile key={v.id} label={`${v.label} logo`} caption={v.usage} />
+            <figure key={v.id} className={styles.logoCard}>
+              <Image
+                src={logoFiles[v.id]}
+                alt={`MET Travel & Tours logo — ${v.label}`}
+                className={styles.logoImg}
+              />
+              <figcaption className={styles.logoCaption}>
+                <span className={styles.logoLabel}>{v.label}</span>
+                <span className={styles.logoUsage}>{v.usage}</span>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>
