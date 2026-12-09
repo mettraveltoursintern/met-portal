@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { ReportsDraft } from "@/components/data/PresentationModules";
 
 export default function Page() {
-  return <PlaceholderPage title="Reports" />;
+  return <ReportsDraft />;
 }

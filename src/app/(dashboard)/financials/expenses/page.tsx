@@ -1,203 +1,28 @@
 "use client";
-
-import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { DonutChart } from "@/components/data/DonutChart";
-import { Badge } from "@/components/ui/Badge";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { FilterSelect } from "@/components/ui/FilterSelect";
-import { expenses, expenseCategories } from "@/lib/fixtures/expenses";
-import styles from "./page.module.css";
-
-const categoryColors: Record<string, string> = {
-  Travel: "var(--brand)",
-  "Office & Admin": "var(--brand-aqua-teal)",
-  Marketing: "var(--brand-blush-pink)",
-  "Training & Dev.": "var(--brand-mint-green)",
-  Operations: "var(--brand-action)",
-};
-
-function formatMoney(amount: number) {
-  return `₱${amount.toLocaleString("en-PH")}`;
-}
-
-export default function ExpensesPage() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const [showPending, setShowPending] = useState(true);
-
-  const posted = useMemo(() => expenses.filter((e) => e.status === "posted"), []);
-  const pending = useMemo(() => expenses.filter((e) => e.status === "pending"), []);
-
-  const total = useMemo(() => posted.reduce((sum, e) => sum + e.amount, 0), [posted]);
-
-  const bySegment = useMemo(() => {
-    return expenseCategories
-      .map((c) => ({
-        label: c,
-        value: posted.filter((e) => e.category === c).reduce((sum, e) => sum + e.amount, 0),
-        color: categoryColors[c],
-      }))
-      .filter((s) => s.value > 0);
-  }, [posted]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return expenses
-      .filter((e) => category === "all" || e.category === category)
-      .filter((e) => q === "" || e.description.toLowerCase().includes(q))
-      .sort((a, b) => b.date.localeCompare(a.date));
-  }, [query, category]);
-
-  return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Expenses</h1>
-          <p className={styles.description}>
-            Track, manage, and approve company expenses.
-          </p>
-        </div>
-        <div className={styles.headerActions}>
-          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
-            Export
-          </button>
-          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-            + New Expense
-          </button>
-        </div>
-      </div>
-
-      {pending.length > 0 && (
-        <div className={styles.pendingCard}>
-          <button
-            type="button"
-            className={styles.pendingHeader}
-            onClick={() => setShowPending((v) => !v)}
-            aria-expanded={showPending}
-          >
-            <span>
-              Pending Approvals <Badge tone="attention">{`${pending.length}`}</Badge>
-            </span>
-            {showPending ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-          {showPending && (
-            <ul className={styles.pendingList}>
-              {pending.map((e) => (
-                <li key={e.id}>
-                  <span className={styles.pendingDesc}>{e.description}</span>
-                  <span className={styles.pendingMeta}>{e.department}</span>
-                  <span className={styles.pendingAmount}>{formatMoney(e.amount)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
-      <div className={styles.summaryRow}>
-        <div className={styles.summaryCard}>
-          <p className={styles.cardTitle}>Spending by Category</p>
-          <DonutChart
-            segments={bySegment}
-            centerLabel="Posted"
-            centerValue={formatMoney(total)}
-          />
-        </div>
-
-        <div className={styles.summaryCard}>
-          <p className={styles.cardTitle}>Recent Expenses</p>
-          <ul className={styles.recentList}>
-            {expenses
-              .slice()
-              .sort((a, b) => b.date.localeCompare(a.date))
-              .slice(0, 5)
-              .map((e) => (
-                <li key={e.id} className={styles.recentRow}>
-                  <span
-                    className={styles.recentDot}
-                    style={{ background: categoryColors[e.category] }}
-                    aria-hidden="true"
-                  />
-                  <span className={styles.recentBody}>
-                    <span className={styles.recentDesc}>{e.description}</span>
-                    <span className={styles.recentMeta}>
-                      {e.department} ·{" "}
-                      {new Date(e.date).toLocaleDateString("en-PH", {
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </span>
-                  </span>
-                  <span className={e.status === "pending" ? styles.amountPending : styles.amount}>
-                    {formatMoney(e.amount)}
-                  </span>
-                </li>
-              ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>All Expenses</h2>
-          <div className={styles.toolbar}>
-            <SearchInput value={query} onChange={setQuery} placeholder="Search expenses…" />
-            <FilterSelect value={category} onChange={setCategory} label="Filter by category">
-              <option value="all">All Categories</option>
-              {expenseCategories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </FilterSelect>
-          </div>
-        </div>
-
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th>Department</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((e) => (
-                <tr key={e.id}>
-                  <td className={styles.muted}>
-                    {new Date(e.date).toLocaleDateString("en-PH", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </td>
-                  <td className={styles.strong}>{e.description}</td>
-                  <td>
-                    <Badge>{e.category}</Badge>
-                  </td>
-                  <td className={styles.muted}>{e.department}</td>
-                  <td className={styles.strong}>{formatMoney(e.amount)}</td>
-                  <td>
-                    <Badge tone={e.status === "posted" ? "success" : "attention"}>
-                      {e.status === "posted" ? "Posted" : "Pending"}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {filtered.length === 0 && <p className={styles.empty}>No expenses match your filters.</p>}
-        </div>
-      </div>
-    </div>
-  );
+import {useState,type FormEvent} from "react";
+import {Breadcrumb} from "@/components/shell/Breadcrumb";
+import {useOrders} from "@/lib/demo/workflows";
+import {useExhibitions} from "@/lib/demo/sourcing";
+import {useBudgets,useProjects} from "@/lib/demo/finance";
+import {useDemoExpenses,type DemoExpense} from "@/lib/demo/expenses";
+import {useServiceCatalog,useDepartments} from "@/lib/demo/master";
+import {safeExternalUrl} from "@/lib/demo/records";
+import {expenseCategories} from "@/lib/fixtures/expenses";
+import {CompactTabs,InlineMetrics} from "@/components/data/CompactNavigation";
+import styles from "@/components/data/OperationalDraft.module.css";
+const blank={date:"",description:"",category:"",department:"",service:"",amount:"",receipt:"",projectId:"",budgetId:"",exhibitionId:"",liquidationId:"",requestId:"",orderId:"",status:"pending" as DemoExpense["status"]};
+const money=(n:number)=>n.toLocaleString("en-PH",{style:"currency",currency:"PHP"});
+export default function ExpensesPage(){
+ const [rows,save]=useDemoExpenses();const [budgets]=useBudgets();const [exhibitions]=useExhibitions();const [orders]=useOrders();const [projects]=useProjects();const [services]=useServiceCatalog();const [departments]=useDepartments();
+ const [edit,setEdit]=useState<string|null>(null),[form,setForm]=useState(blank),[query,setQuery]=useState(""),[year,setYear]=useState("All years"),[category,setCategory]=useState("All categories"),[filter,setFilter]=useState("All statuses"),[projectFilter,setProjectFilter]=useState(""),[message,setMessage]=useState("");
+ const baseRows=rows.filter(x=>(year==="All years"||x.date.startsWith(year+"-"))&&(category==="All categories"||x.category===category)&&(!projectFilter||x.projectId===projectFilter)&&[x.description,x.department,x.service||""].join(" ").toLowerCase().includes(query.toLowerCase()));
+ const visible=baseRows.filter(x=>filter==="All statuses"||(filter==="receipts"?!!safeExternalUrl(x.receipt||""):x.status===filter));
+ const posted=visible.filter(x=>x.status==="posted");const pending=visible.filter(x=>x.status==="pending");
+ function start(x?:DemoExpense){setEdit(x?.id||"new");setForm(x?{date:x.date,description:x.description,category:x.category,department:x.department,service:x.service||"",amount:String(x.amount),receipt:x.receipt||"",projectId:x.projectId||"",budgetId:x.budgetId||"",exhibitionId:x.exhibitionId||"",liquidationId:x.liquidationId||"",requestId:x.requestId||"",orderId:x.orderId||"",status:x.status}:blank);setMessage("");}
+ function submit(e:FormEvent){e.preventDefault();const amount=Number(form.amount),receipt=form.receipt.trim()?safeExternalUrl(form.receipt.trim()):"";if(!form.date||!form.description.trim()||!form.category||!form.department||!form.amount.trim()||!Number.isFinite(amount)||amount<=0||receipt===null){setMessage("Complete required fields, a positive amount, and a public HTTPS receipt link if supplied.");return;}if(form.budgetId&&!budgets.some(b=>b.id===form.budgetId&&b.usageMode==="linked"&&b.department===form.department&&b.period===form.date.slice(0,7))){setMessage("Select a linked-mode budget for the same department and month, or leave unassigned.");return;}if(form.projectId&&!projects.some(p=>p.id===form.projectId)){setMessage("Select an existing project.");return;}if(form.orderId&&(!orders.some(o=>o.id===form.orderId&&o.status==="Received")||rows.some(e=>e.id!==edit&&e.orderId===form.orderId))){setMessage("Choose an unused received sample purchase order or clear the link.");return;}if(form.exhibitionId&&!exhibitions.some(x=>x.id===form.exhibitionId)){setMessage("Select an existing exhibition.");return;}const old=rows.find(x=>x.id===edit);if(old?.liquidationId&&amount!==old.amount){setMessage("A linked liquidation amount is fixed to the settled spend. Correction policy is pending.");return;}if(edit!=="new"&&!old){setMessage("Record no longer exists.");return;}const x:DemoExpense={...form,id:old?.id||"EXP-DEMO-"+crypto.randomUUID().slice(0,8),amount,receipt};if(save(old?rows.map(y=>y.id===old.id?x:y):[x,...rows])){setEdit(null);setMessage("Sample expense saved locally.");}else setMessage("Unable to save expense.");}
+ const options=(values:string[],empty:string)=>Array.from(new Set(["",...values])).map(v=><option key={v} value={v}>{v||empty}</option>);
+ return <div className={styles.stack}><Breadcrumb/><div className={styles.header}><div><h1>Cost &amp; Expenses</h1><p>Operational expenses and sample receipt references.</p></div><button className={styles.primary} onClick={()=>start()}>+ Log expense</button></div><p className={styles.notice}>Review prototype. Use fictional expenses and public sample URLs only. Posted and pending are demonstration labels, not actual approvals. General operating expenses are separate from direct cost of sales. Only posted expenses explicitly assigned to a matching linked-mode budget count toward its usage. No file uploads or private receipt archive until authentication is ready.</p>
+ <CompactTabs label="Expense filters" items={[{value:"All statuses",label:"All expenses",count:baseRows.length},{value:"pending",label:"Pending",count:baseRows.filter(x=>x.status==="pending").length},{value:"posted",label:"Posted",count:baseRows.filter(x=>x.status==="posted").length},{value:"receipts",label:"Receipt archive",count:baseRows.filter(x=>!!safeExternalUrl(x.receipt||"")).length}]} value={filter} onChange={setFilter}/><InlineMetrics items={[{label:"Filtered posted expenses",value:money(posted.reduce((n,x)=>n+x.amount,0))},{label:"Filtered pending expenses",value:money(pending.reduce((n,x)=>n+x.amount,0))}]}/>
+ {edit&&<form className={styles.panel} onSubmit={submit}><h2>{edit==="new"?"Record sample expense":"Edit sample expense"}</h2><div className={styles.fields}><label>Date<input type="date" required value={form.date} onChange={e=>setForm(o=>({...o,date:e.target.value,budgetId:""}))}/></label><label>Department<select required value={form.department} onChange={e=>setForm(o=>({...o,department:e.target.value,budgetId:""}))}>{options([...departments.filter(d=>d.active).map(d=>d.name),form.department],"Select department")}</select></label><label>Project (optional)<select value={form.projectId} onChange={e=>setForm(o=>({...o,projectId:e.target.value}))}><option value="">Unassigned</option>{projects.filter(p=>p.status!=="Archived"||p.id===form.projectId).map(p=><option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}</select></label><label>Budget (optional, same month and department)<select value={form.budgetId} onChange={e=>setForm(o=>({...o,budgetId:e.target.value}))}><option value="">Unassigned</option>{budgets.filter(b=>b.usageMode==="linked"&&b.department===form.department&&b.period===form.date.slice(0,7)).map(b=><option key={b.id} value={b.id}>{b.purpose} · {b.status}</option>)}</select></label><label>Received purchase order (optional)<select value={form.orderId} onChange={e=>setForm(o=>({...o,orderId:e.target.value}))}><option value="">Unassigned</option>{orders.filter(o=>o.status==="Received"&&!rows.some(e=>e.id!==edit&&e.orderId===o.id)).map(o=><option key={o.id} value={o.id}>{o.code} · {o.item}</option>)}</select></label><label>Exhibition (optional)<select value={form.exhibitionId} onChange={e=>setForm(o=>({...o,exhibitionId:e.target.value}))}><option value="">Unassigned</option>{exhibitions.map(x=><option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}</select></label><label>Service (optional)<select value={form.service} onChange={e=>setForm(o=>({...o,service:e.target.value}))}>{options([...services.filter(s=>!s.archived).map(s=>s.title),form.service],"General operations")}</select></label><label>Expense category<select required value={form.category} onChange={e=>setForm(o=>({...o,category:e.target.value}))}>{options([...expenseCategories,form.category],"Select category")}</select></label><label>Amount PHP<input required type="number" min="0.01" step="0.01" value={form.amount} onChange={e=>setForm(o=>({...o,amount:e.target.value}))}/></label><label>Posting status (demo)<select value={form.status} onChange={e=>setForm(o=>({...o,status:e.target.value as DemoExpense["status"]}))}><option value="pending">Pending</option><option value="posted">Posted</option></select></label><label>Public sample receipt URL<input value={form.receipt} onChange={e=>setForm(o=>({...o,receipt:e.target.value}))}/></label></div><label>Description<textarea required value={form.description} onChange={e=>setForm(o=>({...o,description:e.target.value}))}/></label><div className={styles.actions}><button className={styles.primary}>Save expense</button><button type="button" onClick={()=>setEdit(null)}>Cancel</button></div></form>}
+ <p role="status" className={styles.muted}>{message}</p><div className={styles.fields}><label>Search<input value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Year<select value={year} onChange={e=>setYear(e.target.value)}>{["All years",...Array.from(new Set(rows.map(x=>x.date.slice(0,4)))).sort().reverse()].map(x=><option key={x}>{x}</option>)}</select></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{["All categories",...expenseCategories].map(x=><option key={x}>{x}</option>)}</select></label><label>Project<select value={projectFilter} onChange={e=>setProjectFilter(e.target.value)}><option value="">All projects and unassigned</option>{projects.map(p=><option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}</select></label></div><div className={styles.tableWrap}><table><thead><tr>{["Date / reference","Department / service","Category","Description","Amount","Receipt","Status","Action"].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{visible.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=><tr key={x.id}><td>{x.date}<small>{x.id}</small></td><td>{x.department}<small>{x.service||"General operations"}</small></td><td>{x.category}</td><td>{x.description}{x.orderId&&<small>Order: {orders.find(o=>o.id===x.orderId)?.code||"Unknown"}</small>}{x.liquidationId&&<small>Liquidation: {x.liquidationId}</small>}{x.exhibitionId&&<small>Exhibition: {exhibitions.find(e=>e.id===x.exhibitionId)?.code||"Unknown"}</small>}{x.projectId&&<small>Project: {projects.find(p=>p.id===x.projectId)?.code||"Unknown"}</small>}{x.budgetId&&<small>Budget: {budgets.find(b=>b.id===x.budgetId)?.purpose||"Unknown"}</small>}</td><td>{money(x.amount)}</td><td>{safeExternalUrl(x.receipt||"")?<a href={safeExternalUrl(x.receipt||"")!} target="_blank" rel="noopener noreferrer">Open receipt</a>:"Not supplied"}</td><td>{x.status==="posted"?"Posted":"Pending"}</td><td><button onClick={()=>start(x)}>Edit</button></td></tr>)}</tbody></table>{!visible.length&&<p className={styles.empty}>No matching sample expenses.</p>}</div></div>;
 }

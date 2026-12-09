@@ -1,72 +1,7 @@
 "use client";
-
-import { useState } from "react";
-import { Briefcase, FileText, Users } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { EmployeesPanel } from "./EmployeesPanel";
-import { JobDescriptionsPanel } from "../job-descriptions/JobDescriptionsPanel";
-import { RecruitmentPanel } from "../recruitment/RecruitmentPanel";
-import styles from "./page.module.css";
-
-type MainTab = "employees" | "job-descriptions" | "recruitment";
-
-const primaryBtnLabel: Record<MainTab, string> = {
-  employees: "+ Add Employee",
-  "job-descriptions": "+ New Job Description",
-  recruitment: "+ Create Job Opening",
-};
-
-export default function ManpowerPage() {
-  const [mainTab, setMainTab] = useState<MainTab>("employees");
-
-  return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Manpower &amp; JDs</h1>
-          <p className={styles.description}>
-            Manage employee records, job descriptions, and recruitment in one place.
-          </p>
-        </div>
-        <div className={styles.headerActions}>
-          <button type="button" className={styles.secondaryBtn} title="Not implemented yet">
-            Export
-          </button>
-          <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-            {primaryBtnLabel[mainTab]}
-          </button>
-        </div>
-      </div>
-
-      <div className={styles.mainTabs} role="tablist">
-        <button
-          type="button"
-          className={`${styles.mainTab} ${mainTab === "employees" ? styles.mainTabActive : ""}`}
-          onClick={() => setMainTab("employees")}
-        >
-          <Users size={15} aria-hidden="true" /> Employees
-        </button>
-        <button
-          type="button"
-          className={`${styles.mainTab} ${mainTab === "job-descriptions" ? styles.mainTabActive : ""}`}
-          onClick={() => setMainTab("job-descriptions")}
-        >
-          <FileText size={15} aria-hidden="true" /> Job Descriptions
-        </button>
-        <button
-          type="button"
-          className={`${styles.mainTab} ${mainTab === "recruitment" ? styles.mainTabActive : ""}`}
-          onClick={() => setMainTab("recruitment")}
-        >
-          <Briefcase size={15} aria-hidden="true" /> Recruitment
-        </button>
-      </div>
-
-      {mainTab === "employees" && <EmployeesPanel />}
-      {mainTab === "job-descriptions" && <JobDescriptionsPanel />}
-      {mainTab === "recruitment" && <RecruitmentPanel />}
-    </div>
-  );
-}
+import {DemoRegister,opts} from "@/components/data/DemoRegister";
+import {field,defaults,employment,useDepartmentOptions,duplicate} from "@/components/data/HrTools";
+import {useEmployees,useJobs,useCandidates,useOpenings,ids,names} from "@/lib/demo/hr";
+export default function Page(){const [rows,save]=useEmployees();const [jobs]=useJobs();const [candidates]=useCandidates();const [openings]=useOpenings();const departments=useDepartmentOptions(rows);
+const fields=[field("candidateId","Copy hired applicant (optional)",false,{options:candidates.filter(c=>c.stage==="Hired").map(c=>({value:c.id,label:c.name}))}),field("code","Employee ID",true),field("name","Fictional employee name",true),field("department","Primary department",true,{options:departments}),field("positions","Job positions",false,{multiple:true,options:jobs.map(j=>({value:j.id,label:j.title+" · "+j.department+(j.status==="archived"?" (archived)":"")}))}),field("employment","Employment type",true,{options:employment}),field("hire","Hire date",true,{type:"date"}),field("email","Demo work email",false,{type:"email"}),field("phone","Demo work phone"),field("status","Employment status",true,{options:opts(["active","on-leave","inactive"])}),...["vacation","sick","emergency"].map(k=>field(k,k+" leave balance (days, manual)",false,{type:"number",min:0}))];
+return <DemoRegister allowCards title="Employees" description="Personnel directory with multiple position assignments." addLabel="Add Employee" rows={rows} save={save} fields={fields} defaults={defaults(fields,{status:"active"})} filters={[{key:"department",label:"Department"},{key:"employment",label:"Employment type"},{key:"status",label:"Status"}]} transform={(x,key)=>{if(key!=="candidateId")return x;const c=candidates.find(c=>c.id===x.candidateId);const j=openings.find(j=>j.id===c?.openingId);return c&&j?{...x,name:c.name,department:j.department,employment:j.employment,positions:jobs.find(p=>p.title===j.title&&p.department===j.department)?.id||""}:x;}} validate={(x,all)=>duplicate(x,all,"code")?"Employee ID already exists.":x.candidateId&&!candidates.some(c=>c.id===x.candidateId&&c.stage==="Hired")?"Select a hired applicant.":x.candidateId&&all.some(y=>y.id!==x.id&&y.candidateId===x.candidateId)?"Applicant already linked to an employee.":ids(x.positions).some(id=>!jobs.some(j=>j.id===id))?"Select valid job positions.":undefined} quickFilters={[{value:"multiple",label:"Multiple positions",matches:x=>ids(x.positions).length>1}]} columns={[{label:"Employee / ID",render:x=><><strong>{x.name}</strong><small>{x.code}</small></>},{label:"Positions",render:x=>names(jobs,x.positions,"title")},{label:"Department",render:x=>x.department},{label:"Employment / hire",render:x=><>{x.employment}<small>{x.hire}</small></>},{label:"Work contact",render:x=><>{x.email||"—"}<small>{x.phone}</small></>},{label:"Status",render:x=>x.status},{label:"Entered leave balances",render:x=>"V: "+(x.vacation||"—")+" · S: "+(x.sick||"—")+" · E: "+(x.emergency||"—")}]} notice="Personnel records are separate from authentication. Leave balances are manual sample entries, not entitlements. No sensitive personal or salary information."/>;}

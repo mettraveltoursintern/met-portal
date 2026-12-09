@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Award,
-  Download,
-  Image as ImageIcon,
-  LayoutGrid,
-  Layers,
-  Palette,
-  TriangleAlert,
-  Type,
-} from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { DocumentLibrary } from "@/components/data/DocumentLibrary";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ColorSwatch } from "@/components/data/ColorSwatch";
 import { PendingAssetTile } from "@/components/data/PendingAssetTile";
@@ -24,22 +16,8 @@ import {
 import { companyBrandFixture } from "@/lib/fixtures/company-brand";
 import styles from "./page.module.css";
 
-const paletteSummary = companyBrandFixture.resourceCards.find(
-  (card) => card.variant === "palette",
-);
-
-const tints = ["tintPink", "tintTeal", "tintMint", "tintIce"] as const;
-
-const tabs = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "logo-guidelines", label: "Logo Guidelines", icon: ImageIcon },
-  { id: "color-palette", label: "Color Palette", icon: Palette },
-  { id: "typography", label: "Typography", icon: Type },
-  { id: "visual-elements", label: "Visual Elements", icon: Award },
-  { id: "brand-applications", label: "Brand Applications", icon: Layers },
-] as const;
-
-type Tab = (typeof tabs)[number]["id"];
+const tabs = ["Overview", "Colors", "Typography", "Logos", "Identity Items", "Asset Library"] as const;
+type Tab = (typeof tabs)[number];
 
 export default function BrandGuidelinesPage() {
   const [tab, setTab] = useState<Tab>("overview");
@@ -56,10 +34,7 @@ export default function BrandGuidelinesPage() {
             avatar for consistent and professional use.
           </p>
         </div>
-        <button type="button" className={styles.primaryBtn} title="Not implemented yet">
-          <Download size={15} aria-hidden="true" />
-          Download Brand Kit
-        </button>
+        <button type="button" className={styles.primaryBtn} onClick={()=>setTab("Asset Library")}>Manage brand assets</button>
       </div>
 
       <div className={styles.tabs} role="tablist">
@@ -81,15 +56,12 @@ export default function BrandGuidelinesPage() {
         })}
       </div>
 
-      {tab === "overview" && (
-        <section className={styles.section}>
-          <h2 className={styles.heading}>MET Travel &amp; Tours</h2>
-          <p className={styles.lead}>
-            A full-service travel agency and consultancy that delivers personalized travel, visa,
-            and aviation-related solutions with professionalism, reliability, and global reach.
-          </p>
+      {tab === "Asset Library" && <DocumentLibrary initialModule="Services & Brand"/>}
 
-          {paletteSummary && (
+      {tab === "Overview" && (
+        <div className={styles.section}>
+          <div className={styles.card}>
+            <p className={styles.sectionLabel}>Brand Identity</p>
             <p className={styles.body}>
               <strong>{paletteSummary.title}:</strong> {paletteSummary.description}
             </p>

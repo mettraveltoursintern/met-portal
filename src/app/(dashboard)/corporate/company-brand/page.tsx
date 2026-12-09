@@ -1,59 +1,9 @@
-import { Eye, Target } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
-import { Badge } from "@/components/ui/Badge";
-import { companyBrandFixture as data } from "@/lib/fixtures/company-brand";
-import styles from "./page.module.css";
-
-const vision =
-  "To be the leading travel agency in the Philippines known for personalized service, data-informed planning, and world-class travel experiences.";
-const mission =
-  "MET Travel & Tours Corp. (METTT) — executing strategy and achieving growth across domestic and international travel, immigration consultancy, aviation immersion, and corporate travel management.";
-
-export default function CompanyBrandPage() {
-  return (
-    <div className={styles.page}>
-      <Breadcrumb />
-
-      <section className={styles.intro}>
-        <p className={styles.eyebrow}>
-          <span className={styles.eyebrowDot} aria-hidden="true" />
-          MET Travel &amp; Tours Corp. (METTT)
-        </p>
-        <h1 className={styles.title}>Who We Are</h1>
-        <p className={styles.introBody}>{data.intro}</p>
-
-        <blockquote className={styles.tagline}>
-          <span className={styles.quoteMark} aria-hidden="true">
-            &ldquo;
-          </span>
-          {data.tagline}
-        </blockquote>
-
-        <div className={styles.badgeRow}>
-          {data.accreditationBadges.map((badge) => (
-            <Badge key={badge.label} tone={badge.tone}>
-              {badge.label}
-            </Badge>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.split}>
-        <div className={`${styles.splitCol} ${styles.splitColTeal}`}>
-          <span className={`${styles.splitIcon} ${styles.splitIconTeal}`} aria-hidden="true">
-            <Eye size={18} />
-          </span>
-          <h2 className={styles.sectionHeading}>Vision</h2>
-          <p className={styles.splitBody}>{vision}</p>
-        </div>
-        <div className={`${styles.splitCol} ${styles.splitColPink}`}>
-          <span className={`${styles.splitIcon} ${styles.splitIconPink}`} aria-hidden="true">
-            <Target size={18} />
-          </span>
-          <h2 className={styles.sectionHeading}>Mission</h2>
-          <p className={styles.splitBody}>{mission}</p>
-        </div>
-      </section>
-    </div>
-  );
-}
+"use client";
+import Link from "next/link";
+import {Breadcrumb} from "@/components/shell/Breadcrumb";
+import {ProfileEditor} from "@/components/data/ProfileEditor";
+import {DocumentLibrary} from "@/components/data/DocumentLibrary";
+import {field} from "@/components/data/HrTools";
+import {useCompanyProfile} from "@/lib/demo/corporate";
+import styles from "@/components/data/OperationalDraft.module.css";
+export default function Page(){const [rows,save]=useCompanyProfile();const row=rows[0];return <div className={styles.stack}><Breadcrumb/><div className={styles.header}><div><h1>Company &amp; Brand</h1><p>Corporate information and reference documents.</p></div><Link className={styles.button} href="/services/brand">Brand guidelines</Link></div>{row&&<ProfileEditor title="Company profile" row={row} save={x=>save([x])} fields={[field("name","Company name",true),field("tagline","Tagline"),field("description","Company introduction",true,{type:"textarea"}),field("vision","Vision",false,{type:"textarea"}),field("mission","Mission",false,{type:"textarea"}),field("promise","Brand promise",false,{type:"textarea"}),field("source","Public corporate profile URL",false,{type:"url"})]} notice="Browser-local review profile. Initial introduction and tagline are illustrative; missing mission and vision intentionally blank until MET confirms their official wording. See accreditation register for sample permits, not verified credentials."/>}<DocumentLibrary initialModule="Corporate"/></div>;}

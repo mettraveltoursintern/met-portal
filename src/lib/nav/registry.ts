@@ -45,6 +45,8 @@ export const navGroups: NavGroup[] = [
       { label: "Company Information", href: "/corporate/company-brand" },
       { label: "Organizational Structure", href: "/corporate/org-chart" },
       { label: "Accreditations & Permits", href: "/corporate/accreditations" },
+      { label: "Organizational Chart", href: "/corporate/org-chart" },
+      { label: "Document Library", href: "/corporate/documents" },
     ],
   },
   {
@@ -70,6 +72,7 @@ export const navGroups: NavGroup[] = [
     icon: "sourcing",
     links: [
       { label: "Procurement", href: "/sourcing/procurement" },
+      { label: "Cost & Pricing Calculator", href: "/sourcing/cost-calculator" },
       { label: "Vendors & Suppliers", href: "/sourcing/vendors" },
       { label: "Contracted Rates", href: "/sourcing/rates" },
       { label: "Upcoming Exhibitions", href: "/sourcing/exhibitions" },
@@ -79,7 +82,12 @@ export const navGroups: NavGroup[] = [
     label: "HR & Admin",
     icon: "hr",
     links: [
-      { label: "Manpower & JDs", href: "/hr/employees" },
+      { label: "Employees", href: "/hr/employees" },
+      { label: "Job Descriptions", href: "/hr/job-descriptions" },
+      { label: "Recruitment", href: "/hr/recruitment" },
+      { label: "Leave & Attendance", href: "/hr/attendance" },
+      { label: "Petty Cash & Liquidation", href: "/hr/petty-cash" },
+      { label: "Performance", href: "/hr/performance" },
       { label: "Training & Development", href: "/hr/training" },
       { label: "Inventory, Supplies & PRs", href: "/hr/inventory" },
       { label: "Leave & Attendance", href: "/hr/attendance" },
@@ -89,9 +97,12 @@ export const navGroups: NavGroup[] = [
     label: "Forms & Budgets",
     icon: "forms",
     links: [
+      { label: "Operations Overview & Handoffs", href: "/operations" },
       { label: "Forms", href: "/forms" },
       { label: "Quotation Builder (Draft)", href: "/quotation-draft" },
+      { label: "Booking & Proposal Forms", href: "/booking-documents" },
       { label: "Budgets", href: "/budgets" },
+      { label: "Operational Reports", href: "/operational-reports" },
     ],
   },
   {
@@ -107,7 +118,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Settings",
     icon: "settings",
-    links: [{ label: "Directory", href: "/settings" }],
+    links: [{ label: "Directory", href: "/settings" }, { label: "Department Master Records", href: "/settings/master-data" }],
   },
 ];
 

@@ -1,43 +1,21 @@
-import { Search, Bell, Settings } from "lucide-react";
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Search, Settings } from "lucide-react";
+import { navGroups } from "@/lib/nav/registry";
 import styles from "./Topbar.module.css";
 
-/**
- * Frontend-only milestone: search, notifications, and the profile menu
- * have no backend behind them yet. The icon buttons are left clickable
- * (not `disabled`) so the shell feels interactive during review, but
- * they are no-ops — see master brief section 8: "If a feature is not
- * implemented, label it clearly...". Wire these up once there's a
- * backend to serve real, authorized results.
- */
-export function Topbar() {
-  return (
-    <header className={styles.topbar}>
-      <div className={styles.search} title="Global search is not wired up yet">
-        <Search className="icon" size={16} aria-hidden="true" />
-        <span>Search or filter tabs…</span>
-      </div>
-
-      <div className={styles.actions}>
-        <button
-          type="button"
-          className={styles.iconButton}
-          aria-label="Notifications"
-          title="Not implemented yet"
-        >
-          <Bell size={18} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className={styles.iconButton}
-          aria-label="Settings"
-          title="Not implemented yet"
-        >
-          <Settings size={18} aria-hidden="true" />
-        </button>
-        <div className={styles.avatar} aria-label="Signed-in user placeholder">
-          JD
-        </div>
-      </div>
-    </header>
-  );
+const destinations=navGroups.flatMap(group=>group.links.map(link=>({...link,group:group.label})));
+export function Topbar(){
+ const [query,setQuery]=useState("");
+ const [open,setOpen]=useState(false);
+ const term=query.trim().toLowerCase();
+ const matches=term?destinations.filter(x=>(x.label+" "+x.group).toLowerCase().includes(term)).slice(0,8):[];
+ return <header className={styles.topbar}>
+  <div className={styles.searchWrap} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false);}}>
+   <div className={styles.search}><Search size={16} aria-hidden="true"/><input aria-label="Search portal pages" placeholder="Search pages…" value={query} onFocus={()=>setOpen(true)} onChange={e=>{setQuery(e.target.value);setOpen(true);}} onKeyDown={e=>{if(e.key==="Escape")setOpen(false);}}/></div>
+   {open&&term&&<div className={styles.results}>{matches.length?matches.map(x=><Link key={x.href} href={x.href} onClick={()=>{setQuery("");setOpen(false);}}><strong>{x.label}</strong><small>{x.group}</small></Link>):<p>No matching pages.</p>}</div>}
+  </div>
+  <div className={styles.actions}><span className={styles.reviewLabel}>Review mode</span><Link className={styles.iconButton} href="/settings" aria-label="Settings"><Settings size={18} aria-hidden="true"/></Link><div className={styles.avatar} aria-label="Demo user, not authenticated">JD</div></div>
+ </header>;
 }
