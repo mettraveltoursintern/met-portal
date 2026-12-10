@@ -1,7 +1,8 @@
 "use client";
 import {createContext,useContext,useState,type ReactNode} from "react";
-import {List,LayoutGrid,ChevronDown} from "lucide-react";
+import {List,LayoutGrid} from "lucide-react";
 import {SearchInput} from "@/components/ui/SearchInput";
+import {Select} from "@/components/ui/Select";
 import styles from "./Toolbar.module.css";
 
 export interface ToolbarFilter{key:string;label:string;value:string;onChange:(value:string)=>void;options:{value:string;label:string}[]}
@@ -21,16 +22,10 @@ export function ToolbarMenuButton({id,label,icon,menu}:{id:string;label:string;i
 }
 
 function FilterDropdown({filter}:{filter:ToolbarFilter}){
- const {openKey,setOpenKey}=useContext(DropdownContext);
- const open=openKey===filter.key;
- const current=filter.options.find(o=>o.value===filter.value)?.label||filter.label;
- return <div className={styles.filterWrap} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpenKey(null);}}>
-  <button type="button" className={styles.filterTrigger} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpenKey(open?null:filter.key)}>
-   <span>{current}</span><ChevronDown size={14} aria-hidden="true"/>
-  </button>
-  {open&&<ul className={styles.sortMenu} role="listbox" aria-label={filter.label}>
-   {filter.options.map(o=><li key={o.value}><button type="button" role="option" aria-selected={filter.value===o.value} className={filter.value===o.value?styles.sortItemActive:styles.sortItem} onClick={()=>{filter.onChange(o.value);setOpenKey(null);}}>{o.label}</button></li>)}
-  </ul>}
+ return <div className={styles.filterWrap}>
+  <Select aria-label={filter.label} value={filter.value} onChange={e=>filter.onChange(e.target.value)}>
+   {filter.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
+  </Select>
  </div>;
 }
 
