@@ -19,6 +19,7 @@ body {
   color: #1a1b25;
   background: #ffffff;
   font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -66,6 +67,7 @@ figcaption,
 small,
 blockquote {
   font-family: var(--font-secondary);
+  font-variant-numeric: lining-nums;
 }
 
 h1,

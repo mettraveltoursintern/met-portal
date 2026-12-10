@@ -65,7 +65,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -104,7 +104,7 @@
 }
 
 .tab.isActive {
-  color: #c52666;
+  color: #ed3c82;
   border-bottom-color: #ed3c82;
   font-weight: 600;
 }
@@ -177,7 +177,7 @@
 }
 
 .snapshotAbsent {
-  color: #c52666;
+  color: #ed3c82;
 }
 
 .snapshotStat:nth-child(1) {
@@ -185,7 +185,7 @@
 }
 
 .snapshotStat:nth-child(2) {
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .snapshotStat:nth-child(3) {
@@ -246,8 +246,8 @@
 }
 
 .titleIconPink {
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 .chartTotal {
@@ -342,7 +342,7 @@
 }
 
 .pendingAmount {
-  color: #a82c00;
+  color: #ed3c82;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -406,8 +406,8 @@
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-size: 12px;
   font-weight: 700;
   flex: none;
@@ -451,8 +451,8 @@
 
 .approveBtn {
   border: 1px solid transparent;
-  background: #d1fab3;
-  color: #217005;
+  background: #c6fce8;
+  color: #0dbab4;
 }
 
 .rejectBtn {

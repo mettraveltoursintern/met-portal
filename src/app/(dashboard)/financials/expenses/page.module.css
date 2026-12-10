@@ -48,7 +48,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -121,7 +121,7 @@
 }
 
 .pendingAmount {
-  color: #a82c00;
+  color: #ed3c82;
   font-weight: 600;
 }
 
@@ -197,7 +197,7 @@
 .amountPending {
   font-size: 13.5px;
   font-weight: 600;
-  color: #a82c00;
+  color: #ed3c82;
   flex: none;
 }
 

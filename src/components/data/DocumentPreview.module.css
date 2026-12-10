@@ -12,8 +12,8 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 8px;
-  background: linear-gradient(135deg, #fceaf1, #e7fffe);
-  color: #c52666;
+  background: linear-gradient(135deg, rgba(237, 60, 130, 0.1), #e7fffe);
+  color: #ed3c82;
   display: grid;
   place-items: center;
 }

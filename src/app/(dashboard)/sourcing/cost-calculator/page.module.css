@@ -21,8 +21,8 @@
 .summary td:nth-child(n+2){white-space:nowrap}
 .total{font-weight:600;background:var(--surface-muted)}
 .good,.warning{padding:9px 12px;border-left:3px solid;font-size:13px;line-height:1.5}
-.good{border-color:var(--brand-aqua-teal,#0DBAB4);background:#e7fffe;color:#145b57}
-.warning{border-color:var(--brand-action,#ED3C82);background:#fff4f7;color:#84224b}
+.good{border-color:var(--brand-aqua-teal,#0DBAB4);background:#e7fffe;color:#0dbab4}
+.warning{border-color:var(--brand-action,#ED3C82);background:#e7fffe;color:#ed3c82}
 .highlight{font-weight:600;color:var(--brand-action)}
 .disclosure{border-top:1px solid var(--border);padding:10px 0}
 .disclosure>summary{cursor:pointer;font-weight:600;font-size:14px;margin-bottom:10px}
@@ -57,12 +57,12 @@
 .sourceFields{display:grid;gap:8px;min-width:0}
 .lines td .rowField input,.lines td .rowField select{margin:0}
 
-.libraryFields input[aria-invalid="true"]{border-color:#b42343;outline:1px solid #b42343}.fieldError{color:#b42343;font-size:12px;font-weight:500;line-height:1.4}.libraryFields input{scroll-margin-top:90px}
+.libraryFields input[aria-invalid="true"]{border-color:#ed3c82;outline:1px solid #ed3c82}.fieldError{color:#ed3c82;font-size:12px;font-weight:500;line-height:1.4}.libraryFields input{scroll-margin-top:90px}
 
 /* Compact costing editor, scoped to this route. */
 .detailGroup,.pricingOverview,.finalSummary{min-width:0;display:grid;gap:12px;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px}
 .detailGroup h3{font-size:14px}.detailGroup .details{align-items:start}
-.detailGroup input[aria-invalid="true"],.compactTable input[aria-invalid="true"]{border-color:#b42343;outline:1px solid #b42343}
+.detailGroup input[aria-invalid="true"],.compactTable input[aria-invalid="true"]{border-color:#ed3c82;outline:1px solid #ed3c82}
 .pricingOverview h2,.finalSummary h2{font-size:var(--text-subheading)}
 .metricGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .metricCard{display:grid;gap:5px;min-width:0;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}
@@ -98,7 +98,7 @@
 .compactTable .iconButton{width:28px;min-width:28px;height:30px;padding:4px;border:0;color:var(--text-secondary);background:transparent}
 .compactTable .iconButton:hover{color:var(--brand-action);background:var(--surface-muted)}
 .compactTable .sellingCell{font-weight:600;font-variant-numeric:tabular-nums;padding-top:30px}
-.compactTable td .fieldError,.compactTable td .advisory{color:#b42343;white-space:normal}
+.compactTable td .fieldError,.compactTable td .advisory{color:#ed3c82;white-space:normal}
 .expandedRow td{background:var(--surface-muted);padding:14px 18px}
 .expandedFields{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
 .expandedRow p{margin:8px 0}

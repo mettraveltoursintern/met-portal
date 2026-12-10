@@ -49,7 +49,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -98,8 +98,8 @@
 }
 
 .viewBtnActive {
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 .tableWrap {

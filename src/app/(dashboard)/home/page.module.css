@@ -42,7 +42,7 @@
     radial-gradient(at 8% 92%, #faaab5 0, transparent 42%),
     radial-gradient(at 24% 78%, #ed3c82 0, transparent 46%),
     radial-gradient(at 18% 50%, #0dbab4 0, transparent 40%),
-    radial-gradient(at 48% 70%, #c52666 0, transparent 44%),
+    radial-gradient(at 48% 70%, #ed3c82 0, transparent 44%),
     radial-gradient(at 64% 34%, #ed3c82 0, transparent 42%),
     radial-gradient(at 84% 16%, #0dbab4 0, transparent 38%),
     radial-gradient(at 94% 56%, #faaab5 0, transparent 44%),
@@ -101,7 +101,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 24px 0 24px clamp(8px, 3vw, 40px);
+  padding: 24px 0 clamp(48px, 18vh, 200px) clamp(8px, 3vw, 40px);
 }
 
 /* Hero title, deliberately larger and heavier than the standard

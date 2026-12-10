@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  color: #c52666;
+  color: #ed3c82;
 }
 
 .badge {
@@ -74,7 +74,7 @@
 /* ---- thumbnail tints per variant (abstract, not real brand assets) ---- */
 
 .promise {
-  background: linear-gradient(135deg, #fceaf1, #faaab5);
+  background: linear-gradient(135deg, rgba(237, 60, 130, 0.1), #faaab5);
 }
 
 .palette {

@@ -49,7 +49,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -85,7 +85,7 @@
 }
 
 .tab.isActive {
-  color: #c52666;
+  color: #ed3c82;
   border-bottom-color: #ed3c82;
   font-weight: 600;
 }
@@ -126,8 +126,8 @@
 }
 
 .viewBtnActive {
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 .content {
@@ -201,7 +201,7 @@
 }
 
 .rowSelected td {
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .titleCell {
@@ -371,8 +371,8 @@
 
 .pageBtnActive {
   border-color: #ed3c82;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-weight: 700;
 }
 
@@ -483,7 +483,7 @@
   border-radius: 6px;
   background: #ffffff;
   padding: 4px 8px;
-  color: #c52666;
+  color: #ed3c82;
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -516,7 +516,7 @@
 }
 
 .panelPrimaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .panelSecondaryBtn {
@@ -531,8 +531,8 @@
 
 .panelDangerBtn {
   border: 1px solid transparent;
-  background: #fde2d6;
-  color: #a82c00;
+  background: #faaab5;
+  color: #ed3c82;
 }
 
 .panelDangerBtn:hover {

@@ -43,7 +43,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .section {
@@ -163,7 +163,7 @@
 
 .banner svg {
   flex: none;
-  color: #a82c00;
+  color: #ed3c82;
   margin-top: 2px;
 }
 

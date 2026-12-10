@@ -8,7 +8,7 @@
 .viewBtnActive{background:var(--brand-action) !important;color:#fff !important}
 .viewBtnActive:hover{color:#fff !important}
 .primary{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--brand-action) !important;border-radius:var(--radius-sm);background:var(--brand-action) !important;color:#fff !important;padding:0 14px !important;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-.primary:hover{background:#a91f57 !important}
+.primary:hover{background:#ed3c82 !important}
 .sortWrap{position:relative}
 .iconBtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:38px !important;height:38px !important;border:1px solid var(--border-control) !important;border-radius:var(--radius-sm);background:var(--bg) !important;color:var(--text) !important;padding:0 !important;cursor:pointer}
 .iconBtn:hover{background:var(--surface-muted) !important}

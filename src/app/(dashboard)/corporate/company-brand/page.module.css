@@ -65,7 +65,7 @@
   margin: 0 0 24px;
   padding: 18px 24px 18px 52px;
   border-radius: 10px;
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
   font-size: 20px;
   font-weight: 600;
   font-style: italic;
@@ -129,7 +129,7 @@
 }
 
 .splitIconPink {
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
   color: #ed3c82;
 }
 

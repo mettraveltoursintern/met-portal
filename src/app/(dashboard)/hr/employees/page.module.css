@@ -49,7 +49,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -92,7 +92,7 @@
 
 .mainTabActive {
   background: #ffffff;
-  color: #c52666;
+  color: #ed3c82;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(17, 20, 28, 0.08);
 }
@@ -120,7 +120,7 @@
 }
 
 .tab.isActive {
-  color: #c52666;
+  color: #ed3c82;
   border-bottom-color: #ed3c82;
   font-weight: 600;
 }
@@ -161,8 +161,8 @@
 }
 
 .viewBtnActive {
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 .content {
@@ -236,7 +236,7 @@
 }
 
 .rowSelected td {
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .nameCell {
@@ -252,8 +252,8 @@
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-size: 12px;
   font-weight: 700;
   flex: none;
@@ -309,7 +309,7 @@
 
 .cardSelected {
   border-color: #ed3c82;
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .cardAvatar {
@@ -318,8 +318,8 @@
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-size: 16px;
   font-weight: 700;
   margin-bottom: 4px;
@@ -402,8 +402,8 @@
 
 .pageBtnActive {
   border-color: #ed3c82;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-weight: 700;
 }
 
@@ -458,8 +458,8 @@
   width: 56px;
   height: 56px;
   border-radius: 999px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-size: 20px;
   font-weight: 700;
   margin-bottom: 4px;
@@ -567,7 +567,7 @@
 }
 
 .panelPrimaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .panelSecondaryBtn {

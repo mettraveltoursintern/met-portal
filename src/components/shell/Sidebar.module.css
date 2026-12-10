@@ -146,7 +146,7 @@
 }
 
 .childLink.isActive {
-  color: #c52666;
+  color: #ed3c82;
   font-weight: 600;
 }
 
@@ -185,9 +185,9 @@
 
 .logoutButton:hover {
   background: rgba(17, 20, 28, 0.04);
-  color: #a82c00;
+  color: #ed3c82;
 }
 
 .logoutButton:hover .groupIcon {
-  color: #a82c00;
+  color: #ed3c82;
 }

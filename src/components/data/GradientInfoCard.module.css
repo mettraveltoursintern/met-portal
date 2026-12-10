@@ -8,11 +8,11 @@
 }
 
 .variantA {
-  background: linear-gradient(135deg, #ed3c82 0%, #c52666 100%);
+  background: linear-gradient(135deg, #ed3c82 0%, #ed3c82 100%);
 }
 
 .variantB {
-  background: linear-gradient(135deg, #c52666 0%, #0dbab4 100%);
+  background: linear-gradient(135deg, #ed3c82 0%, #0dbab4 100%);
 }
 
 .variantC {

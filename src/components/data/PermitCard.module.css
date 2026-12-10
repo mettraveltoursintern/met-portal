@@ -34,6 +34,7 @@
 .soon { --accent: var(--attention); }
 .expired { --accent: var(--brand-action); }
 .neutral { --accent: var(--text-muted); }
+.ok .status, .soon .status { color: var(--text); }
 
 .card { cursor: pointer; height: 100%; }
 .card:focus-visible { outline: none; box-shadow: var(--card-focus-ring); }
@@ -105,7 +106,7 @@
 }
 .ghost.ghost:hover, .ghostLink.ghostLink:hover { background: var(--surface-muted); }
 .primaryBtn.primaryBtn { background: var(--brand-action); border-color: var(--brand-action); color: #fff; }
-.primaryBtn.primaryBtn:hover { background: #a91f57; }
+.primaryBtn.primaryBtn:hover { background: #ed3c82; }
 
 @media (max-width: 640px) {
   .modalGrid { grid-template-columns: 1fr; gap: 18px; }

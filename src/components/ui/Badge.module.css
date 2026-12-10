@@ -13,19 +13,19 @@
 }
 
 .success {
-  background: #d1fab3;
+  background: #c6fce8;
   border-color: transparent;
-  color: #217005;
+  color: #0dbab4;
 }
 
 .info {
-  background: color-mix(in srgb, #0570de 12%, transparent);
+  background: color-mix(in srgb, #0dbab4 12%, transparent);
   border-color: transparent;
-  color: #0570de;
+  color: #0dbab4;
 }
 
 .attention {
-  background: #fde2d6;
+  background: #faaab5;
   border-color: transparent;
-  color: #a82c00;
+  color: #ed3c82;
 }

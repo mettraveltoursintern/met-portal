@@ -236,7 +236,7 @@
 }
 
 .editBtn.editBtn:hover {
-  background: #a91f57;
+  background: #ed3c82;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -265,5 +265,5 @@
   background: var(--text-muted);
 }
 
-.dotActive { color: var(--success); }
+.dotActive { color: var(--text); }
 .dotActive::before { background: var(--success); }

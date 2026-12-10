@@ -49,7 +49,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -121,8 +121,8 @@
   width: 56px;
   height: 56px;
   border-radius: 999px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-size: 20px;
   font-weight: 700;
   margin-bottom: 4px;
@@ -236,8 +236,8 @@
 }
 
 .viewBtnActive {
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 
@@ -286,7 +286,7 @@
 }
 
 .rowSelected td {
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .nameCell {
@@ -304,7 +304,7 @@
 }
 
 .nameCell:hover {
-  color: #c52666;
+  color: #ed3c82;
   text-decoration: underline;
 }
 
@@ -314,8 +314,8 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
@@ -354,7 +354,7 @@
 
 .cardSelected {
   border-color: #ed3c82;
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .cardAvatar {
@@ -363,8 +363,8 @@
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-size: 15px;
   font-weight: 700;
   margin-bottom: 4px;
@@ -383,7 +383,7 @@
 }
 
 .cardName:hover {
-  color: #c52666;
+  color: #ed3c82;
   text-decoration: underline;
 }
 

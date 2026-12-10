@@ -48,7 +48,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -84,7 +84,7 @@
 }
 
 .tab.isActive {
-  color: #c52666;
+  color: #ed3c82;
   border-bottom-color: #ed3c82;
   font-weight: 600;
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Search, Settings } from "lucide-react";
+import { Search } from "lucide-react";
 import { navGroups } from "@/lib/nav/registry";
 import styles from "./Topbar.module.css";
 
@@ -16,6 +16,6 @@ export function Topbar(){
    <div className={styles.search}><Search size={16} aria-hidden="true"/><input aria-label="Search portal pages" placeholder="Search pages…" value={query} onFocus={()=>setOpen(true)} onChange={e=>{setQuery(e.target.value);setOpen(true);}} onKeyDown={e=>{if(e.key==="Escape")setOpen(false);}}/></div>
    {open&&term&&<div className={styles.results}>{matches.length?matches.map(x=><Link key={x.href} href={x.href} onClick={()=>{setQuery("");setOpen(false);}}><strong>{x.label}</strong><small>{x.group}</small></Link>):<p>No matching pages.</p>}</div>}
   </div>
-  <div className={styles.actions}><span className={styles.reviewLabel}>Review mode</span><Link className={styles.iconButton} href="/settings" aria-label="Settings"><Settings size={18} aria-hidden="true"/></Link><div className={styles.avatar} aria-label="Demo user, not authenticated">JD</div></div>
+  <div className={styles.actions}><div className={styles.avatar} aria-label="Demo user, not authenticated">JD</div></div>
  </header>;
 }

@@ -34,7 +34,7 @@
     radial-gradient(at 6% 92%, #faaab5 0, transparent 42%),
     radial-gradient(at 26% 78%, #ed3c82 0, transparent 46%),
     radial-gradient(at 18% 55%, #0dbab4 0, transparent 38%),
-    radial-gradient(at 48% 70%, #c52666 0, transparent 44%),
+    radial-gradient(at 48% 70%, #ed3c82 0, transparent 44%),
     radial-gradient(at 62% 38%, #ed3c82 0, transparent 40%),
     radial-gradient(at 82% 20%, #0dbab4 0, transparent 36%),
     radial-gradient(at 92% 60%, #faaab5 0, transparent 44%),
@@ -237,7 +237,7 @@
 }
 
 .inlineLink:hover {
-  color: #c52666;
+  color: #ed3c82;
   text-decoration: underline;
 }
 
@@ -294,7 +294,7 @@
 
 .toggleBtn:hover {
   color: #ed3c82;
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .strengthLabel {
@@ -356,7 +356,7 @@
 }
 
 .submitBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .demoNote {

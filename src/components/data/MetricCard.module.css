@@ -17,18 +17,18 @@
 }
 
 .iconWrap.neutral {
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 .iconWrap.success {
-  background: #d1fab3;
-  color: #217005;
+  background: #c6fce8;
+  color: #0dbab4;
 }
 
 .iconWrap.attention {
-  background: #fde2d6;
-  color: #a82c00;
+  background: #faaab5;
+  color: #ed3c82;
 }
 
 .value {

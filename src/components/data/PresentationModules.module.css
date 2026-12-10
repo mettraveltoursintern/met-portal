@@ -13,7 +13,7 @@
 .page button,.button{border:1px solid var(--border-control);background:var(--bg);border-radius:var(--radius-sm);padding:9px 13px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.4;width:fit-content}
 .page button:hover,.button:hover{background:var(--surface-muted)}
 .page .primary{background:var(--brand-action);border-color:var(--brand-action);color:white}
-.page .primary:hover{background:#a91f57}
+.page .primary:hover{background:#ed3c82}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .formStack{display:grid;gap:16px;min-width:0}
 .formActions{justify-content:flex-end !important;border-top:1px solid var(--border);padding-top:14px}
@@ -30,7 +30,7 @@
 .tableWrap td strong{font-weight:600}
 .tableWrap input[type=checkbox]{accent-color:var(--brand-action);width:16px;height:16px}
 .tag{display:inline-block;padding:4px 7px;font-size:11px;font-weight:600;background:var(--surface-muted);border:1px solid var(--border);border-radius:5px;white-space:nowrap}
-.tag[data-tone=good]{background:#eef7e9;color:#217005;border-color:#d7ebce}
+.tag[data-tone=good]{background:#c6fce8;color:#0dbab4;border-color:#c6fce8}
 .empty{padding:24px;text-align:center;font-size:13px;color:var(--text-secondary)}
 .tableWrap progress{display:block;width:100px;height:6px;margin-top:7px;accent-color:var(--brand)}
 .barRow{display:grid;gap:7px;font-size:12px}

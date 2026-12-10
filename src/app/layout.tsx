@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Cinzel, Inter } from "next/font/google";
+import { Playfair_Display, Cinzel } from "next/font/google";
 import "./globals.css";
 
 // MET brand typography: Playfair Display (primary), Lovelace Text
-// (secondary — commercial; Inter
-// is the free stand-in), Cinzel (tertiary, campaigns/social/events).
+// (secondary — commercial, not
+// loaded; captions and supporting text use Cinzel by request).
 const playfair = Playfair_Display({
   variable: "--font-playfair",
-  subsets: ["latin"],
-});
-const inter = Inter({
-  variable: "--font-inter",
   subsets: ["latin"],
 });
 const cinzel = Cinzel({
@@ -25,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${playfair.variable} ${cinzel.variable} ${inter.variable}`}>
+    <html lang="en" className={`${playfair.variable} ${cinzel.variable} `}>
       <body>{children}</body>
     </html>
   );

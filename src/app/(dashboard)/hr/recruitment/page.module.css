@@ -48,7 +48,7 @@
 }
 
 .primaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 .secondaryBtn {
@@ -76,7 +76,7 @@
 
 .banner svg {
   flex: none;
-  color: #a82c00;
+  color: #ed3c82;
   margin-top: 2px;
 }
 
@@ -188,7 +188,7 @@
 
 .chipMore {
   font-size: 12px;
-  color: #c52666;
+  color: #ed3c82;
   font-weight: 500;
   padding: 2px 4px;
 }
@@ -219,7 +219,7 @@
 }
 
 .tab.isActive {
-  color: #c52666;
+  color: #ed3c82;
   border-bottom-color: #ed3c82;
   font-weight: 600;
 }
@@ -260,8 +260,8 @@
 }
 
 .viewBtnActive {
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 .content {
@@ -335,7 +335,7 @@
 }
 
 .rowSelected td {
-  background: #fceaf1;
+  background: rgba(237, 60, 130, 0.1);
 }
 
 .cardGrid {
@@ -370,8 +370,8 @@
   aspect-ratio: 16 / 9;
   display: grid;
   place-items: center;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
 }
 
 .cardBody {
@@ -474,8 +474,8 @@
 
 .pageBtnActive {
   border-color: #ed3c82;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   font-weight: 700;
 }
 
@@ -530,8 +530,8 @@
   width: 48px;
   height: 48px;
   border-radius: 8px;
-  background: #fceaf1;
-  color: #c52666;
+  background: rgba(237, 60, 130, 0.1);
+  color: #ed3c82;
   margin-bottom: 4px;
 }
 
@@ -605,7 +605,7 @@
 }
 
 .panelPrimaryBtn:hover {
-  background: #c52666;
+  background: #ed3c82;
 }
 
 @media (max-width: 1024px) {
