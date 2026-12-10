@@ -1,4 +1,5 @@
 "use client";
+import {Select} from "@/components/ui/Select";
 import { useState, type FormEvent } from "react";
 import { ImageUpload } from "./ImageUpload";
 import { Modal } from "@/components/ui/Modal";
@@ -59,7 +60,7 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
           </label>
           <label>
             Category
-            <select
+            <Select
               required
               value={newCategory ? NEW_CATEGORY : form.category}
               onChange={e => {
@@ -70,7 +71,7 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
               <option value="">Select category</option>
               {Array.from(new Set([...categories, form.category].filter(Boolean))).map(c => <option key={c} value={c}>{c}</option>)}
               <option value={NEW_CATEGORY}>+ New category…</option>
-            </select>
+            </Select>
             {newCategory && (
               <input value={form.category} required autoFocus maxLength={120} placeholder="Name the new category" onChange={e => change("category", e.target.value)} />
             )}

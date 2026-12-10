@@ -1,4 +1,4 @@
-import { Filter, ChevronDown } from "lucide-react";
+import { Select } from "./Select";
 import type { ReactNode } from "react";
 import styles from "./FilterSelect.module.css";
 
@@ -17,17 +17,10 @@ interface FilterSelectProps {
  */
 export function FilterSelect({ value, onChange, label, children }: FilterSelectProps) {
   return (
-    <label className={styles.filter}>
-      <Filter size={13} aria-hidden="true" className={styles.icon} />
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={styles.select}
-      >
+    <div className={styles.filter}>
+      <Select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
         {children}
-      </select>
-      <ChevronDown size={13} aria-hidden="true" className={styles.chevron} />
-    </label>
+      </Select>
+    </div>
   );
 }

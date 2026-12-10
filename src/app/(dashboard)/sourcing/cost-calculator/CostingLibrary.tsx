@@ -1,4 +1,5 @@
 "use client";
+import {Select} from "@/components/ui/Select";
 import {CURRENCY_LABELS} from "@/lib/form-options";
 import {useState} from "react";
 import {Trash2} from "lucide-react";
@@ -13,11 +14,11 @@ import {UnitBasisField} from "./UnitBasisField";
 export function SupplierSelect({vendors,category,value,onChange,disabled=false,manualLabel="Manual / unlisted supplier"}:{vendors:SupplierRecord[];category:CategoryId;value:string;onChange:(value:string)=>void;disabled?:boolean;manualLabel?:string}){
  const available=matchingSuppliers(vendors,category);
  const existing=vendors.find(v=>v.id===value);
- return <select aria-label="Supplier" value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}>
+ return <Select aria-label="Supplier" value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}>
   <option value="">{manualLabel}</option>
   {available.map(v=><option key={v.id} value={v.id}>{v.name||v.id}{v.status&&v.status!=="Active"?" · "+v.status:""}</option>)}
   {value&&!available.some(v=>v.id===value)&&<option value={value}>{existing?.name||"Previously linked supplier"} · existing reference</option>}
- </select>;
+ </Select>;
 }
 const categoryLabel=(id:CategoryId)=>CATEGORIES.find(c=>c.id===id)?.short||id;
 const fields=Object.keys(FIELD_LABELS) as FieldKind[];
@@ -36,7 +37,7 @@ function ItemEditor({value,onChange,vendors,validation=false,fieldPrefix="item-p
  const invalidMarkup=validation&&!!value.markup.trim()&&(!Number.isFinite(Number(value.markup))||Number(value.markup)<0||Number(value.markup)>1000);
  const hint=examples[value.category];
  return <div className={styles.libraryFields}>
-  <label>Category<select value={value.category} onChange={e=>patch({category:e.target.value as CategoryId,vendorId:"",unitBasis:""})}>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+  <label>Category<Select value={value.category} onChange={e=>patch({category:e.target.value as CategoryId,vendorId:"",unitBasis:""})}>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</Select></label>
   <label>Item / service *<input id={fieldPrefix+"-name"} aria-required="true" aria-invalid={missingName} aria-describedby={missingName?fieldPrefix+"-name-error":undefined} placeholder={"e.g. "+hint.description} value={value.description} onChange={e=>patch({description:e.target.value})}/>{missingName&&<small className={styles.fieldError} id={fieldPrefix+"-name-error"}>Enter an item or service name.</small>}</label>
   <label>Specifications<input placeholder={"e.g. "+hint.details} value={value.details} onChange={e=>patch({details:e.target.value})}/></label>
   <UnitBasisField key={value.category} category={value.category} value={value.unitBasis} onChange={unitBasis=>patch({unitBasis})}/>
@@ -103,7 +104,7 @@ export function CostingLibrary({entries,save,vendors,initialTemplate,onUseTempla
     {!entries.some(x=>x.kind===kind)&&<p className={base.muted}>No reusable entries yet.</p>}
     {fieldEdit?.kind===kind&&<Modal title={fieldEdit.id?"Edit value":"New value"} onClose={()=>setFieldEdit(null)} size="sm"><div className={base.stack}><label>{fieldEdit.id?"Edit value":"New value"}<input value={fieldEdit.value} placeholder={kind==="name"?"e.g. Cebu Group Tour":kind==="packageType"?"e.g. Educational tour":"e.g. Cebu, Philippines"} onChange={e=>setFieldEdit({...fieldEdit,value:e.target.value})}/></label><div className={`${base.actions} ${base.formActions}`}><button type="button" onClick={()=>setFieldEdit(null)}>Cancel</button><button type="button" className={base.primary} onClick={saveField}>Save entry</button></div></div></Modal>}
   </section>)}</div>:tab==="items"?<>
-   <div className={base.header}><label>Category<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All categories</option>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label><button type="button" className={base.primary} onClick={()=>startItem({...emptyPresetLine(filter==="all"?"flights":filter as CategoryId),kind:"item",id:""})}>+ Add item preset</button></div>
+   <div className={base.header}><label>Category<Select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All categories</option>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</Select></label><button type="button" className={base.primary} onClick={()=>startItem({...emptyPresetLine(filter==="all"?"flights":filter as CategoryId),kind:"item",id:""})}>+ Add item preset</button></div>
    {itemEdit&&<Modal title={itemEdit.id?"Edit item preset":"New item preset"} onClose={()=>setItemEdit(null)} size="lg"><div className={base.stack}><ItemEditor value={itemEdit} vendors={vendors} validation={itemAttempted} onChange={p=>{setItemSaveError("");setItemEdit({...p,id:itemEdit.id,kind:"item"});}}/>{itemSaveError&&<p className={styles.warning} role="alert">{itemSaveError}</p>}<div className={`${base.actions} ${base.formActions}`}><button type="button" onClick={()=>setItemEdit(null)}>Cancel</button><button type="button" className={base.primary} onClick={saveItem}>Save item preset</button></div></div></Modal>}
    {success&&<p role="status" className={styles.good}>{success}</p>}
    <div className={base.tableWrap}><table><thead><tr><th>Item / specifications</th><th>Category</th><th>Unit basis</th><th>Preferred supplier</th><th>Markup</th><th>Actions</th></tr></thead><tbody>{itemPresets.filter(x=>filter==="all"||x.category===filter).map(x=><tr key={x.id}><td><strong>{x.description}</strong><small>{x.details}</small></td><td>{categoryLabel(x.category)}</td><td>{x.unitBasis||"—"}</td><td>{vendors.find(v=>v.id===x.vendorId)?.name||"—"}</td><td>{x.markup?x.markup+"%":"Recommended"}</td><td><div className={base.actions}><button type="button" onClick={()=>confirmUse(()=>onUseItem(x))}>Use item</button><button type="button" onClick={()=>startItem({...x})}>Edit</button><button type="button" aria-label={"Delete "+x.description} onClick={()=>remove(x.id)}><Trash2 size={15}/></button></div></td></tr>)}</tbody></table>{!itemPresets.some(x=>filter==="all"||x.category===filter)&&<p className={base.empty}>No matching item presets.</p>}</div>
@@ -114,8 +115,8 @@ export function CostingLibrary({entries,save,vendors,initialTemplate,onUseTempla
     <label>Package name *<input id="template-package-name" aria-required="true" aria-invalid={templateAttempted&&!templateEdit.packageName.trim()} aria-describedby={templateAttempted&&!templateEdit.packageName.trim()?"template-package-name-error":undefined} placeholder="e.g. Cebu Group Tour" value={templateEdit.packageName} onChange={e=>patchTemplate({packageName:e.target.value})}/>{templateAttempted&&!templateEdit.packageName.trim()&&<small id="template-package-name-error" className={styles.fieldError}>Enter a package name.</small>}</label>
     <label>Package type<input placeholder="e.g. All-inclusive tour" value={templateEdit.packageType} onChange={e=>patchTemplate({packageType:e.target.value})}/></label>
     <label>Destination<input placeholder="e.g. Cebu, Philippines" value={templateEdit.destination} onChange={e=>patchTemplate({destination:e.target.value})}/></label>
-    <label>Currency<select value={templateEdit.currency} onChange={e=>patchTemplate({currency:e.target.value as "PHP"|"USD"})}><option value="PHP">{CURRENCY_LABELS.PHP}</option><option value="USD">{CURRENCY_LABELS.USD}</option></select></label>
-    <label>Add item preset<select value="" disabled={!itemPresets.length} onChange={e=>{const x=itemPresets.find(x=>x.id===e.target.value);if(x)patchTemplate({items:[...templateEdit.items,reusableLine(x)]});}}><option value="">Choose saved item…</option>{itemPresets.map(x=><option key={x.id} value={x.id}>{categoryLabel(x.category)} · {x.description}</option>)}</select></label>
+    <label>Currency<Select value={templateEdit.currency} onChange={e=>patchTemplate({currency:e.target.value as "PHP"|"USD"})}><option value="PHP">{CURRENCY_LABELS.PHP}</option><option value="USD">{CURRENCY_LABELS.USD}</option></Select></label>
+    <label>Add item preset<Select value="" disabled={!itemPresets.length} onChange={e=>{const x=itemPresets.find(x=>x.id===e.target.value);if(x)patchTemplate({items:[...templateEdit.items,reusableLine(x)]});}}><option value="">Choose saved item…</option>{itemPresets.map(x=><option key={x.id} value={x.id}>{categoryLabel(x.category)} · {x.description}</option>)}</Select></label>
    </div>
    {templateEdit.items.map((x,i)=><section className={styles.templateLine} key={i}><div className={base.header}><strong>Item {i+1} · {categoryLabel(x.category)}</strong><button type="button" aria-label={"Remove template item "+(i+1)} onClick={()=>patchTemplate({items:templateEdit.items.filter((_,j)=>j!==i)})}><Trash2 size={15}/></button></div><ItemEditor value={x} vendors={vendors} validation={templateAttempted} fieldPrefix={"template-item-"+i} onChange={p=>patchTemplate({items:templateEdit.items.map((v,j)=>i===j?p:v)})}/></section>)}
    {templateAttempted&&!templateEdit.items.length&&<p className={styles.fieldError}>Add at least one cost item.</p>}

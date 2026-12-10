@@ -1,5 +1,6 @@
 "use client";
 
+import {Select} from "@/components/ui/Select";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -89,7 +90,7 @@ export default function SignupPage() {
           <label className={shared.label} htmlFor="signup-department">
             Department
           </label>
-          <select
+          <Select
             id="signup-department"
             className={shared.select}
             value={department}
@@ -100,7 +101,7 @@ export default function SignupPage() {
                 {g.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className={shared.field}>
