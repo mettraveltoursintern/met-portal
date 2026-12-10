@@ -64,7 +64,7 @@ export function DocumentLibrary({initialModule}:{initialModule?:string}){
     </tbody></table></div>}
    </div>
   </div></Modal>}
- <p role="status" className={styles.muted}>{status}</p>
+ <p role="status" className={/saved|updated|restored|archived|deleted|created|added|copied|removed/i.test(status)?styles.muted:styles.msgError}>{status}</p>
  <CompactTabs label="Document status" value={tab} onChange={v=>setTab(v as typeof tab)} items={[{value:"active",label:"Active",count:rows.filter(x=>!x.archived).length},{value:"archived",label:"Archived",count:rows.filter(x=>x.archived).length},{value:"all",label:"All",count:rows.length}]}/>
  <Toolbar search={{value:query,onChange:setQuery,placeholder:"Search documents…"}} filters={[{key:"module",label:"Module",value:moduleFilter==="All modules"?"":moduleFilter,onChange:v=>setModuleFilter(v||"All modules"),options:[{value:"",label:"All modules"},...modules.map(m=>({value:m,label:m}))]}]} view={{value:view,onChange:setView}}/>
  {view==="cards"?<div className={styles.cardGroups}>{groups.map(g=><section key={g}><div className={styles.cardGroupHead}><h2 className={styles.cardGroupTitle}>{g}</h2><span className={styles.cardGroupCount}>{visible.filter(x=>x.module===g).length}</span></div><div className={`${styles.certGrid} ${styles.certGridCompact}`}>{visible.filter(x=>x.module===g).map(x=><div key={x.id}>{card(x)}</div>)}</div></section>)}{!visible.length&&<p className={styles.empty}>No matching document references.</p>}</div>

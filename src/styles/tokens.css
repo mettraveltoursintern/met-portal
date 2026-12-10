@@ -39,6 +39,9 @@
   --success-soft: #c6fce8;
   --success: #0dbab4;
   --info: #0dbab4;
+  --danger: #d92d20;
+  --danger-soft: #fef3f2;
+  --danger-ring: 0 0 0 3px rgba(217, 45, 32, 0.16);
   --attention-soft: #faaab5;
   --attention: #faaab5;
 

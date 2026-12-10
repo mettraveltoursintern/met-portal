@@ -105,3 +105,5 @@
 .hqMapWrap::before{width:56%;height:48%;left:4%;bottom:-5%;background:rgba(237,60,130,.32)}
 .hqMapWrap::after{width:46%;height:42%;right:3%;top:-2%;background:rgba(13,186,180,.24)}
 .hqMap{position:relative;box-shadow:0 12px 32px rgba(17,20,28,.12)}
+
+.msgError{font-size:13px;line-height:1.5;color:var(--danger)}

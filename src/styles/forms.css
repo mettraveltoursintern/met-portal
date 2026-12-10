@@ -50,8 +50,13 @@
 }
 
 :where(input, select, textarea)[aria-invalid="true"] {
-  border-color: var(--brand);
-  box-shadow: var(--control-ring);
+  border-color: var(--danger);
+  box-shadow: var(--danger-ring);
+}
+
+:where(input, select, textarea)[aria-invalid="true"]:focus {
+  border-color: var(--danger);
+  box-shadow: var(--danger-ring);
 }
 
 :where(input, select, textarea):disabled {

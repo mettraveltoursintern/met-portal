@@ -16,4 +16,4 @@
 .trash.trash { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; }
 .trash.trash:hover { background: var(--surface-muted); color: #ed3c82; }
 .help { font-family: var(--font-secondary); font-size: 12px; color: var(--text-secondary); }
-.error { font-family: var(--font-secondary); font-size: 12px; color: #ed3c82; }
+.error { font-family: var(--font-secondary); font-size: 12px; color: var(--danger); }
