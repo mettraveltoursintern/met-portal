@@ -72,7 +72,9 @@ export function Select({
     if (!r) return;
     const need = Math.min(300, options.length * 48 + 16);
     const up = window.innerHeight - r.bottom < need + 12 && r.top > window.innerHeight - r.bottom;
-    setPos({ left: r.left, top: up ? r.top - 6 : r.bottom + 6, width: Math.max(r.width, 200), up });
+    const width = Math.min(Math.max(r.width, 260), 460, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
+    setPos({ left, top: up ? r.top - 6 : r.bottom + 6, width, up });
   }
 
   function show() {
@@ -141,7 +143,7 @@ export function Select({
         ref={trigger}
         id={id}
         type="button"
-        title={title}
+        title={title ?? (selected && selected.label.length > 28 ? selected.label : undefined)}
         disabled={disabled}
         className={styles.trigger}
         role="combobox"
@@ -182,7 +184,22 @@ export function Select({
               onPointerEnter={() => setActive(i)}
               onClick={() => pick(o)}
             >
-              {o.label || "—"}
+              {(() => {
+                // "Name · detail · detail" → bold name over a quiet detail line.
+                const [head, ...rest] = o.label.split(" · ");
+                return (
+                  <>
+                    <span className={styles.itemTitle}>{head || "—"}</span>
+                    {rest.length > 0 && (
+                      <span className={styles.itemSub}>
+                        {rest.map((seg, k) => (
+                          <span key={k} className={styles.seg}>{seg}{k < rest.length - 1 ? " ·" : ""} </span>
+                        ))}
+                      </span>
+                    )}
+                  </>
+                );
+              })()}
             </li>
           ))}
         </ul>,
