@@ -107,3 +107,22 @@
 .hqMap{position:relative;box-shadow:0 12px 32px rgba(17,20,28,.12)}
 
 .msgError{font-size:13px;line-height:1.5;color:var(--danger)}
+
+/* Record tables: essential columns, clickable rows. */
+.recordWrap{overflow-x:auto}
+.recordTable{width:100%;border-collapse:collapse;table-layout:auto}
+.recordTable th,.recordTable td{padding:14px 16px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--border)}
+.recordTable tr:last-child td{border-bottom:0}
+.recordTable td{font-size:14px;line-height:1.45;color:var(--text)}
+.recordTable td small{margin-top:3px;font-size:12px;color:var(--text-secondary)}
+.recordTable .colMain{width:36%;min-width:240px}
+.recordTable .colActions{width:1%;white-space:nowrap;text-align:right}
+.recordTable .colActions .actions{justify-content:flex-end}
+.clickRow{cursor:pointer;transition:background .15s ease}
+.clickRow:hover{background:var(--surface-muted)}
+.recordTable .linkCell{color:var(--text) !important;font-weight:700 !important;font-size:14px;line-height:1.4;text-align:left !important}
+.recordTable .linkCell small{font-weight:400}
+.clickRow:hover .linkCell{color:var(--brand) !important}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:760px){.recordTable th:not(.colMain):not(.colActions),.recordTable td:not(.colMain):not(.colActions){display:none}.recordTable .colMain{width:auto;min-width:0}}
+.recordTable td:not(.colMain){max-width:320px;min-width:110px}.recordTable td .actions{flex-wrap:nowrap}.nb{white-space:nowrap}

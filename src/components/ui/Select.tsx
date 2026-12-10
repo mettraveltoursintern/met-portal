@@ -135,7 +135,8 @@ export function Select({
     }
   }
 
-  const placeholder = selected !== undefined && selected.value === "";
+  // An empty-value option is a placeholder ("Select…") unless it is a filter default ("All …").
+  const placeholder = selected !== undefined && selected.value === "" && !/^all\b/i.test(selected.label);
 
   return (
     <div className={`${styles.wrap} ${className || ""}`}>

@@ -244,3 +244,11 @@
     font-size: 16px; /* prevents iOS zoom-on-focus */
   }
 }
+
+/* ---- Empty vs filled -------------------------------------------------
+   Placeholders and empty pickers read grey; entered values use full text
+   colour. Date/time inputs are tagged data-empty by <FieldStateSync />. */
+:where(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+:where(input, textarea):not(:placeholder-shown, [type="date"], [type="time"], [type="month"], [type="datetime-local"]) { color: var(--text); }
+:where(input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"])[data-empty="true"] { color: var(--text-muted); }
+:where(input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"])[data-empty="false"] { color: var(--text); }

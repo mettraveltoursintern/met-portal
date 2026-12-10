@@ -30,7 +30,7 @@
 .trigger.trigger:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.placeholder { color: var(--text); }
+.placeholder { color: var(--text-muted); }
 .chevron { flex: none; color: var(--text); transition: transform 0.15s ease; }
 .chevronOpen { transform: rotate(180deg); }
 

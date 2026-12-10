@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Cinzel } from "next/font/google";
 import "./globals.css";
+import { FieldStateSync } from "@/components/ui/FieldStateSync";
 
 // MET brand typography: Playfair Display (primary), Lovelace Text
 // (secondary — commercial, not
@@ -22,7 +23,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${playfair.variable} ${cinzel.variable} `}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <FieldStateSync />
+      </body>
     </html>
   );
 }
