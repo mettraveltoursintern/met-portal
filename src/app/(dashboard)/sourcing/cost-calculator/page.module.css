@@ -14,7 +14,7 @@
 .lines th:nth-child(9){width:130px}
 .lines th:nth-child(10){width:60px}
 .lines td:first-child,.lines td:nth-child(2){white-space:normal}
-.lines td input,.lines td select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:6px 8px;font-size:13px;margin:0 0 6px}
+.lines td input,.lines td select{min-height:34px;display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:0 28px 0 8px;font-size:13px;margin:0 0 6px}
 .lines td input:last-child,.lines td select:last-child{margin-bottom:0}
 .lines td small{white-space:normal;overflow-wrap:anywhere}
 .lines td:nth-child(n+3),.summary td:nth-child(n+2){font-variant-numeric:tabular-nums}
@@ -92,7 +92,7 @@
 .compactTable th{font-size:10px;line-height:1.3;text-transform:uppercase;color:var(--text-secondary);background:var(--surface-muted);padding:8px 10px;text-align:left;white-space:normal}
 .compactTable td{padding:10px;vertical-align:top;border-top:1px solid var(--border);min-width:0;overflow-wrap:anywhere}
 .compactTable th:nth-child(1){width:31%}.compactTable th:nth-child(2){width:13%}.compactTable th:nth-child(3){width:16%}.compactTable th:nth-child(4){width:14%}.compactTable th:nth-child(5){width:20%}.compactTable th:nth-child(6){width:6%}
-.compactTable td label{font-size:11px;line-height:1.3;gap:4px}.compactTable td input,.compactTable td select{padding:6px 8px;font-size:13px}
+.compactTable td label{font-size:11px;line-height:1.3;gap:4px}.compactTable td input,.compactTable td select{min-height:34px;padding:0 8px;font-size:13px}.compactTable td select,.lines td select{padding-right:28px}
 .compactTable td small{display:block;font-size:11px;color:var(--text-secondary);line-height:1.4;margin-top:4px}
 .itemName{display:flex;align-items:center;gap:5px;min-width:0}.itemName label{flex:1;min-width:0}
 .compactTable .iconButton{width:28px;min-width:28px;height:30px;padding:4px;border:0;color:var(--text-secondary);background:transparent}

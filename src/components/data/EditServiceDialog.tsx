@@ -22,8 +22,11 @@ interface EditServiceDialogProps {
   onSave: (values: ServiceFormValues) => void;
 }
 
+const NEW_CATEGORY = "__new__";
+
 export function EditServiceDialog({ isNew, initial, categories, message, onCancel, onSave }: EditServiceDialogProps) {
   const [form, setForm] = useState(initial);
+  const [newCategory, setNewCategory] = useState(false);
 
   function change<K extends keyof ServiceFormValues>(key: K, value: ServiceFormValues[K]) {
     setForm(old => ({ ...old, [key]: value }));
@@ -56,8 +59,21 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
           </label>
           <label>
             Category
-            <input list="service-categories" value={form.category} required maxLength={120} onChange={e => change("category", e.target.value)} />
-            <datalist id="service-categories">{categories.map(c => <option key={c} value={c} />)}</datalist>
+            <select
+              required
+              value={newCategory ? NEW_CATEGORY : form.category}
+              onChange={e => {
+                if (e.target.value === NEW_CATEGORY) { setNewCategory(true); change("category", ""); }
+                else { setNewCategory(false); change("category", e.target.value); }
+              }}
+            >
+              <option value="">Select category</option>
+              {Array.from(new Set([...categories, form.category].filter(Boolean))).map(c => <option key={c} value={c}>{c}</option>)}
+              <option value={NEW_CATEGORY}>+ New category…</option>
+            </select>
+            {newCategory && (
+              <input value={form.category} required autoFocus maxLength={120} placeholder="Name the new category" onChange={e => change("category", e.target.value)} />
+            )}
           </label>
           <label>
             Public profile PDF URL

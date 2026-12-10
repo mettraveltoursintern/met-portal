@@ -1,4 +1,5 @@
 "use client";
+import {CURRENCY_LABELS} from "@/lib/form-options";
 import {useState} from "react";
 import {Trash2} from "lucide-react";
 import {CompactTabs} from "@/components/data/CompactNavigation";
@@ -113,7 +114,7 @@ export function CostingLibrary({entries,save,vendors,initialTemplate,onUseTempla
     <label>Package name *<input id="template-package-name" aria-required="true" aria-invalid={templateAttempted&&!templateEdit.packageName.trim()} aria-describedby={templateAttempted&&!templateEdit.packageName.trim()?"template-package-name-error":undefined} placeholder="e.g. Cebu Group Tour" value={templateEdit.packageName} onChange={e=>patchTemplate({packageName:e.target.value})}/>{templateAttempted&&!templateEdit.packageName.trim()&&<small id="template-package-name-error" className={styles.fieldError}>Enter a package name.</small>}</label>
     <label>Package type<input placeholder="e.g. All-inclusive tour" value={templateEdit.packageType} onChange={e=>patchTemplate({packageType:e.target.value})}/></label>
     <label>Destination<input placeholder="e.g. Cebu, Philippines" value={templateEdit.destination} onChange={e=>patchTemplate({destination:e.target.value})}/></label>
-    <label>Currency<select value={templateEdit.currency} onChange={e=>patchTemplate({currency:e.target.value as "PHP"|"USD"})}><option>PHP</option><option>USD</option></select></label>
+    <label>Currency<select value={templateEdit.currency} onChange={e=>patchTemplate({currency:e.target.value as "PHP"|"USD"})}><option value="PHP">{CURRENCY_LABELS.PHP}</option><option value="USD">{CURRENCY_LABELS.USD}</option></select></label>
     <label>Add item preset<select value="" disabled={!itemPresets.length} onChange={e=>{const x=itemPresets.find(x=>x.id===e.target.value);if(x)patchTemplate({items:[...templateEdit.items,reusableLine(x)]});}}><option value="">Choose saved item…</option>{itemPresets.map(x=><option key={x.id} value={x.id}>{categoryLabel(x.category)} · {x.description}</option>)}</select></label>
    </div>
    {templateEdit.items.map((x,i)=><section className={styles.templateLine} key={i}><div className={base.header}><strong>Item {i+1} · {categoryLabel(x.category)}</strong><button type="button" aria-label={"Remove template item "+(i+1)} onClick={()=>patchTemplate({items:templateEdit.items.filter((_,j)=>j!==i)})}><Trash2 size={15}/></button></div><ItemEditor value={x} vendors={vendors} validation={templateAttempted} fieldPrefix={"template-item-"+i} onChange={p=>patchTemplate({items:templateEdit.items.map((v,j)=>i===j?p:v)})}/></section>)}

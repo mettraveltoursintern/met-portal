@@ -250,28 +250,11 @@
 .input,
 .select {
   width: 100%;
-  height: 42px;
-  padding: 0 14px;
-  border: 1px solid #d4dbe0;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #1a1b25;
-  font: inherit;
-  font-size: 14px;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  height: 44px;
 }
 
 .input::placeholder {
   color: #87909f;
-}
-
-.input:focus,
-.select:focus {
-  outline: none;
-  border-color: #ed3c82;
-  box-shadow: 0 0 0 3px rgba(237, 60, 130, 0.12);
 }
 
 .inputWithToggle {
@@ -328,8 +311,7 @@
 }
 
 .checkboxRow input {
-  accent-color: #ed3c82;
-  margin-top: 3px;
+  margin-top: 1px;
 }
 
 .checkboxRow a {

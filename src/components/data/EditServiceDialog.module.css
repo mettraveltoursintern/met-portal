@@ -79,20 +79,7 @@
 
 .form input,
 .form textarea {
-  font: inherit;
-  font-size: 14px;
   font-weight: 400;
-  padding: 9px 10px;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  width: 100%;
-  min-width: 0;
-}
-
-.form textarea {
-  resize: vertical;
 }
 
 .message {

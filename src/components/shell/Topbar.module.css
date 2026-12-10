@@ -64,7 +64,7 @@
 }
 
 .searchWrap{flex:1;min-width:0;position:relative}
-.search input{min-width:0;flex:1;border:0;background:transparent;font:inherit;color:var(--text);outline:none}
+.search input{min-width:0;flex:1;min-height:0;padding:0;border:0;border-radius:0;background:transparent;font:inherit;color:var(--text);outline:none;box-shadow:none}.search input:focus{box-shadow:none}
 .search:focus-within{outline:2px solid var(--brand);outline-offset:1px}
 .results{position:absolute;top:42px;left:0;right:0;background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-md);box-shadow:0 8px 24px #1a1b2515;overflow:hidden;z-index:10}
 .results a{display:grid;gap:4px;padding:10px 14px;font-size:13px}

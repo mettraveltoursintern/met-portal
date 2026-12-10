@@ -60,6 +60,13 @@
   --card-hover-lift: translateY(-2px);
   --card-focus-ring: 0 0 0 3px var(--brand-soft);
 
+  /* Form controls */
+  --control-h: 38px;
+  --control-pad-x: 10px;
+  --control-radius: var(--radius-sm);
+  --check-size: 18px;
+  --control-ring: 0 0 0 3px rgba(237, 60, 130, 0.16);
+
   /* Spacing */
   --space-xxs: 2px;
   --space-xs: 4px;

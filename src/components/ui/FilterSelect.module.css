@@ -24,9 +24,13 @@
 
 .select {
   appearance: none;
+  width: auto;
+  min-height: 0;
+  padding: 0;
   border: 0;
   background: none;
   outline: none;
+  box-shadow: none;
   font: inherit;
   font-size: 13.5px;
   color: #596171;

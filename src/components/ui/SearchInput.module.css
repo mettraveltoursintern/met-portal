@@ -25,7 +25,11 @@
   outline: none;
   background: none;
   padding: 0;
+  min-height: 0;
+  box-shadow: none;
   font: inherit;
   font-size: 14px;
   color: var(--text);
 }
+
+.search .field:focus { box-shadow: none; }

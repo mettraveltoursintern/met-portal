@@ -1,9 +1,10 @@
 "use client";
+import {PH_REGIONS} from "@/lib/form-options";
 import {useState} from "react";
 import {field} from "@/components/data/HrTools";
 import {ProfileEditor} from "@/components/data/ProfileEditor";
 import {safeExternalUrl} from "@/lib/demo/records";
-import type {DemoRow} from "@/components/data/DemoRegister";
+import {opts,type DemoRow} from "@/components/data/DemoRegister";
 import {useHq} from "@/lib/demo/corporate";
 import {Breadcrumb} from "@/components/shell/Breadcrumb";
 import styles from "@/components/data/OperationalDraft.module.css";
@@ -25,5 +26,5 @@ function hqDisplay(row:DemoRow){const address=row.address||"";const photo=safeEx
 <div className={styles.hqRow}><span className={styles.profileFieldLabel}>Social pages</span><SocialLinks row={row}/></div>
 {photo&&<div className={styles.hqRow}><span className={styles.profileFieldLabel}>Office photo</span><p className={styles.profileFieldValue}><a className={styles.hqLink} href={photo} target="_blank" rel="noopener noreferrer">Open photo</a></p></div>}
 </div><div className={styles.hqMapWrap}><div className={styles.hqMap}><iframe title="Map of MET Travel & Tours Clark headquarters" src={HQ_MAP_EMBED} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/></div></div></div>;}
-function HQ({editing,onEditingChange}:{editing:boolean;onEditingChange:(open:boolean)=>void}){const [rows,save]=useHq();return <>{rows[0]&&<ProfileEditor bare title="Headquarters details" editing={editing} onEditingChange={onEditingChange} renderDisplay={hqDisplay} row={{...HQ_SOCIAL_DEFAULTS,...rows[0]}} save={x=>save([x])} fields={[field("address","Office address",true,{type:"textarea"}),field("region","Region"),field("phones","Public office phones (one per line)",false,{type:"textarea"}),field("emails","Public office emails (one per line)",false,{type:"textarea"}),field("social","Public Facebook page",false,{type:"url"}),field("instagram","Public Instagram page",false,{type:"url"}),field("tiktok","Public TikTok page",false,{type:"url"}),field("photo","Public office photo URL",false,{type:"url"})]} notice="Initial public headquarters details are retained from the existing brand reference. Edits are local samples only; do not enter private contacts."/>}</>;}
+function HQ({editing,onEditingChange}:{editing:boolean;onEditingChange:(open:boolean)=>void}){const [rows,save]=useHq();return <>{rows[0]&&<ProfileEditor bare title="Headquarters details" editing={editing} onEditingChange={onEditingChange} renderDisplay={hqDisplay} row={{...HQ_SOCIAL_DEFAULTS,...rows[0]}} save={x=>save([x])} fields={[field("address","Office address",true,{type:"textarea"}),field("region","Region",false,{options:opts(PH_REGIONS)}),field("phones","Public office phones (one per line)",false,{type:"textarea"}),field("emails","Public office emails (one per line)",false,{type:"textarea"}),field("social","Public Facebook page",false,{type:"url"}),field("instagram","Public Instagram page",false,{type:"url"}),field("tiktok","Public TikTok page",false,{type:"url"}),field("photo","Public office photo URL",false,{type:"url"})]} notice="Initial public headquarters details are retained from the existing brand reference. Edits are local samples only; do not enter private contacts."/>}</>;}
 export default function Page(){const [editing,setEditing]=useState(false);return <div className={styles.stack}><Breadcrumb/><div className={styles.header}><div><h1>Clark HQ &amp; Contacts</h1><p>Headquarters location, office contact details and social pages for MET Travel &amp; Tours.</p></div><button type="button" className={styles.primary} onClick={()=>setEditing(true)}>Edit details</button></div><HQ editing={editing} onEditingChange={setEditing}/></div>;}

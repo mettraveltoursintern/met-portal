@@ -1,4 +1,5 @@
 "use client";
+import {CURRENCY_LABELS} from "@/lib/form-options";
 import Link from "next/link";
 import {useState,useEffect} from "react";
 import {Breadcrumb} from "@/components/shell/Breadcrumb";
@@ -148,7 +149,7 @@ export default function Page(){
  <label>Destination<input list="costing-library-destination" placeholder="e.g. Cebu, Philippines" value={draft.meta.destination} onChange={e=>meta("destination",e.target.value)}/></label>
  <label>Travel dates<input placeholder="e.g. 10–14 Feb 2027" value={draft.meta.travelDates} onChange={e=>meta("travelDates",e.target.value)}/></label>
  <label>Number of pax<input id="costing-pax" aria-invalid={saveAttempted&&issues.some(x=>x.field==="costing-pax")} type="number" min="1" step="1" placeholder="e.g. 10" value={draft.pax} onChange={e=>patch({pax:e.target.value})}/></label>
- <label>Currency<select value={draft.currency} onChange={e=>currencyChange(e.target.value as Currency)}><option>PHP</option><option>USD</option></select></label>
+ <label>Currency<select value={draft.currency} onChange={e=>currencyChange(e.target.value as Currency)}><option value="PHP">{CURRENCY_LABELS.PHP}</option><option value="USD">{CURRENCY_LABELS.USD}</option></select></label>
  {draft.currency==="USD"&&<><label>USD/PHP exchange rate<input id="costing-fx" aria-invalid={saveAttempted&&issues.some(x=>x.field==="costing-fx")} type="number" min="0.0001" step="any" placeholder="e.g. 60.00" value={draft.fx} onChange={e=>patch({fx:e.target.value})}/></label><label>FX source / date (manual) *<input id="costing-fx-note" aria-required="true" aria-invalid={saveAttempted&&!draft.meta.fxNote.trim()} value={draft.meta.fxNote} onChange={e=>meta("fxNote",e.target.value)} placeholder="e.g. Bank quote, 9 Dec 2026"/>{saveAttempted&&!draft.meta.fxNote.trim()&&<small className={styles.fieldError}>Enter exchange-rate source and date.</small>}</label></>}
  </div></section>
  <section className={styles.detailGroup}><h3>Client information</h3><div className={styles.details}>

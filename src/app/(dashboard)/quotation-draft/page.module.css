@@ -17,12 +17,11 @@
 .panel{display:grid;gap:14px;border:1px solid #d8dee3;border-radius:10px;padding:18px;background:white;min-width:0}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .field{display:grid;gap:6px;min-width:0;color:#596171;font-size:12px;font-weight:600}
-.field input,.field select,.field textarea{font:inherit;font-weight:400;font-size:14px;width:100%;min-width:0;background:white;color:#1a1b25;padding:9px 10px;border:1px solid #d4dbe0;border-radius:6px}
-.field textarea{resize:vertical;min-height:70px}
+.field input:not([type=checkbox],[type=radio]),.field select,.field textarea{font-weight:400}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .item{padding:12px;background:#f5f8fa;border:1px solid #ebeef1;border-radius:8px;display:grid;gap:10px;min-width:0}
 .check{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
-.check input{accent-color:#ed3c82;margin-top:2px;flex:none;width:16px;height:16px}
+.check input{margin-top:1px}
 .previewPanel{position:sticky;top:12px;display:grid;gap:12px;min-width:0;background:#f5f8fa;border:1px solid #d8dee3;border-radius:10px;padding:14px}
 .paper{max-height:78vh;overflow:auto;background:white;border:1px solid #d8dee3;box-shadow:0 3px 12px #00000008;padding:20px;overflow-wrap:anywhere}
 .paper article{font:11px/1.5 Arial,sans-serif;color:#222}

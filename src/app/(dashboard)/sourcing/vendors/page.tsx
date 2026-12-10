@@ -1,4 +1,5 @@
 "use client";
+import {SUPPLIER_TERRITORIES} from "@/lib/form-options";
 import {DemoRegister,Metrics,SourceLink,opts,type DemoRow} from "@/components/data/DemoRegister";
 import {useVendors} from "@/lib/demo/sourcing";
 import {vendorCategories} from "@/lib/fixtures/vendors";
@@ -34,7 +35,7 @@ export default function Page(){
  {key:"supplierCategories",label:"Supplier categories",required:true,multiple:true,fullWidth:true,options:categories,help:"Choose every service the supplier provides. Travel service categories determine where the supplier appears in the Cost & Pricing Calculator; other categories remain available for directory records."},
  {key:"contact",label:"Contact person",placeholder:"e.g. Maria Santos"},
  {key:"email",label:"Contact email",type:"email",placeholder:"e.g. sales@example.com"},
- {key:"territory",label:"Coverage territory",placeholder:"e.g. Luzon, Philippines"},
+ {key:"territory",label:"Coverage territory",placeholder:"Select coverage territory",options:opts(SUPPLIER_TERRITORIES)},
  {key:"commissionType",label:"Commission arrangement",required:true,options:opts(["Percentage","Other terms"])},
  {key:"commission",label:"Percentage (if applicable)",type:"number",min:0,max:100,placeholder:"e.g. 10"},
  {key:"terms",label:"Other commercial / payment terms",type:"textarea",placeholder:"e.g. Net rate, 30% deposit, balance before travel"},
