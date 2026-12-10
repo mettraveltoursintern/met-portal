@@ -1,33 +1,76 @@
 .card {
-  display: grid;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
+  height: 100%;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 18px 18px 16px;
   cursor: pointer;
   border: 1px solid var(--border-strong);
-  border-top: 3px solid var(--brand);
   border-radius: var(--radius-lg);
   background: var(--bg);
   transition: var(--card-transition);
 }
 
+.card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -90px;
+  right: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(237, 60, 130, 0.12) 0%, rgba(237, 60, 130, 0) 68%);
+  pointer-events: none;
+}
+
 .card:hover,
 .card:focus-visible {
   border-color: var(--card-hover-border);
-  border-top-color: var(--brand);
   box-shadow: var(--card-hover-shadow);
+  transform: var(--card-hover-lift);
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 52px;
+  gap: 14px;
+  min-height: 92px;
 }
 
 .headText {
   min-width: 0;
   flex: 1;
+}
+
+.logo,
+.logoLg {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  color: var(--brand-action);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(237, 60, 130, 0.18) 0%, rgba(237, 60, 130, 0.07) 100%);
+}
+
+.logoLg {
+  width: 56px;
+  height: 56px;
+  font-size: 19px;
 }
 
 .name {
@@ -201,3 +244,26 @@
     transition: none;
   }
 }
+
+.dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.dotActive { color: var(--success); }
+.dotActive::before { background: var(--success); }

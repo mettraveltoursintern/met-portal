@@ -6,13 +6,18 @@ import { Modal } from "@/components/ui/Modal";
 import { safeExternalUrl } from "@/lib/demo/records";
 import styles from "./AccountCard.module.css";
 
+const initials = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
+};
+
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 export function AccountCard({ row, onEdit }: { row: DemoRow; onEdit: () => void }) {
   const [open, setOpen] = useState(false);
   const agreement = safeExternalUrl(row.source || "");
   const phoneHref = row.phone ? "tel:" + row.phone.replace(/[^\d+]/g, "") : "";
-  const kind = [row.category, row.industry].filter(Boolean).join(" · ");
+  const kind = [row.category, row.industry].filter((v, i, a) => v && a.indexOf(v) === i).join(" · ");
   const active = row.status === "active";
 
   return (
@@ -32,9 +37,11 @@ export function AccountCard({ row, onEdit }: { row: DemoRow; onEdit: () => void 
         }}
       >
         <div className={styles.head}>
+          <span className={styles.logo} aria-hidden="true">{initials(row.name)}</span>
           <div className={styles.headText}>
             <h3 className={styles.name}>{row.name}</h3>
             {kind && <p className={styles.kind}>{kind}</p>}
+            <span className={`${styles.dot} ${active ? styles.dotActive : ""}`}>{row.status}</span>
           </div>
           <ChevronRight size={18} className={styles.chevron} aria-hidden="true" />
         </div>
@@ -66,6 +73,7 @@ export function AccountCard({ row, onEdit }: { row: DemoRow; onEdit: () => void 
           }
         >
           <div className={styles.modalHead}>
+            <span className={styles.logoLg} aria-hidden="true">{initials(row.name)}</span>
             <div className={styles.headText}>
               {kind && <p className={styles.modalKind}>{kind}</p>}
               <span className={`${styles.status} ${active ? styles.active : ""}`}>{row.status}</span>

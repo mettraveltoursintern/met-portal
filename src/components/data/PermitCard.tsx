@@ -1,4 +1,7 @@
-import { FileText } from "lucide-react";
+"use client";
+import { useState } from "react";
+import { ChevronRight, FileText } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import type { DemoRow } from "./DemoRegister";
 import { safeExternalUrl } from "@/lib/demo/records";
 import styles from "./PermitCard.module.css";
@@ -25,54 +28,95 @@ function remaining(expiry: string, asOf: string) {
 }
 
 export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; onEdit: () => void }) {
+  const [open, setOpen] = useState(false);
   const source = safeExternalUrl(row.source || "");
   const total = row.issued && row.expiry ? toTime(row.expiry) - toTime(row.issued) : 0;
   const progress = total > 0 && asOf ? Math.min(100, Math.max(0, ((toTime(asOf) - toTime(row.issued)) / total) * 100)) : null;
   const note = remaining(row.expiry, asOf);
-  return (
-    <article className={`${styles.card} ${tone(row.status)}`}>
-      <div className={styles.frame}>
-        <div className={styles.head}>
-          <div className={styles.preview} role="img" aria-label={`${row.title} — document preview pending`}>
-            <FileText size={22} aria-hidden="true" />
-            <span>Preview pending</span>
-          </div>
-          <div className={styles.headText}>
-            <div className={styles.top}>
-              <span className={styles.category}>{row.category || "Document"}</span>
-              <span className={styles.status}>{row.status}</span>
-            </div>
-            <h3 className={styles.title}>{row.title}</h3>
-            <p className={styles.issuer}>Issued by <strong>{row.issuer}</strong></p>
-          </div>
-        </div>
-        <div className={styles.rule} aria-hidden="true" />
-        <dl className={styles.details}>
-          <div><dt>Reference no.</dt><dd>{row.reference || "—"}</dd></div>
-          <div><dt>Custodian</dt><dd>{row.custodian || "Unassigned"}</dd></div>
-          <div><dt>Issued</dt><dd>{formatDate(row.issued)}</dd></div>
-          <div><dt>Expires</dt><dd>{row.expiry ? formatDate(row.expiry) : "Not entered"}</dd></div>
-        </dl>
-        {(progress !== null || note) && (
-          <div className={styles.validity}>
-            {progress !== null && (
-              <div className={styles.track} aria-hidden="true">
-                <div className={styles.fill} style={{ width: `${progress}%` }} />
-              </div>
-            )}
-            {note && <span className={styles.note}>{note}</span>}
-          </div>
-        )}
-        {row.notes && <p className={styles.notes}>{row.notes}</p>}
-        <div className={styles.footer}>
-          {source ? (
-            <a href={source} target="_blank" rel="noopener noreferrer" className={styles.link}>View document</a>
-          ) : (
-            <span className={styles.muted}>No document linked</span>
-          )}
-          <button type="button" className={styles.edit} onClick={onEdit}>Edit</button>
-        </div>
+  const preview = (large: boolean) =>
+    row.photo ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={row.photo} alt={`${row.title} document`} className={large ? styles.previewLg : styles.thumb} />
+    ) : (
+      <div className={large ? styles.previewLg : styles.thumb} role="img" aria-label={`${row.title} — document preview pending`}>
+        <FileText size={large ? 30 : 20} aria-hidden="true" />
+        <span>Preview pending</span>
       </div>
-    </article>
+    );
+
+  return (
+    <>
+      <article
+        className={`${styles.card} ${tone(row.status)}`}
+        role="button"
+        tabIndex={0}
+        aria-haspopup="dialog"
+        aria-label={`${row.title} — view full details`}
+        onClick={() => setOpen(true)}
+        onKeyDown={e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <div className={styles.compact}>
+          {preview(false)}
+          <div className={styles.compactText}>
+            <span className={styles.category}>{row.category || "Document"}</span>
+            <h3 className={styles.title}>{row.title}</h3>
+            <p className={styles.issuer}>{row.issuer}</p>
+            <div className={styles.compactMeta}>
+              <span className={styles.status}>{row.status}</span>
+              <span className={styles.expiry}>{row.expiry ? `Expires ${formatDate(row.expiry)}` : "No expiry entered"}</span>
+            </div>
+          </div>
+          <ChevronRight size={18} className={styles.chevron} aria-hidden="true" />
+        </div>
+      </article>
+
+      {open && (
+        <Modal
+          title={row.title}
+          subtitle={row.issuer ? `Issued by ${row.issuer}` : "Accreditation / permit details"}
+          onClose={() => setOpen(false)}
+          size="lg"
+          footer={
+            <>
+              <button type="button" className={styles.ghost} onClick={() => setOpen(false)}>Close</button>
+              {source && <a href={source} target="_blank" rel="noopener noreferrer" className={styles.ghostLink}>View document</a>}
+              <button type="button" className={styles.primaryBtn} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>
+            </>
+          }
+        >
+          <div className={`${styles.modalGrid} ${tone(row.status)}`}>
+            <div className={styles.modalPreview}>{preview(true)}</div>
+            <div className={styles.modalInfo}>
+              <div className={styles.modalTop}>
+                <span className={styles.category}>{row.category || "Document"}</span>
+                <span className={styles.status}>{row.status}</span>
+              </div>
+              {(progress !== null || note) && (
+                <div className={styles.validity}>
+                  {progress !== null && (
+                    <div className={styles.track} aria-hidden="true"><div className={styles.fill} style={{ width: `${progress}%` }} /></div>
+                  )}
+                  {note && <span className={styles.note}>{note}</span>}
+                </div>
+              )}
+              <dl className={styles.details}>
+                <div><dt>Issuing organization</dt><dd>{row.issuer || "—"}</dd></div>
+                <div><dt>Reference no.</dt><dd>{row.reference || "—"}</dd></div>
+                <div><dt>Date issued</dt><dd>{formatDate(row.issued)}</dd></div>
+                <div><dt>Expiry date</dt><dd>{row.expiry ? formatDate(row.expiry) : "Not entered"}</dd></div>
+                <div><dt>Custodian</dt><dd>{row.custodian || "Unassigned"}</dd></div>
+                <div><dt>Document</dt><dd>{source ? <a href={source} target="_blank" rel="noopener noreferrer">Open source</a> : "No document linked"}</dd></div>
+                {row.notes && <div className={styles.wide}><dt>Validity / renewal notes</dt><dd className={styles.notesText}>{row.notes}</dd></div>}
+              </dl>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }

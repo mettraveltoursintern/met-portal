@@ -100,9 +100,9 @@
   color: var(--text-secondary);
 }
 
-.ghostBtn {
-  height: 38px;
-  padding: 0 14px;
+.ghostBtn.ghostBtn {
+  height: 40px;
+  padding: 0 18px;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
@@ -112,23 +112,23 @@
   cursor: pointer;
 }
 
-.ghostBtn:hover {
+.ghostBtn.ghostBtn:hover {
   background: var(--surface-muted);
 }
 
-.primaryBtn {
-  height: 38px;
-  padding: 0 14px;
+.primaryBtn.primaryBtn {
+  height: 40px;
+  padding: 0 20px;
   border: 1px solid var(--brand-action);
   border-radius: var(--radius-sm);
   background: var(--brand-action);
   color: #fff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.primaryBtn:hover {
+.primaryBtn.primaryBtn:hover {
   background: #a91f57;
 }
 

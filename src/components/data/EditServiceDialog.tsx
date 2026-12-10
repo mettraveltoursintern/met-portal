@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
-import { ImageIcon } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ImageUpload } from "./ImageUpload";
 import { Modal } from "@/components/ui/Modal";
 import styles from "./EditServiceDialog.module.css";
 
@@ -22,24 +22,11 @@ interface EditServiceDialogProps {
   onSave: (values: ServiceFormValues) => void;
 }
 
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-
 export function EditServiceDialog({ isNew, initial, categories, message, onCancel, onSave }: EditServiceDialogProps) {
   const [form, setForm] = useState(initial);
-  const [imageError, setImageError] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
 
   function change<K extends keyof ServiceFormValues>(key: K, value: ServiceFormValues[K]) {
     setForm(old => ({ ...old, [key]: value }));
-  }
-
-  function pickImage(file: File) {
-    if (!file.type.startsWith("image/")) { setImageError("Choose an image file."); return; }
-    if (file.size > MAX_IMAGE_BYTES) { setImageError("Image must be 2 MB or smaller."); return; }
-    setImageError("");
-    const reader = new FileReader();
-    reader.onload = () => change("image", String(reader.result || ""));
-    reader.readAsDataURL(file);
   }
 
   function submit(e: FormEvent) {
@@ -50,6 +37,7 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
   return (
     <Modal
       title={isNew ? "Add service" : "Edit service"}
+      subtitle={isNew ? "Add a service to the catalog." : "Update this service's details."}
       onClose={onCancel}
       footer={
         <>
@@ -59,29 +47,7 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
       }
     >
       <form id="edit-service-form" className={styles.form} onSubmit={submit}>
-        <label className={styles.imagePicker} onClick={() => fileRef.current?.click()}>
-          {form.image ? (
-            <img src={form.image} alt="" className={styles.imagePreview} />
-          ) : (
-            <span className={styles.imagePlaceholder}>
-              <ImageIcon size={20} aria-hidden="true" />
-              Upload service image
-            </span>
-          )}
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            className={styles.fileInput}
-            onChange={e => { const f = e.target.files?.[0]; if (f) pickImage(f); }}
-          />
-        </label>
-        {form.image && (
-          <button type="button" className={styles.removeImage} onClick={() => change("image", "")}>
-            Remove image
-          </button>
-        )}
-        {imageError && <p className={styles.error}>{imageError}</p>}
+        <ImageUpload label="Service image" value={form.image} onChange={v => change("image", v)} help="Shown on the service card and in its details." />
 
         <div className={styles.fields}>
           <label>

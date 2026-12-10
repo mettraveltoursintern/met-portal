@@ -2,9 +2,11 @@
   display: block;
   width: 100%;
   height: auto;
-  min-height: 320px;
-  max-height: min(420px, 48vh);
+  min-height: 260px;
+  max-height: min(380px, 44vh);
   object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
 }
 
 .placeholder {
@@ -13,7 +15,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 320px;
+  height: 260px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   background:
     radial-gradient(120% 90% at 100% 0%, rgba(237, 60, 130, 0.12), transparent 60%),
     var(--surface-muted);

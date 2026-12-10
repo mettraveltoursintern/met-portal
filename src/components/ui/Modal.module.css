@@ -6,9 +6,16 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(17, 20, 28, 0.5);
+  background: rgba(17, 20, 28, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   overflow-y: auto;
+  animation: fadeIn 0.18s ease-out;
 }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .overlay, .dialog { animation: none; } }
 
 .dialog {
   position: relative;
@@ -20,9 +27,10 @@
   max-height: calc(100dvh - 48px);
   margin: auto;
   background: var(--bg);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 20px 48px rgba(17, 20, 28, 0.22);
+  border-radius: 24px;
+  box-shadow: 0 28px 70px rgba(17, 20, 28, 0.28), 0 0 0 1px rgba(17, 20, 28, 0.04);
   overflow: hidden;
+  animation: popIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dialog::before,
@@ -62,12 +70,26 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   padding: 20px 24px;
+  background: linear-gradient(135deg, rgba(237, 60, 130, 0.10) 0%, rgba(13, 186, 180, 0.07) 100%), #fafafc;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
+
+.badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff5fa2 0%, var(--brand-action) 100%);
+  box-shadow: 0 8px 18px rgba(197, 38, 102, 0.32);
+}
+
+.headText { flex: 1; min-width: 0; display: grid; gap: 2px; }
 
 .title {
   font-size: var(--text-heading);
@@ -77,24 +99,32 @@
   color: var(--text);
 }
 
+.subtitle {
+  font-family: var(--font-secondary);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
 .header .closeBtn {
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: none;
   color: var(--text-muted);
   cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
 }
 
 .closeBtn:hover {
-  background: var(--surface-muted);
+  background: rgba(17, 20, 28, 0.07);
   color: var(--text);
+  transform: rotate(90deg);
 }
 
 .hero {
@@ -157,6 +187,7 @@
 }
 
 .footer {
+  background: #fafafc;
   display: flex;
   justify-content: flex-end;
   align-items: center;

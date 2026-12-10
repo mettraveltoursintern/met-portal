@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { FileText, Pencil, Plus, X } from "lucide-react";
 import styles from "./Modal.module.css";
 
 export function Modal({
@@ -10,6 +10,8 @@ export function Modal({
   footer,
   hero,
   size = "md",
+  subtitle,
+  icon,
 }: {
   title: string;
   onClose: () => void;
@@ -17,7 +19,12 @@ export function Modal({
   footer?: ReactNode;
   hero?: ReactNode;
   size?: "sm" | "md" | "lg";
+  subtitle?: string;
+  icon?: ReactNode;
 }) {
+  const kind = /^(add|new|create|record|file|schedule)\b/i.test(title) ? "add" : /^(edit|revise|update)\b/i.test(title) ? "edit" : "view";
+  const badge = icon ?? (kind === "add" ? <Plus size={20} aria-hidden="true" /> : kind === "edit" ? <Pencil size={18} aria-hidden="true" /> : <FileText size={19} aria-hidden="true" />);
+  const sub = subtitle ?? (kind === "add" ? "Fill in the details below." : kind === "edit" ? "Update the details below." : undefined);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -44,7 +51,11 @@ export function Modal({
           </div>
         ) : (
           <div className={styles.header}>
-            <h2 className={styles.title}>{title}</h2>
+            <span className={styles.badge} aria-hidden="true">{badge}</span>
+            <div className={styles.headText}>
+              <h2 className={styles.title}>{title}</h2>
+              {sub && <p className={styles.subtitle}>{sub}</p>}
+            </div>
             <button type="button" className={styles.closeBtn} aria-label="Close" onClick={onClose}>
               <X size={16} aria-hidden="true" />
             </button>

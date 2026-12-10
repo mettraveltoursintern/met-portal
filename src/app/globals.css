@@ -61,3 +61,17 @@ svg.icon {
   outline: 2px solid #ed3c82;
   outline-offset: 2px;
 }
+
+figcaption,
+small,
+blockquote {
+  font-family: var(--font-secondary);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+}

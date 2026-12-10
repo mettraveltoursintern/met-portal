@@ -18,19 +18,11 @@ export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive 
     <Modal
       title={service.title}
       onClose={onClose}
-      size="md"
-      hero={
-        service.image ? (
-          <img src={service.image} alt="" className={styles.image} />
-        ) : (
-          <div className={styles.placeholder} role="img" aria-label={`${service.title} — photo pending`}>
-            <ImageIcon size={22} aria-hidden="true" />
-            <span>Photo pending</span>
-          </div>
-        )
-      }
+      size="lg"
+      subtitle={`${service.category} · ${service.archived ? "Archived" : "Active"}`}
       footer={
         <>
+          <button type="button" className={styles.ghostBtn} onClick={onClose}>Close</button>
           <button type="button" className={styles.ghostBtn} onClick={() => onToggleArchive(service)}>
             {service.archived ? "Restore" : "Archive"}
           </button>
@@ -41,15 +33,14 @@ export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive 
       }
     >
       <div className={styles.bodyInner}>
-        <div className={styles.heading}>
-          <div className={styles.meta}>
-            <span className={styles.category}>{service.category}</span>
-            <span className={`${styles.status} ${service.archived ? styles.statusArchived : styles.statusActive}`}>
-              {service.archived ? "Archived" : "Active"}
-            </span>
+        {service.image ? (
+          <img src={service.image} alt="" className={styles.image} />
+        ) : (
+          <div className={styles.placeholder} role="img" aria-label={`${service.title} — photo pending`}>
+            <ImageIcon size={22} aria-hidden="true" />
+            <span>Photo pending</span>
           </div>
-          <h2 className={styles.title}>{service.title}</h2>
-        </div>
+        )}
         <p className={styles.description}>{service.description}</p>
         {(profileUrl || photoUrl) && (
           <div className={styles.links}>

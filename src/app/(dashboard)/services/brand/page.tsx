@@ -1,7 +1,6 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { TriangleAlert } from "lucide-react";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ColorSwatch } from "@/components/data/ColorSwatch";
 import { PendingAssetTile } from "@/components/data/PendingAssetTile";
@@ -73,13 +72,6 @@ export default function BrandGuidelinesPage() {
       <section id="typography" className={`${styles.section} ${styles.divided}`}>
         <h2 className={styles.heading}>Typography</h2>
 
-        <div className={styles.banner}>
-          <TriangleAlert size={16} aria-hidden="true" />
-          Not the dashboard font: this app provisionally uses Inter for the UI. These are
-          MET&apos;s official brand typefaces for print/brand materials. The PDF&apos;s separate
-          web-typography page inconsistently references Ubuntu/Raleway while showing Playfair
-          Display/Lovelace Text samples — flagged for MET to clarify, not resolved here.
-        </div>
 
         <div className={styles.typeList}>
           {brandTypefaces.map((t) => (
