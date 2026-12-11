@@ -1,9 +1,9 @@
 "use client";
 
+import {StatusBadge} from "@/components/data/StatusBadge";
 import { exportFinanceCsv } from "@/lib/demo/finance";
 import { useMemo, useState } from "react";
 import { BarChart3, Calendar, Target, Layers, LayoutGrid, X } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { Toolbar } from "@/components/data/Toolbar";
 import { DonutChart } from "@/components/data/DonutChart";
@@ -131,7 +131,6 @@ export default function PerformancePage() {
 
   return (
     <div className={styles.page}>
-      <Breadcrumb />
 
       <div className={styles.header}>
         <div>
@@ -307,7 +306,7 @@ export default function PerformancePage() {
                       <Badge tone={ratingTone[selected.rating]}>{selected.rating}</Badge>
                     )}
                   </div>
-                  <Badge tone={statusTone[selected.status]}>{statusLabel[selected.status]}</Badge>
+                  <StatusBadge status={statusLabel[selected.status]} />
                 </div>
 
                 <div className={styles.panelSection}>

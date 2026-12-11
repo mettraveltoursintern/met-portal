@@ -10,7 +10,7 @@
 .metric small{font-size:11px;color:var(--text-muted)}
 .panel{border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:18px;display:grid;gap:16px;min-width:0;background:var(--bg);align-content:start}
 .panel h2{font-size:var(--text-subheading);letter-spacing:-.02em}
-.page button,.button{border:1px solid var(--border-control);background:var(--bg);border-radius:var(--radius-sm);padding:9px 13px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.4;width:fit-content}
+.page button,.button{border:1px solid var(--border-control);background:var(--bg);border-radius:var(--radius-sm);min-height:var(--control-h);padding:0 14px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.4;width:fit-content}
 .page button:hover,.button:hover{background:var(--surface-muted)}
 .page .primary{background:var(--brand-action);border-color:var(--brand-action);color:white}
 .page .primary:hover{background:#ed3c82}
@@ -38,3 +38,24 @@
 .barTrack{height:7px;background:var(--surface-muted);border-radius:4px;overflow:hidden}
 .barTrack span{display:block;height:100%;background:var(--brand);border-radius:4px}
 @media(max-width:650px){.fields{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.panel{padding:12px}.header h1{font-size:25px}}
+
+.monthFilter{width:170px;flex:0 0 auto}
+
+/* Settings layout: what a section is on the left, its controls on the right. */
+.settingRow{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px 40px;padding:24px 0;border-top:1px solid var(--border);align-items:start}
+.settingIntro h2{margin:0 0 6px;font-size:var(--text-subheading)}
+.settingIntro p{margin:0;font-size:13px;line-height:1.6;color:var(--text-secondary)}
+.settingBody{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:start;min-width:0}
+.settingField{width:min(360px,100%)}
+.settingBody>div:not(.settingField){width:100%}
+.matrix th,.matrix td{padding:0 16px;height:48px;vertical-align:middle;text-align:center}
+.matrix thead th{height:40px}
+.matrix tr>:first-child{width:40%;min-width:140px;text-align:left}
+.matrix tbody th{font-size:13.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text);background:none;white-space:normal;border-bottom:1px solid var(--border)}
+.matrix tbody tr:hover{background:var(--surface-muted)}
+.matrix td label{display:grid;place-items:center;height:47px;cursor:pointer}
+.settingActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+@media(max-width:900px){.settingRow{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:560px){.matrix th,.matrix td{padding:0 6px}.matrix tr>:first-child{min-width:96px;padding-left:10px}}
+.matrix tbody tr:last-child th{border-bottom:0}
+@media(max-width:1320px){.tableWrap th,.tableWrap td{padding:10px 7px}.tableWrap th{white-space:normal}}

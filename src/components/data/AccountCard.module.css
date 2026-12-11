@@ -95,7 +95,7 @@
 .chevron {
   flex-shrink: 0;
   color: var(--text-muted);
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-fast) ease, color var(--motion-fast) ease;
 }
 
 .card:hover .chevron {
@@ -211,7 +211,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: var(--control-h);
   padding: 0 20px;
   border-radius: var(--radius-sm);
   font-size: 13px;
@@ -267,3 +267,4 @@
 
 .dotActive { color: var(--text); }
 .dotActive::before { background: var(--success); }
+

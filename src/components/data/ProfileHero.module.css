@@ -1,0 +1,14 @@
+.hero { display: flex; flex-direction: column; align-items: center; padding: 32px 28px 22px; background: var(--bg); text-align: center; }
+.avatar { display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 14px; border-radius: 50%; background: var(--brand-soft); font-size: 30px; font-weight: 700; color: var(--brand); }
+.name { margin: 14px 0 0; font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.role { margin: 4px 0 0; font-size: 14px; color: var(--text); }
+.bio { max-width: 38ch; margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.actions { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
+.actions a, .actions span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-muted); color: var(--text); }
+.actions a:hover { background: var(--brand-soft); color: var(--brand); }
+.actions span { color: var(--text-muted); opacity: 0.45; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.outline.outline, .solid.solid { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 46px; border: 1.5px solid var(--brand); border-radius: 12px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.outline.outline { background: var(--bg); color: var(--brand); }
+.outline.outline:hover { background: var(--brand-soft); }
+.solid.solid { background: var(--brand); color: #fff; }

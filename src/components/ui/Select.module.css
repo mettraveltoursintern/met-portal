@@ -20,7 +20,7 @@
   border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
 
 .trigger.trigger:hover:not(:disabled) { background: var(--surface-muted); }
@@ -31,7 +31,7 @@
 
 .value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: var(--text-muted); }
-.chevron { flex: none; color: var(--text); transition: transform 0.15s ease; }
+.chevron { flex: none; color: var(--text); transition: transform var(--motion-fast) ease; }
 .chevronOpen { transform: rotate(180deg); }
 
 /* Visually hidden native control: required validation + form semantics only. */
@@ -59,7 +59,7 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 16px 40px rgba(17, 20, 28, 0.16);
-  animation: menuIn 0.12s ease-out;
+  animation: menuIn var(--motion-fast) var(--ease-out);
 }
 
 .item {

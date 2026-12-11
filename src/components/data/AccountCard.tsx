@@ -1,10 +1,13 @@
 "use client";
+import {StatusBadge} from "@/components/data/StatusBadge";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { DemoRow } from "./DemoRegister";
 import { Modal } from "@/components/ui/Modal";
 import { safeExternalUrl } from "@/lib/demo/records";
 import styles from "./AccountCard.module.css";
+import { splitList } from "./RepeatableInput";
+import { ProfileButtons, ProfileHero } from "./ProfileHero";
 
 const initials = (name: string) => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -16,9 +19,10 @@ const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 export function AccountCard({ row, onEdit }: { row: DemoRow; onEdit: () => void }) {
   const [open, setOpen] = useState(false);
   const agreement = safeExternalUrl(row.source || "");
-  const phoneHref = row.phone ? "tel:" + row.phone.replace(/[^\d+]/g, "") : "";
+  const phones = splitList(row.phone);
+  const emails = splitList(row.email);
+  const contacts = splitList(row.contact).join(", ");
   const kind = [row.category, row.industry].filter((v, i, a) => v && a.indexOf(v) === i).join(" · ");
-  const active = row.status === "active";
 
   return (
     <>
@@ -41,13 +45,13 @@ export function AccountCard({ row, onEdit }: { row: DemoRow; onEdit: () => void 
           <div className={styles.headText}>
             <h3 className={styles.name}>{row.name}</h3>
             {kind && <p className={styles.kind}>{kind}</p>}
-            <span className={`${styles.dot} ${active ? styles.dotActive : ""}`}>{row.status}</span>
+            <StatusBadge status={row.status} />
           </div>
           <ChevronRight size={18} className={styles.chevron} aria-hidden="true" />
         </div>
         <dl className={styles.key}>
-          <div><dt>Contact</dt><dd>{row.contact || "—"}</dd></div>
-          <div><dt>Phone</dt><dd>{row.phone || "—"}</dd></div>
+          <div><dt>Contact</dt><dd>{contacts || "—"}</dd></div>
+          <div><dt>Phone</dt><dd>{phones.length ? phones[0] + (phones.length > 1 ? ` +${phones.length - 1}` : "") : "—"}</dd></div>
         </dl>
       </article>
 
@@ -55,38 +59,17 @@ export function AccountCard({ row, onEdit }: { row: DemoRow; onEdit: () => void 
         <Modal
           title={row.name}
           onClose={() => setOpen(false)}
-          size="md"
-          footer={
-            <>
-              <button type="button" className={styles.closeBtn} onClick={() => setOpen(false)}>Close</button>
-              <button
-                type="button"
-                className={styles.editBtn}
-                onClick={() => {
-                  setOpen(false);
-                  onEdit();
-                }}
-              >
-                Edit
-              </button>
-            </>
-          }
+          size="sm"
+          hero={<ProfileHero initials={initials(row.name)} name={row.name} badge={row.status} role={kind} bio={row.description} phone={row.phone} email={row.email} link={agreement} />}
+          footer={<ProfileButtons email={row.email} onClose={() => setOpen(false)} onEdit={() => { setOpen(false); onEdit(); }} />}
         >
-          <div className={styles.modalHead}>
-            <span className={styles.logoLg} aria-hidden="true">{initials(row.name)}</span>
-            <div className={styles.headText}>
-              {kind && <p className={styles.modalKind}>{kind}</p>}
-              <span className={`${styles.status} ${active ? styles.active : ""}`}>{row.status}</span>
-            </div>
-          </div>
           <dl className={styles.details}>
             {row.relationship && <div className={styles.wide}><dt>Relationship</dt><dd>{row.relationship}</dd></div>}
-            {row.description && <div className={styles.wide}><dt>About</dt><dd>{row.description}</dd></div>}
-            <div><dt>Contact person</dt><dd>{row.contact || "—"}</dd></div>
-            <div><dt>Work phone</dt><dd>{row.phone ? <a href={phoneHref}>{row.phone}</a> : "—"}</dd></div>
+            <div><dt>Contact person</dt><dd>{contacts || "—"}</dd></div>
+            <div><dt>Work phone</dt><dd>{phones.length ? phones.map((p) => <a key={p} style={{ display: "block", width: "fit-content" }} href={"tel:" + p.replace(/[^\d+]/g, "")}>{p}</a>) : "—"}</dd></div>
             <div className={styles.wide}>
               <dt>Work email</dt>
-              <dd>{row.email ? (isEmail(row.email) ? <a href={"mailto:" + row.email}>{row.email}</a> : row.email) : "—"}</dd>
+              <dd>{emails.length ? emails.map((m) => isEmail(m) ? <a key={m} style={{ display: "block", width: "fit-content" }} href={"mailto:" + m}>{m}</a> : <span key={m} style={{ display: "block" }}>{m}</span>) : "—"}</dd>
             </div>
             <div className={styles.wide}>
               <dt>Agreement</dt>

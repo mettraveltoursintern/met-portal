@@ -1,5 +1,6 @@
 import { ImageIcon } from "lucide-react";
 import type { Service } from "@/lib/fixtures/services";
+import { servicePhoto, serviceSummary } from "@/lib/fixtures/service-details";
 import styles from "./ServiceCard.module.css";
 
 interface ServiceCardProps {
@@ -8,6 +9,7 @@ interface ServiceCardProps {
 }
 
 export function ServiceCard({ service, onOpen }: ServiceCardProps) {
+  const photo = servicePhoto(service);
   return (
     <div
       role="button"
@@ -21,8 +23,8 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
         }
       }}
     >
-      {service.image ? (
-        <img src={service.image} alt="" className={styles.image} />
+      {photo ? (
+        <img src={photo} alt="" loading="lazy" className={styles.image} />
       ) : (
         <div className={styles.placeholder} role="img" aria-label={`${service.title} — photo pending`}>
           <ImageIcon size={20} aria-hidden="true" />
@@ -33,7 +35,7 @@ export function ServiceCard({ service, onOpen }: ServiceCardProps) {
       <div className={styles.content}>
         <span className={styles.category}>{service.category}</span>
         <h3 className={styles.title}>{service.title}</h3>
-        <p className={styles.description}>{service.description}</p>
+        <p className={styles.description}>{serviceSummary(service)}</p>
         <span className={styles.action}>View details</span>
       </div>
     </div>

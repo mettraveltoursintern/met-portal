@@ -1,0 +1,78 @@
+/*
+  Site-wide motion. One set of durations and easings, built from opacity,
+  translate and scale so nothing shifts layout. Honours reduced motion.
+*/
+:root {
+  --motion-fast: 0.28s;
+  --motion: 0.45s;
+  --motion-page: 0.6s;
+  --motion-exit: 0.3s;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-8px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sink-out { to { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Page entrance. No fill mode: a lingering transform would trap fixed popups. */
+.page-enter { animation: rise-in var(--motion-page) var(--ease-out); }
+
+/* Tiles arrive one after another. "backwards" only, so hover transforms still work. */
+.stagger > * { animation: rise-in var(--motion-page) var(--ease-out) backwards; }
+.stagger > :nth-child(2) { animation-delay: 0.07s; }
+.stagger > :nth-child(3) { animation-delay: 0.14s; }
+.stagger > :nth-child(4) { animation-delay: 0.21s; }
+.stagger > :nth-child(5) { animation-delay: 0.28s; }
+.stagger > :nth-child(n + 6) { animation-delay: 0.35s; }
+
+/* Panels swapped in place (tabs, accordions, menus). */
+.fade-in { animation: fade-in var(--motion) ease-out; }
+details[open] > :not(summary) { animation: rise-in var(--motion) var(--ease-out); }
+[role="listbox"] { animation: drop-in var(--motion-fast) var(--ease-out); }
+
+/* Press, hover and icon feedback. :where() keeps component styles in charge. */
+:where(button, a, [role="button"], summary, input[type="checkbox"], input[type="radio"]) {
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, opacity var(--motion-fast) ease, filter 0.18s ease;
+}
+/* Press feedback dims instead of shrinking: scaling wide buttons made text jump. */
+:where(button, a[class], [role="button"]):active:not(:disabled) { filter: brightness(0.96); }
+:where(button, a) svg { transition: translate var(--motion-fast) ease, rotate var(--motion-fast) ease; }
+:where(a, button):hover svg:is(.lucide-arrow-right, .lucide-chevron-right) { translate: 2px 0; }
+:where(a, button):hover svg.lucide-arrow-left { translate: -2px 0; }
+
+/* Skeleton loading blocks. */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--surface-muted) 25%, var(--surface-container) 37%, var(--surface-muted) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+/* Exit copies of popups and menus (see lib/motion.ts). */
+.motion-leaving { pointer-events: none; animation: fade-out var(--motion-exit) ease-in forwards !important; }
+@keyframes panel-out { to { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.motion-leaving:not([data-modal]) { animation-name: panel-out !important; }
+.motion-leaving [role="presentation-dialog"] { animation: sink-out var(--motion-exit) ease-in forwards !important; }
+.motion-leaving * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* "Reduce motion" preference from the account menu. */
+:root[data-reduce-motion] *, :root[data-reduce-motion] *::before, :root[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

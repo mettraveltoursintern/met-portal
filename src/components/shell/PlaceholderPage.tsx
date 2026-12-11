@@ -1,5 +1,4 @@
 import { Construction } from "lucide-react";
-import { Breadcrumb } from "./Breadcrumb";
 import styles from "./PlaceholderPage.module.css";
 
 interface PlaceholderPageProps {
@@ -17,7 +16,6 @@ interface PlaceholderPageProps {
 export function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   return (
     <div className={styles.page}>
-      <Breadcrumb />
       <div className={styles.card}>
         <Construction size={28} aria-hidden="true" className={styles.icon} />
         <h1 className={styles.title}>{title}</h1>

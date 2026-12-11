@@ -3,7 +3,7 @@
 .filterTrigger{display:inline-flex !important;align-items:center;justify-content:space-between !important;gap:8px;width:auto;min-width:160px;height:38px;font:inherit;font-size:14px;font-weight:400;padding:0 10px !important;background:var(--bg) !important;color:var(--text) !important;border:1px solid var(--border-control) !important;border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap}
 .filterTrigger:hover{background:var(--surface-muted) !important}
 .viewToggle{display:inline-flex;gap:4px;border:1px solid var(--border-control);border-radius:var(--radius-sm);padding:2px}
-.viewBtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px !important;height:34px !important;border:0 !important;padding:0 !important;background:transparent !important;color:var(--text-muted) !important;border-radius:calc(var(--radius-sm) - 2px);cursor:pointer}
+.viewBtn{min-height:0 !important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px !important;height:34px !important;border:0 !important;padding:0 !important;background:transparent !important;color:var(--text-muted) !important;border-radius:calc(var(--radius-sm) - 2px);cursor:pointer}
 .viewBtn:hover{color:var(--text) !important}
 .viewBtnActive{background:var(--brand-action) !important;color:#fff !important}
 .viewBtnActive:hover{color:#fff !important}
@@ -18,5 +18,9 @@
 .sortItem:hover{background:var(--surface-muted) !important}
 .sortItemActive{background:var(--brand-soft) !important;color:var(--brand-action) !important;font-weight:700}
 @media(max-width:650px){
-.toolbar{flex-direction:column;align-items:stretch}
+.toolbar>*:first-child{flex:1 0 100%}
+.filterWrap{flex:1 1 140px;min-width:0}
 }
+
+/* The icon button sits at the right edge, so its menu always opens leftwards. */
+.sortWrap .sortMenu{left:auto;right:0}

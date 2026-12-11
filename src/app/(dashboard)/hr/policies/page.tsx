@@ -1,5 +1,6 @@
 "use client";
 
+import {StatusBadge} from "@/components/data/StatusBadge";
 import Link from "next/link";
 import { exportFinanceCsv } from "@/lib/demo/finance";
 import { useMemo, useState } from "react";
@@ -14,7 +15,6 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { Toolbar } from "@/components/data/Toolbar";
 import {
@@ -31,11 +31,6 @@ const statusLabel: Record<PolicyStatus, string> = {
   "under-review": "Under Review",
 };
 
-const statusTone: Record<PolicyStatus, "success" | "attention" | "neutral"> = {
-  published: "success",
-  draft: "neutral",
-  "under-review": "attention",
-};
 
 const categoryVisuals: Record<string, { icon: LucideIcon; tint: string; color: string }> = {
   General: { icon: FileText, tint: "var(--brand-soft)", color: "var(--brand-action)" },
@@ -76,7 +71,7 @@ function PolicyCard({
       <div className={styles.cardBody}>
         <div className={styles.cardTopRow}>
           <Badge>{policy.category}</Badge>
-          <Badge tone={statusTone[policy.status]}>{statusLabel[policy.status]}</Badge>
+          <StatusBadge status={statusLabel[policy.status]} />
         </div>
         <h3 className={styles.cardTitle}>{policy.title}</h3>
         <p className={styles.cardSummary}>{policy.summary}</p>
@@ -137,7 +132,6 @@ export default function PoliciesPage() {
 
   return (
     <div className={styles.page}>
-      <Breadcrumb />
 
       <div className={styles.header}>
         <div>
@@ -255,7 +249,7 @@ export default function PoliciesPage() {
                           <td className={styles.muted}>{p.version}</td>
                           <td className={styles.muted}>{formatDate(p.effectiveDate)}</td>
                           <td>
-                            <Badge tone={statusTone[p.status]}>{statusLabel[p.status]}</Badge>
+                            <StatusBadge status={statusLabel[p.status]} />
                           </td>
                         </tr>
                       ))}
@@ -297,7 +291,7 @@ export default function PoliciesPage() {
                   <div className={styles.panelMeta}>
                     {selected.category} · {selected.version}
                   </div>
-                  <Badge tone={statusTone[selected.status]}>{statusLabel[selected.status]}</Badge>
+                  <StatusBadge status={statusLabel[selected.status]} />
                 </div>
 
                 <div className={styles.panelSection}>
@@ -406,7 +400,7 @@ export default function PoliciesPage() {
                       {a.acknowledgedOn ? (
                         <Badge tone="success">{formatDate(a.acknowledgedOn)}</Badge>
                       ) : (
-                        <Badge tone="attention">Pending</Badge>
+                        <StatusBadge status="Pending" />
                       )}
                     </td>
                   </tr>
@@ -442,7 +436,7 @@ export default function PoliciesPage() {
                   <td className={styles.muted}>{p.version}</td>
                   <td className={styles.muted}>{formatDate(p.effectiveDate)}</td>
                   <td>
-                    <Badge tone={statusTone[p.status]}>{statusLabel[p.status]}</Badge>
+                    <StatusBadge status={statusLabel[p.status]} />
                   </td>
                 </tr>
               ))}

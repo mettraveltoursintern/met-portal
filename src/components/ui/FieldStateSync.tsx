@@ -17,12 +17,14 @@ export function FieldStateSync() {
       });
     };
     let raf = 0;
-    const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); };
-    sync();
+    const started = performance.now();
+    const queue = () => { if (performance.now() - started < 400) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); };
+    const first = window.setTimeout(sync, 400);
     const mo = new MutationObserver(queue);
     mo.observe(document.body, { childList: true, subtree: true });
     ["input", "change", "focusin", "focusout", "click", "keyup"].forEach((t) => document.addEventListener(t, queue, true));
     return () => {
+      window.clearTimeout(first);
       mo.disconnect();
       cancelAnimationFrame(raf);
       ["input", "change", "focusin", "focusout", "click", "keyup"].forEach((t) => document.removeEventListener(t, queue, true));

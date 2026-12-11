@@ -1,5 +1,7 @@
 "use client";
-import {createContext,useContext,useState,type ReactNode} from "react";
+import {createContext,useContext,useLayoutEffect,useRef,useState,type ReactNode} from "react";
+import {useDismissable} from "@/lib/popups";
+import {useExitAnimation} from "@/lib/motion";
 import {List,LayoutGrid} from "lucide-react";
 import {SearchInput} from "@/components/ui/SearchInput";
 import {Select} from "@/components/ui/Select";
@@ -11,13 +13,19 @@ export interface ToolbarPrimaryAction{label:string;onClick:()=>void}
 
 const DropdownContext=createContext<{openKey:string|null;setOpenKey:(key:string|null)=>void}>({openKey:null,setOpenKey:()=>{}});
 
-/** A toolbar icon button that opens a menu; only one such menu (or filter dropdown) stays open at a time. */
+/** A toolbar icon button that opens a menu. Only one menu or dropdown is open at a time. */
 export function ToolbarMenuButton({id,label,icon,menu}:{id:string;label:string;icon:ReactNode;menu:ReactNode}){
  const {openKey,setOpenKey}=useContext(DropdownContext);
  const open=openKey===id;
- return <div className={styles.sortWrap} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpenKey(null);}}>
+ const wrap=useRef<HTMLDivElement>(null);
+ const panel=useRef<HTMLDivElement>(null);
+ useDismissable(open,()=>setOpenKey(null),wrap);
+ // Opens leftwards from the button; flips if that would leave the screen.
+ useLayoutEffect(()=>{const el=panel.current?.firstElementChild as HTMLElement|null;if(!open||!el)return;if(el.getBoundingClientRect().left<8){el.style.right="auto";el.style.left="0";}},[open]);
+ useExitAnimation(panel,open);
+ return <div ref={wrap} className={styles.sortWrap} onKeyDown={e=>{if(e.key==="Escape")setOpenKey(null);}}>
   <button type="button" className={styles.iconBtn} aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpenKey(open?null:id)}>{icon}</button>
-  {open&&<div onClick={()=>setOpenKey(null)}>{menu}</div>}
+  {open&&<div ref={panel} onClick={()=>setOpenKey(null)}>{menu}</div>}
  </div>;
 }
 

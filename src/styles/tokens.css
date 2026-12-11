@@ -47,8 +47,11 @@
 
   /* Type */
   --font-display: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  /* Body: Lovelace Text when it is installed on this computer (it is not bundled
+     or served — the licence does not allow that), otherwise Playfair Display. */
+  --font-sans: "Lovelace Text", var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
   --font-secondary: var(--font-cinzel), "Cinzel", Georgia, serif;
+  --font-field: var(--font-open-sans), "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-accent: var(--font-cinzel), "Cinzel", Georgia, serif;
   --text-caption: 13px;
   --text-body: 15px;
@@ -57,7 +60,7 @@
   --text-title: 36px;
 
   /* Card interaction (shared by all cards) */
-  --card-transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  --card-transition: border-color var(--motion) var(--ease-out), box-shadow var(--motion) var(--ease-out), transform var(--motion) var(--ease-out), scale var(--motion-fast) ease;
   --card-hover-border: var(--border-strong);
   --card-hover-shadow: 0 10px 28px rgba(17, 20, 28, 0.14);
   --card-hover-lift: translateY(-2px);

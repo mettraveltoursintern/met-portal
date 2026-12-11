@@ -15,7 +15,7 @@ export default function Page() {
 
         <div className={styles.heroGrid}>
           <div className={styles.heroContent}>
-            <h1 className={styles.title}>
+            <h1 className={styles.title} data-hero="">
               Expertly Planned. <span className={styles.titleAccent}>Seamlessly Met.</span>
             </h1>
             <p className={styles.lead}>{data.intro}</p>

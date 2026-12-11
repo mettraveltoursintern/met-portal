@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { Breadcrumb } from "./Breadcrumb";
 import styles from "./AppShell.module.css";
 import mobileStyles from "./MobileNav.module.css";
 
@@ -18,6 +19,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className={styles.app}>
       <div
         className={`${mobileStyles.sidebarWrap} ${isNavOpen ? mobileStyles.isOpen : ""}`}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) setIsNavOpen(false);
+        }}
       >
         <Sidebar />
       </div>
@@ -32,19 +36,23 @@ export function AppShell({ children }: { children: ReactNode }) {
       />
 
       <div className={styles.main}>
-        <div className={mobileStyles.mobileTopbar}>
-          <button
-            type="button"
-            className={mobileStyles.menuButton}
-            aria-label={isNavOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={isNavOpen}
-            onClick={() => setIsNavOpen((open) => !open)}
-          >
-            {isNavOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-        <Topbar />
-        <main className={styles.content}>{children}</main>
+        <Topbar
+          menu={
+            <button
+              type="button"
+              className={mobileStyles.menuButton}
+              aria-label={isNavOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={isNavOpen}
+              onClick={() => setIsNavOpen((open) => !open)}
+            >
+              {isNavOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          }
+        />
+        <main className={styles.content}>
+          <Breadcrumb />
+          {children}
+        </main>
       </div>
     </div>
   );

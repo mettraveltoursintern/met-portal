@@ -49,7 +49,7 @@ export default function SignupPage() {
         className={shared.form}
         onSubmit={(e) => {
           e.preventDefault();
-          router.push("/");
+          router.push("/home");
         }}
       >
         <div className={shared.field}>

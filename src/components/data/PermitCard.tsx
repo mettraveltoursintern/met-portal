@@ -1,7 +1,9 @@
 "use client";
+import {StatusBadge} from "@/components/data/StatusBadge";
 import { useState } from "react";
 import { ChevronRight, FileText } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
+import { useFocusRecord } from "@/lib/focus";
 import type { DemoRow } from "./DemoRegister";
 import { safeExternalUrl } from "@/lib/demo/records";
 import styles from "./PermitCard.module.css";
@@ -29,6 +31,7 @@ function remaining(expiry: string, asOf: string) {
 
 export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; onEdit: () => void }) {
   const [open, setOpen] = useState(false);
+  useFocusRecord((id) => id === row.id, () => setOpen(true));
   const source = safeExternalUrl(row.source || "");
   const total = row.issued && row.expiry ? toTime(row.expiry) - toTime(row.issued) : 0;
   const progress = total > 0 && asOf ? Math.min(100, Math.max(0, ((toTime(asOf) - toTime(row.issued)) / total) * 100)) : null;
@@ -67,7 +70,7 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
             <h3 className={styles.title}>{row.title}</h3>
             <p className={styles.issuer}>{row.issuer}</p>
             <div className={styles.compactMeta}>
-              <span className={styles.status}>{row.status}</span>
+              <StatusBadge status={row.status} />
               <span className={styles.expiry}>{row.expiry ? `Expires ${formatDate(row.expiry)}` : "No expiry entered"}</span>
             </div>
           </div>
@@ -94,7 +97,7 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
             <div className={styles.modalInfo}>
               <div className={styles.modalTop}>
                 <span className={styles.category}>{row.category || "Document"}</span>
-                <span className={styles.status}>{row.status}</span>
+                <StatusBadge status={row.status} />
               </div>
               {(progress !== null || note) && (
                 <div className={styles.validity}>

@@ -24,7 +24,7 @@
   background-color: var(--bg);
   border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, background-color var(--motion-fast) ease;
 }
 
 :where(textarea) {
@@ -114,7 +114,7 @@
   cursor: pointer;
   opacity: 0.55;
   border-radius: 4px;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--motion-fast) ease;
 }
 
 :where(input[type="date"], input[type="time"], input[type="month"])::-webkit-calendar-picker-indicator:hover {
@@ -140,7 +140,7 @@
   background-color: var(--bg);
   border: 1.5px solid var(--border-control);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
 
 :where(input[type="checkbox"]) {
@@ -252,3 +252,10 @@
 :where(input, textarea):not(:placeholder-shown, [type="date"], [type="time"], [type="month"], [type="datetime-local"]) { color: var(--text); }
 :where(input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"])[data-empty="true"] { color: var(--text-muted); }
 :where(input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"])[data-empty="false"] { color: var(--text); }
+
+/* ---- Typeface: every field, its label, help text and options use Open Sans. */
+input, select, textarea, label, legend, fieldset small,
+button[role="combobox"], [role="listbox"], [role="listbox"] * {
+  font-family: var(--font-field) !important;
+}
+label small, label span { font-family: var(--font-field) !important; }

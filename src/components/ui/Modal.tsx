@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { animateExit } from "@/lib/motion";
 import { FileText, Pencil, Plus, X } from "lucide-react";
 import styles from "./Modal.module.css";
 
@@ -25,16 +26,24 @@ export function Modal({
   const kind = /^(add|new|create|record|file|schedule)\b/i.test(title) ? "add" : /^(edit|revise|update)\b/i.test(title) ? "edit" : "view";
   const badge = icon ?? (kind === "add" ? <Plus size={20} aria-hidden="true" /> : kind === "edit" ? <Pencil size={18} aria-hidden="true" /> : <FileText size={19} aria-hidden="true" />);
   const sub = subtitle ?? (kind === "add" ? "Fill in the details below." : kind === "edit" ? "Update the details below." : undefined);
+  const overlay = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = overlay.current;
+    return () => animateExit(node);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const stack = document.querySelectorAll("[data-modal]:not(.motion-leaving)");
+      if (stack[stack.length - 1] === overlay.current) onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div ref={overlay} data-modal="" className={styles.overlay} onClick={onClose}>
       <div
         className={`${styles.dialog} ${styles[size]} ${hero ? styles.dialogHero : ""}`}
         role="dialog"

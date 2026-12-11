@@ -1,11 +1,8 @@
-.mobileTopbar {
-  display: none;
-}
-
 .menuButton {
+  flex: none;
   width: 36px;
   height: 36px;
-  display: grid;
+  display: none;
   place-items: center;
   border: 0;
   border-radius: 6px;
@@ -27,8 +24,8 @@
     transform: translateX(-100%);
     opacity: 0;
     transition:
-      transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 0.2s ease-in-out;
+      transform var(--motion-fast) cubic-bezier(0.4, 0, 0.2, 1),
+      opacity var(--motion-fast) ease-in-out;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.15);
   }
 
@@ -36,16 +33,12 @@
     transform: none;
     opacity: 1;
     transition:
-      transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 0.25s ease-in-out 0.05s;
+      transform var(--motion-fast) cubic-bezier(0.4, 0, 0.2, 1),
+      opacity var(--motion-fast) ease-in-out 0.05s;
   }
 
-  .mobileTopbar {
-    display: flex;
-    align-items: center;
-    height: 48px;
-    padding: 0 16px;
-    border-bottom: 1px solid #ebeef1;
+  .menuButton {
+    display: grid;
   }
 
   .scrim {
@@ -57,7 +50,7 @@
     border: 0;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease-in-out;
+    transition: opacity var(--motion-fast) ease-in-out;
   }
 
   .scrim.isOpen {

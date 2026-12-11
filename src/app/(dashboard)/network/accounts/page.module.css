@@ -348,8 +348,8 @@
   border-radius: 10px;
   padding: 24px 16px;
   transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 
 .cardSelected {

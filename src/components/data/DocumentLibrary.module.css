@@ -11,7 +11,7 @@
 .dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
 .dotActive { color: var(--text); }
 .dotActive::before { background: var(--success); }
-.chevron { flex-shrink: 0; color: var(--text-muted); transition: transform 0.2s ease, color 0.2s ease; }
+.chevron { flex-shrink: 0; color: var(--text-muted); transition: transform var(--motion-fast) ease, color var(--motion-fast) ease; }
 .card:hover .chevron { transform: translateX(2px); color: var(--brand-action); }
 .key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; padding-top: 12px; border-top: 1px solid var(--border); }
 .key dt, .details dt { margin-bottom: 3px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
@@ -21,7 +21,7 @@
 .details dd { font-weight: 500; line-height: 1.55; }
 .details dd a { color: var(--brand-action); text-decoration: underline; }
 .wide { grid-column: 1 / -1; }
-.ghost.ghost, .primaryBtn.primaryBtn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-control); background: var(--bg); color: var(--text); }
+.ghost.ghost, .primaryBtn.primaryBtn { display: inline-flex; align-items: center; justify-content: center; height: var(--control-h); padding: 0 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-control); background: var(--bg); color: var(--text); }
 .ghost.ghost:hover { background: var(--surface-muted); }
 .primaryBtn.primaryBtn { font-weight: 700; background: var(--brand-action); border-color: var(--brand-action); color: #fff; }
 .primaryBtn.primaryBtn:hover { background: #ed3c82; }
@@ -48,7 +48,7 @@
 .table { width: 100%; table-layout: fixed; }
 .table th, .table td { text-align: left; vertical-align: middle; padding: 14px 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table td { height: 56px; font-size: 14px; color: var(--text); }
-.table tbody tr { transition: background 0.15s; }
+.table tbody tr { transition: background var(--motion-fast); }
 .table tbody tr:hover { background: var(--surface-muted); }
 .table th:first-child, .table td:first-child { min-width: 0; width: auto; }
 .nameBtn.nameBtn { font-weight: 700; color: var(--text) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

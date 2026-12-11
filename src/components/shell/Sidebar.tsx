@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { navGroups, findActiveGroupLabel } from "@/lib/nav/registry";
 import { navIconMap } from "./nav-icons";
@@ -88,7 +88,8 @@ export function Sidebar() {
                     aria-hidden="true"
                   />
                 </button>
-                {isExpanded && (
+                <div className={`${styles.childWrap} ${isExpanded ? styles.childOpen : ""}`} inert={!isExpanded}>
+                  <div className={styles.childClip}>
                   <ul className={styles.childList}>
                     {group.links.map((link, i) => {
                       const isActive = i === activeIndex;
@@ -106,19 +107,14 @@ export function Sidebar() {
                       );
                     })}
                   </ul>
-                )}
+                  </div>
+                </div>
               </li>
             );
           })}
         </ul>
       </div>
 
-      <div className={styles.footer}>
-        <Link href="/login" className={styles.logoutButton}>
-          <LogOut className={styles.groupIcon} aria-hidden="true" />
-          Log out
-        </Link>
-      </div>
     </nav>
   );
 }

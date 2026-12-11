@@ -334,7 +334,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--motion-fast) ease;
 }
 
 .submitBtn:hover {

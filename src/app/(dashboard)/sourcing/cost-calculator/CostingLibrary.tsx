@@ -1,4 +1,5 @@
 "use client";
+import {confirmDialog} from "@/components/ui/confirm";
 import {Select} from "@/components/ui/Select";
 import {CURRENCY_LABELS} from "@/lib/form-options";
 import {useState} from "react";
@@ -66,8 +67,8 @@ export function CostingLibrary({entries,save,vendors,initialTemplate,onUseTempla
   if(!save(entry.id?entries.map(x=>x.id===entry.id?next:x):[...entries,next])){setMessage("Browser storage unavailable. Entry not saved.");return false;}
   setMessage("Library entry saved in this browser.");return true;
  }
- function remove(id:string){
-  if(!window.confirm("Delete this reusable entry? Existing costing sheets and template copies will not change."))return;
+ async function remove(id:string){
+  if(!await confirmDialog("Delete this reusable entry? Existing costing sheets and template copies will not change."))return;
   if(save(entries.filter(x=>x.id!==id))){if(fieldEdit?.id===id)setFieldEdit(null);if(itemEdit?.id===id)setItemEdit(null);if(templateEdit?.id===id)setTemplateEdit(null);setMessage("Library entry deleted.");}else setMessage("Unable to delete library entry.");
  }
  function saveField(){
@@ -88,12 +89,12 @@ export function CostingLibrary({entries,save,vendors,initialTemplate,onUseTempla
   if(templates.some(x=>x.id!==t.id&&same(x.name,t.name))){setTemplateSaveError("That template name already exists. Choose a different name.");focusField("template-name");return;}
   if(persist(t)){setTemplateEdit(null);setSuccess("Package template saved successfully. You can now use it in the calculator.");}else setTemplateSaveError("Unable to save this template. Check browser storage and try again.");
  }
- const switchTab=(next:string)=>{if(next===tab)return;if((fieldEdit||itemEdit||templateEdit)&&!window.confirm("Discard unsaved library edits?"))return;setFieldEdit(null);setItemEdit(null);setTemplateEdit(null);setMessage("");setSuccess("");setTab(next);};
- const startField=(entry:{id:string;kind:FieldKind;value:string})=>{if(fieldEdit&&!window.confirm("Discard unsaved entry edits?"))return;setFieldEdit(entry);setMessage("");};
- const startItem=(entry:ItemPreset)=>{if(itemEdit&&!window.confirm("Discard unsaved item edits?"))return;setItemAttempted(false);setItemSaveError("");setSuccess("");setItemEdit(entry);setMessage("");};
- const startTemplate=(entry:PackageTemplate)=>{if(templateEdit&&!window.confirm("Discard unsaved template edits?"))return;setTemplateAttempted(false);setTemplateSaveError("");setSuccess("");setTemplateEdit(structuredClone(entry));setMessage("");};
+ const switchTab=async (next:string)=>{if(next===tab)return;if((fieldEdit||itemEdit||templateEdit)&&!await confirmDialog("Discard unsaved library edits?"))return;setFieldEdit(null);setItemEdit(null);setTemplateEdit(null);setMessage("");setSuccess("");setTab(next);};
+ const startField=async (entry:{id:string;kind:FieldKind;value:string})=>{if(fieldEdit&&!await confirmDialog("Discard unsaved entry edits?"))return;setFieldEdit(entry);setMessage("");};
+ const startItem=async (entry:ItemPreset)=>{if(itemEdit&&!await confirmDialog("Discard unsaved item edits?"))return;setItemAttempted(false);setItemSaveError("");setSuccess("");setItemEdit(entry);setMessage("");};
+ const startTemplate=async (entry:PackageTemplate)=>{if(templateEdit&&!await confirmDialog("Discard unsaved template edits?"))return;setTemplateAttempted(false);setTemplateSaveError("");setSuccess("");setTemplateEdit(structuredClone(entry));setMessage("");};
  const patchTemplate=(p:Partial<PackageTemplate>)=>{setTemplateSaveError("");setTemplateEdit(t=>t?{...t,...p}:t);};
- const confirmUse=(action:()=>void)=>{if((fieldEdit||itemEdit||templateEdit)&&!window.confirm("Leave the library and discard unsaved library edits?"))return;action();};
+ const confirmUse=async (action:()=>void)=>{if((fieldEdit||itemEdit||templateEdit)&&!await confirmDialog("Leave the library and discard unsaved library edits?"))return;action();};
  return <div className={base.stack}>
   <div className={base.header}><div><h2>Costing library</h2><p>Create reusable values and package structures without saving a transaction. Use fictional data only.</p></div></div>
   

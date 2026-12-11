@@ -1,8 +1,8 @@
 .field { grid-column: 1 / -1; display: grid; gap: 10px; min-width: 0; }
 .label { font-family: var(--font-secondary); font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-.zone { display: grid; align-content: center; justify-items: center; gap: 6px; min-height: 320px; padding: 34px 16px; text-align: center; border: 1.5px dashed var(--border-control); border-radius: 18px; background: radial-gradient(circle at 50% 0%, rgba(237, 60, 130, .07), transparent 60%), var(--bg); transition: border-color .15s, background .15s; }
+.zone { display: grid; align-content: center; justify-items: center; gap: 6px; min-height: 320px; padding: 34px 16px; text-align: center; border: 1.5px dashed var(--border-control); border-radius: 18px; background: radial-gradient(circle at 50% 0%, rgba(237, 60, 130, .07), transparent 60%), var(--bg); transition: border-color var(--motion-fast), background var(--motion-fast); }
 .zoneOver { border-color: var(--brand); background: var(--brand-soft); }
-.upload.upload { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 10px 20px; font-size: 15px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 2px 8px rgba(17, 20, 28, .08); cursor: pointer; transition: box-shadow .15s, transform .15s, border-color .15s; }
+.upload.upload { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 10px 20px; font-size: 15px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 2px 8px rgba(17, 20, 28, .08); cursor: pointer; transition: box-shadow var(--motion-fast), transform var(--motion-fast), border-color var(--motion-fast); }
 .upload.upload:hover { border-color: var(--brand); color: var(--brand-action); box-shadow: 0 6px 16px rgba(17, 20, 28, .12); transform: translateY(-1px); }
 .zoneTitle { font-family: var(--font-secondary); font-size: 15px; font-weight: 600; color: var(--text); }
 .zoneHint { font-family: var(--font-secondary); font-size: 14px; color: var(--text-secondary); }

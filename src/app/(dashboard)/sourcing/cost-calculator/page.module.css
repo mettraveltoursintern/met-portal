@@ -108,11 +108,34 @@
 .groupSubtotal{display:flex;justify-content:flex-end;gap:16px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--border);font-size:12px}
 .groupSubtotal span{color:var(--text-secondary)}.groupSubtotal strong{color:var(--text);margin-left:4px;font-variant-numeric:tabular-nums}
 .summaryBreakdown{display:grid;gap:8px;margin:0}.summaryBreakdown>div{display:flex;justify-content:space-between;gap:12px}.summaryBreakdown dd{font-weight:600;margin:0;font-variant-numeric:tabular-nums}
-.saveBar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-md);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
-.saveBar button{white-space:normal}.saveBar .primary{min-height:36px}
+.saveBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-md)}
+.saveBar button{white-space:normal}.saveBar .primary{min-height:var(--control-h)}
 .warning ul{margin:6px 0 0;padding-left:18px}
 @media(max-width:1100px){.metricGrid,.addModes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.expandedFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:550px){.metricGrid,.addModes,.addFields,.expandedFields{grid-template-columns:1fr}.saveBar strong{font-size:18px}.saveBar{padding:10px}.saveBar>div:first-child{flex:1}.categoryValue{text-align:left}}
+@media(max-width:550px){.metricGrid,.addModes,.addFields,.expandedFields{grid-template-columns:1fr}.saveBar strong{font-size:18px}.saveBar{padding:10px}.saveBar>div:first-child{flex:1 0 100%}.categoryValue{text-align:left}}
 
 .lines td, .compactTable td { --control-h: 34px; }
+
+/* Category sections slide open and closed. */
+/* The same gentle curve in both directions, so closing is as soft as opening. */
+.collapse { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows 0.6s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.45s ease, visibility 0.6s; }
+.collapseOpen { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows 0.6s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.6s ease, visibility 0s; }
+.collapseClip { min-height: 0; overflow: hidden; }
+.groupChevron { flex: none; transition: rotate 0.6s cubic-bezier(0.45, 0, 0.25, 1); }
+.categoryHeader .categoryToggle:active { filter: none; }
+.groupChevronOpen { rotate: 90deg; }
+/* Item details fold in and out; the cell's padding folds with them. */
+.compactTable .expandedRow td { padding: 0; transition: border-color 0.6s ease; }
+.expandedInner { padding: 14px 18px; }
+.compactTable .expandedClosed td { border-top-color: transparent; }
+
+/* Floating save bar: full width as before, held just clear of the bottom edge. */
+.saveBar.saveBar { position: sticky; bottom: 16px; z-index: 5; box-shadow: 0 10px 28px rgba(17, 20, 28, 0.14); }
+@media (max-width: 650px) { .saveBar.saveBar { bottom: 8px; } }
+
+/* Expand control: a plain text link under the item name. */
+.compactTable .itemName { flex-wrap: wrap; row-gap: 4px; }
+.compactTable .itemName > label { flex: 1 1 100%; }
+.detailToggle.detailToggle { order: 1; display: inline-flex; align-items: center; gap: 4px; width: fit-content; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; font-family: var(--font-field); font-size: 12.5px; font-weight: 600; color: var(--brand); cursor: pointer; }
+.detailToggle.detailToggle:hover { background: none; text-decoration: underline; }

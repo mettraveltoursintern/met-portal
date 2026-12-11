@@ -145,3 +145,12 @@
     font-size: 14px;
   }
 }
+
+.details { display: grid; gap: 18px; }
+.moreHeading { margin: 0 0 8px; font-size: 15px; }
+.moreList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+.moreList li { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.moreList svg { flex: none; color: var(--brand); }
+.moreNote { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); }
+.moreNote a { color: var(--brand); }
+@media (max-width: 560px) { .moreList { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,8 @@
+.field { display: grid; align-content: start; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.field legend { padding: 0; margin-bottom: 6px; font-family: var(--font-secondary); font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.row { display: flex; align-items: center; gap: 6px; }
+.row input { flex: 1; min-width: 0; }
+.remove.remove { flex: none; display: grid; place-items: center; width: var(--control-h); height: var(--control-h); min-height: 0; padding: 0; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--bg); color: var(--text-secondary); cursor: pointer; }
+.remove.remove:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+.add.add { display: inline-flex; align-items: center; gap: 4px; width: fit-content; min-height: 28px; padding: 0 2px; border: 0; background: none; font-size: 13px; font-weight: 700; color: var(--brand); cursor: pointer; }
+.add.add:hover:not(:disabled) { background: none; text-decoration: underline; }

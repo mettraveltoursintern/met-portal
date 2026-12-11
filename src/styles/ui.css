@@ -1,0 +1,47 @@
+/*
+  Application-wide UI standards: one page-heading scale and one set of
+  interaction states for every route.
+*/
+main h1:not([data-hero]) {
+  font-size: var(--text-title) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em !important;
+  margin-bottom: 8px;
+}
+
+main h1:not([data-hero]) + p {
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+  color: var(--text-secondary) !important;
+  max-width: 720px;
+}
+
+:where(button, a, [role="button"], summary):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed !important;
+}
+
+@media (max-width: 650px) {
+  :root {
+    --text-title: 28px;
+  }
+
+  main h1:not([data-hero]) + p {
+    font-size: 14px !important;
+  }
+}
+
+/* "Compact tables" preference from the account menu. */
+:root[data-compact-tables] main table th,
+:root[data-compact-tables] main table td {
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+  height: auto !important;
+}

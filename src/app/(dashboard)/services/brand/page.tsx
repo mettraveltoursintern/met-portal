@@ -1,7 +1,6 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { ColorSwatch } from "@/components/data/ColorSwatch";
 import { PendingAssetTile } from "@/components/data/PendingAssetTile";
 import {
@@ -28,7 +27,6 @@ const logoFiles: Record<string, StaticImageData> = {
 export default function BrandGuidelinesPage() {
   return (
     <div className={styles.page}>
-      <Breadcrumb />
 
       <div className={styles.header}>
         <div>

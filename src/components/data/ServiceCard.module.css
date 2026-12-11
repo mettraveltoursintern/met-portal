@@ -79,9 +79,8 @@
   background: linear-gradient(
     to top,
     rgba(255, 255, 255, 0.97) 0%,
-    rgba(255, 255, 255, 0.92) 38%,
-    rgba(255, 255, 255, 0.35) 66%,
-    rgba(255, 255, 255, 0) 100%
+    rgba(255, 255, 255, 0.95) 46%,
+    rgba(255, 255, 255, 0) 64%
   );
 }
 
@@ -133,10 +132,21 @@
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--motion-fast) ease, color var(--motion-fast) ease;
 }
 
 .card:hover .action,
 .card:focus-visible .action {
   background: #ed3c82;
 }
+
+/* Tile layout: fixed 3:2 preview on top, text below, equal heights per row. */
+.card { aspect-ratio: auto; height: 100%; justify-content: flex-start; background: var(--bg); }
+.card .image, .card .placeholder { position: static; flex: none; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; transition: transform 0.7s var(--ease-out); }
+.card:hover .image { transform: scale(1.04); }
+.card .overlay { display: none; }
+.card .content { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; background: var(--bg); padding: 18px 20px 20px; }
+.card .title { font-size: 19px; line-height: 1.25; }
+.card .action { margin-top: auto; }
+.card .description { margin-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { .card:hover .image { transform: none; } }

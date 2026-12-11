@@ -3,6 +3,8 @@ import { Children, Fragment, isValidElement, useEffect, useId, useLayoutEffect, 
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import styles from "./Select.module.css";
+import { useDismissable } from "@/lib/popups";
+import { useExitAnimation } from "@/lib/motion";
 
 interface Opt { value: string; label: string; disabled: boolean }
 
@@ -97,18 +99,20 @@ export function Select({
     menu.current?.querySelector<HTMLElement>("[data-active='true']")?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
 
+  useExitAnimation(menu, open && !!pos);
+
+  useDismissable(open, () => setOpen(false), trigger, menu);
+
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
-      if (e.target instanceof Node && (menu.current?.contains(e.target) || trigger.current?.contains(e.target))) return;
+      if (e.target instanceof Node && menu.current?.contains(e.target)) return;
       setOpen(false);
     };
     const reflow = () => place();
-    document.addEventListener("pointerdown", close);
     window.addEventListener("resize", reflow);
     window.addEventListener("scroll", close, true);
     return () => {
-      document.removeEventListener("pointerdown", close);
       window.removeEventListener("resize", reflow);
       window.removeEventListener("scroll", close, true);
     };

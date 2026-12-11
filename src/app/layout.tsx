@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Cinzel } from "next/font/google";
+import { Playfair_Display, Cinzel, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { FieldStateSync } from "@/components/ui/FieldStateSync";
 
@@ -8,6 +8,11 @@ import { FieldStateSync } from "@/components/ui/FieldStateSync";
 // loaded; captions and supporting text use Cinzel by request).
 const playfair = Playfair_Display({
   variable: "--font-playfair",
+  subsets: ["latin"],
+});
+// Form fields only: Open Sans reads better at small sizes.
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
   subsets: ["latin"],
 });
 const cinzel = Cinzel({
@@ -22,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${playfair.variable} ${cinzel.variable} `}>
+    <html lang="en" className={`${playfair.variable} ${cinzel.variable} ${openSans.variable}`}>
       <body>
         {children}
         <FieldStateSync />

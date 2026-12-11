@@ -163,7 +163,7 @@
 
 .chevron {
   color: #87909f;
-  transition: transform 0.15s ease;
+  transition: transform var(--motion-fast) ease;
 }
 
 .chevronOpen {
@@ -212,8 +212,8 @@
   padding: 16px;
   cursor: pointer;
   transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 
 .card:hover {

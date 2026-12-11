@@ -1,0 +1,5 @@
+.message { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.cancel, .ok, .danger { height: var(--control-h); padding: 0 18px; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--bg); font-size: 13px; font-weight: 600; cursor: pointer; }
+.cancel:hover { background: var(--surface-muted); }
+.ok { border-color: var(--brand); background: var(--brand); color: #fff; }
+.danger { border-color: var(--danger); background: var(--danger); color: #fff; }

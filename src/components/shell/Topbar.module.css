@@ -6,7 +6,7 @@
   padding: 0 32px;
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: 15;
   background: #ffffff;
   border-bottom: 1px solid #ebeef1;
 }
@@ -51,18 +51,6 @@
   background: #f5f8fa;
 }
 
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: #ed3c82;
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .searchWrap{flex:1;min-width:0;position:relative}
 .search input{min-width:0;flex:1;min-height:0;padding:0;border:0;border-radius:0;background:transparent;font:inherit;color:var(--text);outline:none;box-shadow:none}.search input:focus{box-shadow:none}
 .search:focus-within{outline:2px solid var(--brand);outline-offset:1px}
@@ -73,3 +61,7 @@
 .results p{padding:12px}
 .reviewLabel{font-size:11px;white-space:nowrap;color:var(--text-secondary);border:1px solid var(--border);border-radius:5px;padding:4px 6px}
 @media(max-width:550px){.reviewLabel{display:none}.topbar{padding:0 12px;gap:8px}}
+
+@media(max-width:900px){.topbar{gap:10px;padding:0 12px}}
+
+.results{animation:drop-in var(--motion-fast) var(--ease-out)}

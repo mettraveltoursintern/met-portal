@@ -1,5 +1,6 @@
 "use client";
 
+import {StatusBadge} from "@/components/data/StatusBadge";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, LayoutGrid, List, Mail, Phone, X } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
@@ -290,7 +291,7 @@ export function EmployeesPanel() {
               </span>
               <div className={styles.panelName}>{selected.name}</div>
               <div className={styles.panelPosition}>{selected.position}</div>
-              <Badge tone={statusTone[selected.status]}>{statusLabel[selected.status]}</Badge>
+              <StatusBadge status={statusLabel[selected.status]} />
             </div>
 
             <div className={styles.panelSection}>
