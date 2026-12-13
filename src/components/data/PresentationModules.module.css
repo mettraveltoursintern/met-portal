@@ -59,3 +59,5 @@
 @media(max-width:560px){.matrix th,.matrix td{padding:0 6px}.matrix tr>:first-child{min-width:96px;padding-left:10px}}
 .matrix tbody tr:last-child th{border-bottom:0}
 @media(max-width:1320px){.tableWrap th,.tableWrap td{padding:10px 7px}.tableWrap th{white-space:normal}}
+@media(max-width:900px){.tableWrap th,.tableWrap td{padding:10px 5px}}
+@media(max-width:400px){.matrix th,.matrix td{padding:0 2px;font-size:9px}.matrix tr>:first-child{min-width:78px;font-size:12px;padding-left:8px}}

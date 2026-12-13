@@ -531,6 +531,7 @@
 
   .content {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .panel {

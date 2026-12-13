@@ -617,6 +617,7 @@
 @media (max-width: 900px) {
   .content {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .panel {

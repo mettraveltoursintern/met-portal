@@ -1,0 +1,114 @@
+/*
+  Screen-size adaptation only: how existing elements stack, shrink and scroll.
+  Nothing here applies to the desktop layout (above 1100px).
+
+  Breakpoints: 1100 navigation drawer · 860 wide tables stack · 760 tables stack
+*/
+
+/* ---- Tables become stacked rows: every column stays visible ---------- */
+@media (max-width: 760px) {
+  table[data-stack],
+  table[data-stack] > :is(tbody, tfoot) { display: block; width: 100% !important; min-width: 0 !important; }
+  table[data-stack] > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table[data-stack] > :is(tbody, tfoot) > tr { display: block; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  table[data-stack] > :is(tbody, tfoot):last-child > tr:last-child { border-bottom: 0; }
+
+  table[data-stack] > :is(tbody, tfoot) > tr > :is(td, th) {
+    position: relative;
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 28px;
+    padding: 5px 0 5px 42% !important;
+    border: 0 !important;
+    text-align: left !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  table[data-stack] > :is(tbody, tfoot) > tr > :is(td, th)::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 39%;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  /* The name of the record leads the block; action buttons close it. */
+  table[data-stack] > :is(tbody, tfoot) > tr > :is(td, th):first-child { padding: 0 0 6px !important; }
+  table[data-stack] > :is(tbody, tfoot) > tr > :is(td, th):first-child::before,
+  table[data-stack] > :is(tbody, tfoot) > tr > [data-label=""]::before { content: none; }
+  table[data-stack] > :is(tbody, tfoot) > tr > [data-label=""]:not(:first-child) { padding: 8px 0 0 !important; }
+  table[data-stack] td > div { max-width: none !important; }
+  table[data-stack] td small { max-width: none !important; white-space: normal !important; overflow-wrap: anywhere; }
+}
+
+@media (min-width: 761px) and (max-width: 860px) {
+  table[data-stack="wide"],
+  table[data-stack="wide"] > :is(tbody, tfoot) { display: block; width: 100% !important; min-width: 0 !important; }
+  table[data-stack="wide"] > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table[data-stack="wide"] > :is(tbody, tfoot) > tr { display: block; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  table[data-stack="wide"] > :is(tbody, tfoot):last-child > tr:last-child { border-bottom: 0; }
+
+  table[data-stack="wide"] > :is(tbody, tfoot) > tr > :is(td, th) {
+    position: relative;
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 28px;
+    padding: 5px 0 5px 42% !important;
+    border: 0 !important;
+    text-align: left !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  table[data-stack="wide"] > :is(tbody, tfoot) > tr > :is(td, th)::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 39%;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  /* The name of the record leads the block; action buttons close it. */
+  table[data-stack="wide"] > :is(tbody, tfoot) > tr > :is(td, th):first-child { padding: 0 0 6px !important; }
+  table[data-stack="wide"] > :is(tbody, tfoot) > tr > :is(td, th):first-child::before,
+  table[data-stack="wide"] > :is(tbody, tfoot) > tr > [data-label=""]::before { content: none; }
+  table[data-stack="wide"] > :is(tbody, tfoot) > tr > [data-label=""]:not(:first-child) { padding: 8px 0 0 !important; }
+  table[data-stack="wide"] td > div { max-width: none !important; }
+  table[data-stack="wide"] td small { max-width: none !important; white-space: normal !important; overflow-wrap: anywhere; }
+}
+
+/* ---- Touch targets --------------------------------------------------- */
+@media (pointer: coarse) and (max-width: 1100px) {
+  main button:not([role="switch"]),
+  main [role="tab"] { min-height: 38px !important; }
+}
+
+/* ---- Horizontal tab strips scroll cleanly by touch -------------------- */
+@media (max-width: 1100px) {
+  main { overflow-wrap: break-word; }
+}
+
+/* ---- Short screens (phones held sideways) ----------------------------- */
+@media (max-height: 520px) {
+  [data-modal] { padding: 10px !important; }
+  [data-modal] > [role="dialog"] { max-height: calc(100dvh - 20px) !important; }
+}

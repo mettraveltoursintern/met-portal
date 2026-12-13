@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Cinzel, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { FieldStateSync } from "@/components/ui/FieldStateSync";
+import { StackedTables } from "@/components/ui/StackedTables";
 
 // MET brand typography: Playfair Display (primary), Lovelace Text
 // (secondary — commercial, not
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <FieldStateSync />
+        <StackedTables />
       </body>
     </html>
   );

@@ -150,17 +150,54 @@
   mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
 }
 
+/* Tablet portrait and phones: text on top, the same artwork underneath. */
 @media (max-width: 860px) {
-  .page {
-    min-height: 0;
-    margin: 0;
+  .heroMesh {
+    top: 24%;
   }
 
   .heroGrid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
   }
 
-  .heroVisual {
-    display: none;
+  .heroContent {
+    justify-content: flex-start;
+    padding: 36px 0 0 clamp(0px, 3vw, 40px);
+  }
+
+  .lead {
+    margin-bottom: 0;
+  }
+
+  .avatar {
+    height: clamp(260px, 50dvh, 560px);
+  }
+}
+
+/* Phones held sideways: keep the desktop side-by-side layout, scaled down. */
+@media (max-width: 1100px) and (max-height: 520px) {
+  .heroMesh {
+    top: 0;
+  }
+
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .heroContent {
+    padding-top: 20px;
+    justify-content: flex-start;
+  }
+
+  .title {
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+
+  .avatar {
+    height: max(280px, calc(100dvh - 70px));
   }
 }

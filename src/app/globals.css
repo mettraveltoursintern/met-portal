@@ -3,6 +3,7 @@
 @import "../styles/ui.css";
 @import "../styles/motion.css";
 @import "../styles/status.css";
+@import "../styles/responsive.css";
 
 html {
   height: 100%;

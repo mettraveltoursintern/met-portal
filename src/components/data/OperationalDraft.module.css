@@ -95,7 +95,7 @@
 .recordTable .linkCell small{font-weight:400}
 .clickRow:hover .linkCell{color:var(--brand) !important}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:760px){.recordTable th:not(.colMain):not(.colActions),.recordTable td:not(.colMain):not(.colActions){display:none}.recordTable .colMain{width:auto;min-width:0}}
+@media(max-width:760px){.recordTable .colMain{width:auto;min-width:0}}
 .recordTable td:not(.colMain){max-width:320px;min-width:110px}.recordTable td .actions{flex-wrap:nowrap}.nb{white-space:nowrap}
 
 .headerActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tabsSlot{display:contents}.tabSwitch{min-width:220px}.tabSwitchRow{display:flex;justify-content:flex-end}
@@ -122,4 +122,16 @@
 .recordTable td:not(.colMain){min-width:80px}
 .recordTable th{white-space:normal}
 .colMain .cell small{max-width:220px}
+}
+@media(min-width:761px) and (max-width:900px){
+.recordTable th,.recordTable td{padding:10px 7px}
+.recordTable .colMain{width:26%;min-width:140px}
+.recordTable td:not(.colMain){min-width:0}
+.recordTable td:not(.colMain):not(.colActions) .cell,.recordTable td:not(.colMain):not(.colActions) .cell small{max-width:118px}
+.recordTable .nb{white-space:normal}
+}
+@media(max-width:560px){.tabSwitch{min-width:0;flex:1 1 180px}}
+@media(min-width:761px) and (max-width:1400px){.tableWrap table:not(.recordTable) th{white-space:normal}}
+@media(min-width:761px) and (max-width:1100px){
+.tableWrap table:not(.recordTable) :is(th,td){padding-left:8px;padding-right:8px}
 }

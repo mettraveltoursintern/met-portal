@@ -9,7 +9,7 @@ import styles from "./AppShell.module.css";
 import mobileStyles from "./MobileNav.module.css";
 
 /**
- * App shell: sidebar + topbar + scrollable content. Below 900px the
+ * App shell: sidebar + topbar + scrollable content. Below 1100px the
  * sidebar becomes an off-canvas drawer, per master brief 4.2.
  */
 export function AppShell({ children }: { children: ReactNode }) {
