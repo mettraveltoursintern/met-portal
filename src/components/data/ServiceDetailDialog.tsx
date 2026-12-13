@@ -1,4 +1,4 @@
-import { Check, ImageIcon } from "lucide-react";
+import { Check, ChevronRight, ImageIcon } from "lucide-react";
 import { photoCredits, serviceDetails, servicePhoto, serviceSummary } from "@/lib/fixtures/service-details";
 import type { Service } from "@/lib/fixtures/services";
 import { safeExternalUrl } from "@/lib/demo/records";
@@ -7,12 +7,15 @@ import styles from "./ServiceDetailDialog.module.css";
 
 interface ServiceDetailDialogProps {
   service: Service;
+  /** Every service in the same category, listed beside the details. */
+  related: Service[];
+  onSelect: (service: Service) => void;
   onClose: () => void;
   onEdit: (service: Service) => void;
   onToggleArchive: (service: Service) => void;
 }
 
-export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive }: ServiceDetailDialogProps) {
+export function ServiceDetailDialog({ service, related, onSelect, onClose, onEdit, onToggleArchive }: ServiceDetailDialogProps) {
   const profileUrl = safeExternalUrl(service.profileUrl || "");
   const photoUrl = safeExternalUrl(service.photoUrl || "");
   const photo = servicePhoto(service);
@@ -35,6 +38,19 @@ export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive 
         </>
       }
     >
+      <div className={styles.layout}>
+      <nav className={styles.list} aria-label={`${service.category} services`}>
+        <h3>{service.category}<span>{related.length}</span></h3>
+        <ul>
+          {related.map((item) => (
+            <li key={item.id}>
+              <button type="button" aria-current={item.id === service.id ? "true" : undefined} onClick={(e) => { e.currentTarget.closest("nav")?.parentElement?.parentElement?.scrollTo({ top: 0 }); onSelect(item); }}>
+                {item.title}<ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div className={styles.bodyInner}>
         {photo ? (
           <img src={photo} alt="" className={styles.image} />
@@ -67,6 +83,7 @@ export function ServiceDetailDialog({ service, onClose, onEdit, onToggleArchive 
             {photoUrl && <a href={photoUrl} target="_blank" rel="noopener noreferrer">Photo</a>}
           </div>
         )}
+      </div>
       </div>
     </Modal>
   );
