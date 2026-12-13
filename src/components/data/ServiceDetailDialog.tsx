@@ -1,3 +1,4 @@
+import { Zoomable } from "./Zoomable";
 import { Check, ChevronRight, ImageIcon } from "lucide-react";
 import { photoCredits, serviceDetails, servicePhoto, serviceSummary } from "@/lib/fixtures/service-details";
 import type { Service } from "@/lib/fixtures/services";
@@ -16,10 +17,6 @@ interface ServiceDetailDialogProps {
 }
 
 export function ServiceDetailDialog({ service, related, onSelect, onClose, onEdit, onToggleArchive }: ServiceDetailDialogProps) {
-  const profileUrl = safeExternalUrl(service.profileUrl || "");
-  const photoUrl = safeExternalUrl(service.photoUrl || "");
-  const photo = servicePhoto(service);
-  const detail = serviceDetails[service.id];
   return (
     <Modal
       title={service.title}
@@ -28,7 +25,7 @@ export function ServiceDetailDialog({ service, related, onSelect, onClose, onEdi
       subtitle={`${service.category} · ${service.archived ? "Archived" : "Active"}`}
       footer={
         <>
-          <button type="button" className={styles.ghostBtn} onClick={onClose}>Close</button>
+          <button type="button" data-dismiss="" className={styles.ghostBtn} onClick={onClose}>Close</button>
           <button type="button" className={styles.ghostBtn} onClick={() => onToggleArchive(service)}>
             {service.archived ? "Restore" : "Archive"}
           </button>
@@ -51,9 +48,22 @@ export function ServiceDetailDialog({ service, related, onSelect, onClose, onEdi
           ))}
         </ul>
       </nav>
+      <ServiceDetailBody service={service} />
+      </div>
+    </Modal>
+  );
+}
+
+/** Photo, overview, lists and links: shared by the popup and the phone page. */
+export function ServiceDetailBody({ service }: { service: Service }) {
+  const profileUrl = safeExternalUrl(service.profileUrl || "");
+  const photoUrl = safeExternalUrl(service.photoUrl || "");
+  const photo = servicePhoto(service);
+  const detail = serviceDetails[service.id];
+  return (
       <div className={styles.bodyInner}>
         {photo ? (
-          <img src={photo} alt="" className={styles.image} />
+          <Zoomable src={photo} alt={`${service.title} photo`}><img src={photo} alt="" className={styles.image} /></Zoomable>
         ) : (
           <div className={styles.placeholder} role="img" aria-label={`${service.title} — photo pending`}>
             <ImageIcon size={22} aria-hidden="true" />
@@ -84,7 +94,5 @@ export function ServiceDetailDialog({ service, related, onSelect, onClose, onEdi
           </div>
         )}
       </div>
-      </div>
-    </Modal>
   );
 }

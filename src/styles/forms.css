@@ -239,10 +239,11 @@
   cursor: pointer;
 }
 
-@media (max-width: 560px) {
-  :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-    font-size: 16px; /* prevents iOS zoom-on-focus */
-  }
+/* Phones: one compact size for every field. Zoom-on-focus on iPhones is
+   prevented by <FieldStateSync />, so fields need not be 16px. */
+@media (max-width: 650px) {
+  input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea,
+  button[role="combobox"], input::placeholder, textarea::placeholder { font-size: 14px !important; }
 }
 
 /* ---- Empty vs filled -------------------------------------------------

@@ -1,4 +1,5 @@
 "use client";
+import { Zoomable } from "./Zoomable";
 import {StatusBadge} from "@/components/data/StatusBadge";
 import { useState } from "react";
 import { ChevronRight, FileText } from "lucide-react";
@@ -39,7 +40,7 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
   const preview = (large: boolean) =>
     row.photo ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={row.photo} alt={`${row.title} document`} className={large ? styles.previewLg : styles.thumb} />
+      large ? <Zoomable src={row.photo} alt={`${row.title} document`}><img src={row.photo} alt={`${row.title} document`} className={styles.previewLg} /></Zoomable> : <img src={row.photo} alt={`${row.title} document`} className={styles.thumb} />
     ) : (
       <div className={large ? styles.previewLg : styles.thumb} role="img" aria-label={`${row.title} — document preview pending`}>
         <FileText size={large ? 30 : 20} aria-hidden="true" />
@@ -86,7 +87,7 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
           size="lg"
           footer={
             <>
-              <button type="button" className={styles.ghost} onClick={() => setOpen(false)}>Close</button>
+              <button type="button" data-dismiss="" className={styles.ghost} onClick={() => setOpen(false)}>Close</button>
               {source && <a href={source} target="_blank" rel="noopener noreferrer" className={styles.ghostLink}>View document</a>}
               <button type="button" className={styles.primaryBtn} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>
             </>

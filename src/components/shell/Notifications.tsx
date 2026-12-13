@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell, X } from "lucide-react";
 import { useDismissable } from "@/lib/popups";
 import { useExitAnimation } from "@/lib/motion";
 import { requestFocus } from "@/lib/focus";
@@ -36,6 +36,7 @@ export function Notifications() {
           <div className={styles.head}>
             <strong>Notifications</strong>
             <button type="button" disabled={!unread} onClick={() => markRead(notices.map((n) => n.id))}>Mark all as read</button>
+            <button type="button" className={styles.close} aria-label="Close notifications" onClick={() => setOpen(false)}><X size={18} aria-hidden="true" /></button>
           </div>
           <div className={styles.tabs}>
             {(["all", "unread"] as const).map((t) => (

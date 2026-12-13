@@ -201,3 +201,9 @@
     height: max(280px, calc(100dvh - 70px));
   }
 }
+
+/* Phones: the intro is centred over the centred artwork. */
+@media (max-width: 650px) {
+  .heroContent { justify-items: center; align-items: center; text-align: center; }
+  .lead { margin-inline: auto; }
+}

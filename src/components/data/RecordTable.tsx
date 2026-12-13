@@ -73,7 +73,7 @@ export function RecordTable<T extends { id: string }>({
           onClose={() => setOpen(null)}
           footer={
             <>
-              <button type="button" className={details.btn} onClick={() => setOpen(null)}>Close</button>
+              <button type="button" data-dismiss="" className={details.btn} onClick={() => setOpen(null)}>Close</button>
               {actions && <span className={details.modalActions}>{actions(current, "modal")}</span>}
             </>
           }

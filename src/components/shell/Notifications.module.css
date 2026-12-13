@@ -41,3 +41,10 @@
 .feed h3 { position: static !important; }
 .feed ul { padding-bottom: 8px !important; }
 .feed section + section { border-top: 1px solid var(--border); }
+
+/* Phones: the sheet has its own close button. */
+.head .close { display: none; }
+@media (max-width: 650px) {
+  .head strong { margin-right: auto; }
+  .head .close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-muted); color: var(--text); }
+}

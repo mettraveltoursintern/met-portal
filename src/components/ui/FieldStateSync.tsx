@@ -10,8 +10,19 @@ const SELECTOR = 'input[type="date"], input[type="time"], input[type="month"], i
  */
 export function FieldStateSync() {
   useEffect(() => {
+    // iPhones zoom into fields smaller than 16px. This stops that; pinch-zoom still works there.
+    if (/iP(hone|ad|od)/.test(navigator.userAgent)) {
+      const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+      if (viewport && !viewport.content.includes("maximum-scale")) viewport.content += ", maximum-scale=1";
+    }
+  }, []);
+  useEffect(() => {
+    let retry = 0;
     const sync = () => {
+      window.clearTimeout(retry);
       document.querySelectorAll<HTMLInputElement>(SELECTOR).forEach((el) => {
+        // Not hydrated yet (slow phones): come back shortly.
+        if (!Object.keys(el).some((k) => k.startsWith("__reactProps"))) { retry = window.setTimeout(sync, 300); return; }
         const empty = el.value === "";
         if ((el.dataset.empty === "true") !== empty) el.dataset.empty = String(empty);
       });
@@ -25,6 +36,7 @@ export function FieldStateSync() {
     ["input", "change", "focusin", "focusout", "click", "keyup"].forEach((t) => document.addEventListener(t, queue, true));
     return () => {
       window.clearTimeout(first);
+      window.clearTimeout(retry);
       mo.disconnect();
       cancelAnimationFrame(raf);
       ["input", "change", "focusin", "focusout", "click", "keyup"].forEach((t) => document.removeEventListener(t, queue, true));

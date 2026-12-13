@@ -16,6 +16,7 @@ import logoPinkTeal from "@/assets/brand/logo-pink-teal.png";
 import logoWhiteOnTeal from "@/assets/brand/logo-white-on-teal.png";
 import logoWhiteOnPink from "@/assets/brand/logo-white-on-pink.png";
 import styles from "./page.module.css";
+import { Zoomable } from "@/components/data/Zoomable";
 
 const logoFiles: Record<string, StaticImageData> = {
   pink: logoPink,
@@ -101,11 +102,9 @@ export default function BrandGuidelinesPage() {
         <div className={styles.logoGrid}>
           {logoVariants.map((v) => (
             <figure key={v.id} className={styles.logoCard}>
-              <Image
-                src={logoFiles[v.id]}
-                alt={`MET Travel & Tours logo — ${v.label}`}
-                className={styles.logoImg}
-              />
+              <Zoomable src={logoFiles[v.id].src} alt={`${v.label} logo`}>
+                <Image src={logoFiles[v.id]} alt={`MET Travel & Tours logo — ${v.label}`} className={styles.logoImg} />
+              </Zoomable>
               <figcaption className={styles.logoCaption}>
                 <span className={styles.logoLabel}>{v.label}</span>
                 <span className={styles.logoUsage}>{v.usage}</span>
@@ -119,7 +118,7 @@ export default function BrandGuidelinesPage() {
         <h2 className={styles.heading}>Corporate Avatar</h2>
         <div className={styles.avatarRow}>
           <div className={styles.avatarFrame}>
-            <Image src={metAvatar} alt="MET corporate avatar" className={styles.avatarImg} priority />
+            <Zoomable src={metAvatar.src} alt="MET corporate avatar"><Image src={metAvatar} alt="MET corporate avatar" className={styles.avatarImg} priority /></Zoomable>
           </div>
           <p className={styles.lead}>
             The MET corporate avatar is the brand character used for profile and workspace

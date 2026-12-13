@@ -1,4 +1,5 @@
 "use client";
+import {Zoomable} from "./Zoomable";
 import {StatusBadge} from "@/components/data/StatusBadge";
 import {Select} from "@/components/ui/Select";
 import { DOCUMENT_TYPES } from "@/lib/form-options";
@@ -38,7 +39,7 @@ export function DocumentLibrary({initialModule}:{initialModule?:string}){
  const groups=Array.from(new Set(visible.map(x=>x.module))).sort((m,n)=>modules.indexOf(m)-modules.indexOf(n));
  const thumb=(x:DocumentRecord,large=false)=>x.preview?
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={x.preview} alt={large?x.title+" preview":""} className={large?doc.previewLg:doc.thumb}/>
+  (large?<Zoomable src={x.preview} alt={x.title+" preview"}><img src={x.preview} alt={x.title+" preview"} className={doc.previewLg}/></Zoomable>:<img src={x.preview} alt="" className={doc.thumb}/>)
   :<div className={large?doc.previewLg:doc.thumb} role="img" aria-label={x.title+" — preview pending"}><FileText size={large?34:26} aria-hidden="true"/><span>{x.category||"Document"}</span></div>;
  const card=(x:DocumentRecord)=><article key={x.id} className={doc.card} role="button" tabIndex={0} aria-haspopup="dialog" aria-label={x.title+" — view details"} onClick={()=>setDetail(x.id)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setDetail(x.id);}}}>
   {thumb(x)}
@@ -47,7 +48,7 @@ export function DocumentLibrary({initialModule}:{initialModule?:string}){
  </article>;
  return <section className={styles.stack}><div className={styles.header}><div><h1>Document Library</h1><p>Searchable references to company resources, grouped by module.</p></div><button className={styles.primary} onClick={()=>start()}>+ Add reference</button></div>
  {edit&&<Modal title={edit==="new"?"Add document reference":"Edit document reference"} onClose={()=>setEdit(null)}><form className={styles.stack} onSubmit={submit}><div className={styles.fields}><ImageUpload label="Document preview" value={form.preview} onChange={v=>setForm(o=>({...o,preview:v}))} help="Optional image or scan shown on the card and in the details."/>{(["title","owner","url"] as const).map(k=><label key={k}>{({title:"Title",owner:"Demo custodian",url:"Public HTTPS source URL (optional)"})[k]}<input required={k==="title"} value={form[k]} maxLength={k==="url"?2048:160} onChange={e=>setForm(o=>({...o,[k]:e.target.value}))}/></label>)}<label>Document type<Select required value={form.category} onChange={e=>setForm(o=>({...o,category:e.target.value}))}><option value="">Select type</option>{Array.from(new Set([...DOCUMENT_TYPES,form.category].filter(Boolean))).map(t=><option key={t}>{t}</option>)}</Select></label><label>Module<Select value={form.module} onChange={e=>setForm(o=>({...o,module:e.target.value}))}>{modules.map(m=><option key={m}>{m}</option>)}</Select></label></div><div className={`${styles.actions} ${styles.formActions}`}><button type="button" onClick={()=>setEdit(null)}>Cancel</button><button className={styles.primary}>Save reference</button></div></form></Modal>}
- {detailRow&&<Modal title={detailRow.title} subtitle={detailRow.module+" · "+detailRow.category} size="lg" onClose={()=>setDetail(null)} footer={<><button type="button" className={doc.ghost} onClick={()=>setDetail(null)}>Close</button><button type="button" className={doc.ghost} onClick={()=>{archive(detailRow);setDetail(null);}}>{detailRow.archived?"Restore":"Archive"}</button><button type="button" className={doc.primaryBtn} onClick={()=>{const r=detailRow;setDetail(null);start(r);}}>Edit</button></>}>
+ {detailRow&&<Modal title={detailRow.title} subtitle={detailRow.module+" · "+detailRow.category} size="lg" onClose={()=>setDetail(null)} footer={<><button type="button" data-dismiss="" className={doc.ghost} onClick={()=>setDetail(null)}>Close</button><button type="button" className={doc.ghost} onClick={()=>{archive(detailRow);setDetail(null);}}>{detailRow.archived?"Restore":"Archive"}</button><button type="button" className={doc.primaryBtn} onClick={()=>{const r=detailRow;setDetail(null);start(r);}}>Edit</button></>}>
   <div className={doc.modalGrid}>
    <div className={doc.modalPreview}>{thumb(detailRow,true)}</div>
    <div className={doc.modalInfo}>

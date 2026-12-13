@@ -9,8 +9,12 @@ import { useEffect } from "react";
  */
 export function StackedTables() {
   useEffect(() => {
+    let retry = 0;
     const sync = () => {
+      window.clearTimeout(retry);
       document.querySelectorAll<HTMLTableElement>("main table, [role='dialog'] table").forEach((table) => {
+        // Changing markup React has not finished hydrating (slow phones) raises an error.
+        if (!Object.keys(table).some((k) => k.startsWith("__reactProps"))) { retry = window.setTimeout(queue, 300); return; }
         const heads = Array.from(table.tHead?.rows[0]?.cells ?? [], (h) => (h.textContent ?? "").trim());
         if (heads.length < 4 || table.closest("article") || table.querySelector("tbody input, tbody select, tbody textarea")) return;
         const kind = heads.length >= 8 ? "wide" : "normal";
@@ -35,6 +39,7 @@ export function StackedTables() {
     }, 300);
     return () => {
       window.clearTimeout(first);
+      window.clearTimeout(retry);
       mo?.disconnect();
       cancelAnimationFrame(raf);
     };

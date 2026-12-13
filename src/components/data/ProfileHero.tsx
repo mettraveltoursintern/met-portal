@@ -39,7 +39,7 @@ export function ProfileButtons({ email, onEdit, onClose }: { email?: string; onE
   const mail = first(email);
   return (
     <div className={styles.buttons}>
-      {mail ? <a className={styles.outline} href={"mailto:" + mail}>Message</a> : <button type="button" className={styles.outline} onClick={onClose}>Close</button>}
+      {mail ? <a className={styles.outline} href={"mailto:" + mail}>Message</a> : <button type="button" data-dismiss="" className={styles.outline} onClick={onClose}>Close</button>}
       <button type="button" className={styles.solid} onClick={onEdit}>Edit</button>
     </div>
   );

@@ -50,3 +50,5 @@
   .brandTag { background: var(--brand); }
   .tealTag { background: var(--brand-aqua-teal); }
 }
+
+@media (max-width: 760px) { .logo { justify-self: center; } }

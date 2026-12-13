@@ -153,3 +153,10 @@
 .visionItemText,.visionPromiseText{font-size:15px;line-height:1.65}
 [role="dialog"] form .formActions{bottom:-16px;margin-bottom:-16px;padding:10px 0 12px}
 }
+
+/* Phones: Vision and Mission share one layout so their text lines up. */
+@media(max-width:650px){
+.visionItem:nth-child(even){grid-template-columns:auto minmax(0,1fr);margin-left:0}
+.visionItem:nth-child(even) .visionItemLabel{order:0;padding:0 16px 0 0;border-left:0;border-right:4px solid var(--brand)}
+.visionItem:nth-child(even) .visionItemText{order:0;text-align:left}
+}

@@ -25,6 +25,7 @@ function show(message: string, alert: boolean): Promise<boolean> {
       <Modal
         title={title}
         size="sm"
+        variant="confirm"
         icon={verb ? <TriangleAlert size={20} aria-hidden="true" /> : <CircleAlert size={20} aria-hidden="true" />}
         onClose={() => finish(false)}
         footer={

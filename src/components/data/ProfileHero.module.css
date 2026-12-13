@@ -22,3 +22,4 @@
   .actions { margin-top: 12px; }
   .outline.outline, .solid.solid { height: 42px; border-radius: 10px; }
 }
+@media (max-width: 650px) { .buttons > [data-dismiss] ~ button { grid-column: 1 / -1; } }

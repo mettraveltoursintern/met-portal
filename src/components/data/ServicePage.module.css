@@ -1,0 +1,13 @@
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.page h1 { overflow-wrap: anywhere; }
+.back.back { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 40px; margin-left: -6px; padding: 0 6px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--brand-action); cursor: pointer; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta span { padding: 3px 10px; border-radius: var(--radius-full); background: var(--surface-muted); font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.more h2 { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid var(--brand); }
+.more ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.more li + li { border-top: 1px solid var(--border); }
+.more button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 2px; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--text); cursor: pointer; }
+.more svg { flex: none; color: var(--text-muted); }
+.actions { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.actions button { flex: 1; min-height: 46px; border: 1px solid var(--border-control); border-radius: 12px; background: var(--bg); font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
+.actions .primary { border-color: var(--brand); background: var(--brand); color: #fff; }

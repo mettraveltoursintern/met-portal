@@ -13,7 +13,7 @@ export function LeaveFocus() {
   if (!leave) return null;
   return (
     <Modal title={`${leave.employee} · ${leave.type} leave`} subtitle={leave.department} size="sm" onClose={() => setId(null)}
-      footer={<button type="button" className={details.btn} onClick={() => setId(null)}>Close</button>}>
+      footer={<button type="button" data-dismiss="" className={details.btn} onClick={() => setId(null)}>Close</button>}>
       <dl className={details.grid}>
         <div className={details.item}><dt>Employee</dt><dd>{leave.employee}</dd></div>
         <div className={details.item}><dt>Department</dt><dd>{leave.department}</dd></div>

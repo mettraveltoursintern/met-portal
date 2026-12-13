@@ -28,5 +28,5 @@
   .item:not(.wide) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 12px; align-items: baseline; }
   .item:not(.wide) dt { margin: 0; line-height: 1.4; }
   .item dd { font-size: 13.5px; line-height: 1.45; }
-  .photo { max-height: 180px; }
+  .photo { max-height: 68dvh; }
 }

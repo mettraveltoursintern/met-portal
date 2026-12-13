@@ -63,7 +63,8 @@
   .head { min-height: 0; }
   .name { font-size: 15px; }
   .key { padding-top: 10px; }
-  .previewLg { max-width: 150px; }
+  img.previewLg { max-width: none; width: 100%; max-height: 68dvh; aspect-ratio: auto; object-fit: contain; }
+  div.previewLg { max-width: 220px; }
   .modalGrid, .modalInfo { gap: 14px; }
   .kv th, .kv td, .history th, .history td { padding: 8px 0; }
 }
