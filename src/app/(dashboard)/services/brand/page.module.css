@@ -287,10 +287,16 @@
     flex-direction: column;
   }
 
-  .logoGrid,
-  .swatchGrid,
-  .tileGrid {
-    grid-template-columns: minmax(0, 1fr);
+  .statRow {
+    gap: 16px 28px;
+  }
+
+  .statValue {
+    font-size: 21px;
+  }
+
+  .typeSample {
+    font-size: 19px;
   }
 }
 
@@ -308,5 +314,18 @@
 
   .avatarImg {
     height: 280px;
+  }
+}
+
+@media (max-width: 650px) {
+  .page,
+  .section {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 900px) {
+  .swatchGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

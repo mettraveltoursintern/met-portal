@@ -142,3 +142,12 @@
 
 /* Phones held sideways: the bar would cover a third of the screen. */
 @media (max-height: 520px) { .saveBar.saveBar { position: static; } }
+
+/* Phones: figures sit two per row and the save bar stays slim. */
+@media (max-width: 550px) {
+  .metricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .metricCard { padding: 10px; align-content: start; }
+  .saveBar.saveBar { gap: 8px; padding: 8px 10px; }
+  .saveBar > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .saveBar small { flex-basis: 100%; }
+}

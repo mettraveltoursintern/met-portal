@@ -23,3 +23,12 @@ a.social:hover { translate: 0 -2px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18); 
   .info { padding: 28px 22px; }
   .map { min-height: 340px; }
 }
+
+@media (max-width: 650px) {
+  .panel { border-radius: 16px; }
+  .info { padding: 20px 18px; }
+  .info h2 { font-size: 20px; }
+  .rows { gap: 14px; margin: 18px 0; }
+  .follow { padding-top: 14px; }
+  .map { min-height: 260px; }
+}

@@ -14,10 +14,19 @@
 .btn.btn { display: inline-flex; align-items: center; justify-content: center; height: var(--control-h); padding: 0 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-control); background: var(--bg); color: var(--text); }
 .btn.btn:hover { background: var(--surface-muted); }
 .btnPrimary.btnPrimary { display: inline-flex; align-items: center; justify-content: center; height: var(--control-h); padding: 0 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid var(--brand); background: var(--brand); color: #fff; }
-@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 .modalActions { display: contents; }
 .modalActions.modalActions button { display: inline-flex; align-items: center; justify-content: center; height: var(--control-h); padding: 0 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-control); background: var(--bg); color: var(--text); }
 .modalActions.modalActions button:hover { background: var(--surface-muted); }
 .modalActions.modalActions button:last-child { font-weight: 700; border-color: var(--brand); background: var(--brand); color: #fff; }
 .modalActions.modalActions button:last-child:hover { filter: brightness(0.95); }
 .item dd { white-space: pre-line; }
+
+/* Phones: name and value share a line; long text keeps the full width. */
+@media (max-width: 650px) {
+  .sections { gap: 18px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .item:not(.wide) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 12px; align-items: baseline; }
+  .item:not(.wide) dt { margin: 0; line-height: 1.4; }
+  .item dd { font-size: 13.5px; line-height: 1.45; }
+  .photo { max-height: 180px; }
+}

@@ -14,8 +14,7 @@
   table[data-stack] > :is(tbody, tfoot):last-child > tr:last-child { border-bottom: 0; }
 
   table[data-stack] > :is(tbody, tfoot) > tr > :is(td, th) {
-    position: relative;
-    display: block;
+    display: flow-root;
     width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -29,10 +28,9 @@
   }
   table[data-stack] > :is(tbody, tfoot) > tr > :is(td, th)::before {
     content: attr(data-label);
-    position: absolute;
-    left: 0;
-    top: 7px;
-    width: 39%;
+    float: left;
+    width: 67%;
+    margin: 2px 0 0 -72.4%;
     font-family: var(--font-sans);
     font-size: 10.5px;
     font-weight: 600;
@@ -59,8 +57,7 @@
   table[data-stack="wide"] > :is(tbody, tfoot):last-child > tr:last-child { border-bottom: 0; }
 
   table[data-stack="wide"] > :is(tbody, tfoot) > tr > :is(td, th) {
-    position: relative;
-    display: block;
+    display: flow-root;
     width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -74,10 +71,9 @@
   }
   table[data-stack="wide"] > :is(tbody, tfoot) > tr > :is(td, th)::before {
     content: attr(data-label);
-    position: absolute;
-    left: 0;
-    top: 7px;
-    width: 39%;
+    float: left;
+    width: 67%;
+    margin: 2px 0 0 -72.4%;
     font-family: var(--font-sans);
     font-size: 10.5px;
     font-weight: 600;

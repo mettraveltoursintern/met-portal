@@ -150,3 +150,14 @@
 .card .action { margin-top: auto; }
 .card .description { margin-bottom: 16px; }
 @media (prefers-reduced-motion: reduce) { .card:hover .image { transform: none; } }
+
+/* Phones: shorter photo and tighter text so more services fit on a screen. */
+@media (max-width: 650px) {
+  .card { min-height: 0; }
+  .card .image, .card .placeholder { aspect-ratio: 5 / 2; }
+  .placeholder { padding-top: 24px; }
+  .card .content { gap: 6px; padding: 14px 16px 16px; }
+  .card .title { font-size: 17px; }
+  .card .description { margin-bottom: 8px; font-size: 13.5px; line-height: 1.5; }
+  .action { height: 38px; margin-top: 4px; }
+}

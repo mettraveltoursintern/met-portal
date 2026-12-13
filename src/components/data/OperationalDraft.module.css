@@ -135,3 +135,21 @@
 @media(min-width:761px) and (max-width:1100px){
 .tableWrap table:not(.recordTable) :is(th,td){padding-left:8px;padding-right:8px}
 }
+
+@media(max-width:650px){
+.profileRow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 12px;align-items:baseline;padding:9px 0}
+.profileRowLabel{margin:0;line-height:1.4}
+.profileRowValue{overflow-wrap:anywhere}
+.profileSection,.profileColumn:not(:first-child) .profileSection:first-child{padding-top:18px;margin-top:18px}
+.profileSection:first-of-type{padding-top:0;margin-top:0}
+.cardGroups{gap:28px}
+.cardGroupTitle{font-size:16px}
+.cardGroupHead{margin-bottom:12px;padding-bottom:8px}
+.embeddedTitle{font-size:20px}
+.pageSection{padding-top:24px;margin-top:8px}
+.identityLogo{height:88px}
+.identityTagline{font-size:18px}
+.visionItemLabel{font-size:24px}
+.visionItemText,.visionPromiseText{font-size:15px;line-height:1.65}
+[role="dialog"] form .formActions{bottom:-16px;margin-bottom:-16px;padding:10px 0 12px}
+}

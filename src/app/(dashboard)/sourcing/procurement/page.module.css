@@ -264,3 +264,9 @@
     align-items: stretch;
   }
 }
+
+@media (max-width: 650px) {
+  .page {
+    gap: 20px;
+  }
+}

@@ -178,3 +178,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (max-width: 650px) {
+  .page { gap: 20px; }
+  .groups { gap: 32px; }
+  .groupTitle { font-size: 18px; }
+  .groupHeader { margin-bottom: 12px; padding-bottom: 8px; }
+}

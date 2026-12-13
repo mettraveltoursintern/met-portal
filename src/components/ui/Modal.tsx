@@ -19,7 +19,7 @@ export function Modal({
   children: ReactNode;
   footer?: ReactNode;
   hero?: ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   subtitle?: string;
   icon?: ReactNode;
 }) {

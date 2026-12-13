@@ -12,3 +12,13 @@
 .outline.outline { background: var(--bg); color: var(--brand); }
 .outline.outline:hover { background: var(--brand-soft); }
 .solid.solid { background: var(--brand); color: #fff; }
+
+@media (max-width: 650px) {
+  .hero { padding: 20px 18px 14px; }
+  .avatar { width: 64px; height: 64px; margin-bottom: 10px; font-size: 22px; }
+  .name { margin-top: 10px; font-size: 18px; }
+  .role { margin-top: 2px; }
+  .bio { margin-top: 4px; line-height: 1.5; }
+  .actions { margin-top: 12px; }
+  .outline.outline, .solid.solid { height: 42px; border-radius: 10px; }
+}

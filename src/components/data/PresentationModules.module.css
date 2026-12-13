@@ -60,4 +60,6 @@
 .matrix tbody tr:last-child th{border-bottom:0}
 @media(max-width:1320px){.tableWrap th,.tableWrap td{padding:10px 7px}.tableWrap th{white-space:normal}}
 @media(max-width:900px){.tableWrap th,.tableWrap td{padding:10px 5px}}
-@media(max-width:400px){.matrix th,.matrix td{padding:0 2px;font-size:9px}.matrix tr>:first-child{min-width:78px;font-size:12px;padding-left:8px}}
+@media(max-width:400px){.matrix th,.matrix td{padding:0 2px;font-size:10px;letter-spacing:0}.matrix tr>:first-child{min-width:78px;font-size:12px;padding-left:8px}}
+
+@media(max-width:650px){.page{gap:16px;padding-bottom:24px}.settingRow{padding:18px 0}.metric{padding:12px}}

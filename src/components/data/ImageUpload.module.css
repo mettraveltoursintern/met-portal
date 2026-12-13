@@ -17,3 +17,10 @@
 .trash.trash:hover { background: var(--surface-muted); color: #ed3c82; }
 .help { font-family: var(--font-secondary); font-size: 12px; color: var(--text-secondary); }
 .error { font-family: var(--font-secondary); font-size: 12px; color: var(--danger); }
+
+@media (max-width: 650px) {
+  .zone { min-height: 0; padding: 18px 14px; border-radius: 14px; }
+  .upload.upload { margin-bottom: 6px; padding: 8px 16px; font-size: 14px; }
+  .zoneTitle { font-size: 13.5px; }
+  .zoneHint { font-size: 12.5px; }
+}
