@@ -9,11 +9,29 @@ export type Action={label:string;path:string};
 export type Reply={text:string;source?:string;actions?:Action[];flow?:FlowId;escalate?:boolean;options?:string[]};
 export const categories:Category[]=["Services","Navigation","Forms","Troubleshooting","Company","Policies"];
 export const statuses:Entry["status"][]=["Published","Draft","Archived"];
+const serviceAliases:Record<string,string>={
+ "immigration-consultancy":"immigration consultancy,immigration consultation,philippine immigration",
+ "domestic-immigration":"domestic immigration,local immigration",
+ "international-visa":"visa assistance,visa application,international visa,visa services",
+ "vip-services":"vip assistance,vip travel",
+ "tour-packages":"tour package,tour packages,holiday package,holiday packages,vacation package",
+ "adventure-tours":"adventure tour,adventure travel",
+ "educational-tours":"educational tour,school tour,school trip",
+ "land-arrangements":"transportation,ground transport,airport transfer",
+ "hotel-reservations":"hotel booking,hotel bookings,hotel reservation,resort booking,accommodation",
+ "airline-ticketing":"flight booking,flight bookings,flight ticket,airline ticket,airfare",
+ "retail-merchandise":"merchandise,retail",
+ "hr-solutions":"hr solutions,human resources services",
+ "cruise-bookings":"cruise booking,cruise bookings,cruise",
+ "medical-tours":"medical tour,medical travel",
+ "travel-insurance":"travel insurance,trip insurance",
+ "student-training":"student training,internship training",
+};
 export const seedEntries:Entry[]=[
  {id:"brand-colors",title:"Official brand colors",category:"Company",keywords:"brand colors,brand colours,color palette,colour palette",answer:"The MET Brand Guidelines list Fuchsia Pink (#ED3C82), Aqua Teal (#0DBAB4), and White (#FFFFFF) as the main colors.",source:"MET Brand Guidelines, page 12",sourceStatus:"Reference",role:"all",status:"Published",path:"/services/brand"},
  {id:"brand-tone",title:"Brand voice and tone",category:"Company",keywords:"brand voice,tone of voice,brand tone,communication style",answer:"The brand voice is professional, approachable and supportive. Website communication should be clear, confident and helpful.",source:"MET Brand Guidelines, page 21",sourceStatus:"Reference",role:"all",status:"Published",path:"/services/brand"},
  {id:"services",title:"Service catalog",category:"Services",keywords:"services offered,what services,service catalog,travel services,list services,explore services",answer:"The prototype catalog lists 16 service categories, including "+services.map(s=>s.title).join(", ")+". Detailed descriptions, availability, rates and requirements need MET confirmation.",source:"MET service catalog mockup, pages 9–11",sourceStatus:"Prototype",role:"all",status:"Published",path:"/services/catalog"},
- ...services.map((s):Entry=>({id:"service-"+s.id,title:s.title,category:"Services",keywords:s.title+", "+s.id.replaceAll("-"," "),answer:"The prototype catalog includes "+s.title+". Confirm current availability, requirements and pricing with MET staff.",source:"MET service catalog mockup, pages 9–11",sourceStatus:"Prototype",role:"all",status:"Published",path:"/services/catalog"})),
+ ...services.map((s):Entry=>({id:"service-"+s.id,title:s.title,category:"Services",keywords:s.title+", "+s.id.replaceAll("-"," ")+", "+(serviceAliases[s.id]||""),answer:"The prototype catalog includes "+s.title+". Confirm current availability, requirements and pricing with MET staff.",source:"MET service catalog mockup, pages 9–11",sourceStatus:"Prototype",role:"all",status:"Published",path:"/services/catalog"})),
  {id:"leave-policy",title:"Leave policy discovery",category:"Policies",keywords:"leave policy,leave entitlement,leave balance,how many leave,leave days,paid leave",answer:"The portal contains a sample policy directory, but the official leave entitlements and policy text have not been verified. Please consult the authorized HR policy owner.",source:"Synthetic policy directory; not an approved company policy",sourceStatus:"Synthetic",role:"all",status:"Published",path:"/corporate/documents"},
  {id:"handbook",title:"Handbook and SOP discovery",category:"Policies",keywords:"handbook,company policy,company policies,standard operating procedure,sop,procurement policy,procurement manual",answer:"You can locate document references in the Document Library. The actual handbook, policies and SOP text have not been connected or verified; ask the document owner for the approved version.",source:"Current portal document library",sourceStatus:"Prototype",role:"all",status:"Published",path:"/corporate/documents"},
  {id:"admin-log",title:"Activity Logs",category:"Navigation",keywords:"activity logs,audit logs,audit trail",answer:"Activity Logs displays browser-local demonstration audit events. It is not a verified server audit trail.",source:"Current portal Activity Logs implementation",sourceStatus:"Prototype",role:"administrator",status:"Published",path:"/administration/activity-logs"},
@@ -21,8 +39,8 @@ export const seedEntries:Entry[]=[
 ];
 const common="Open Forms, select the request type in the Form directory, and enter the filer, department, target date and request details. ";
 export const formSpecs=[
- ["Leave request","leave request,apply for leave,file leave,vacation leave,sick leave","Select a leave type and enter an end date on or after the start date."],
- ["Overtime application","overtime application,file overtime,request overtime,apply for overtime,ot request","Enter proposed overtime hours greater than zero and at most 24."],
+ ["Leave request","leave request,apply for leave,file leave,vacation leave,sick leave,leave form,request leave","Select a leave type and enter an end date on or after the start date."],
+ ["Overtime application","overtime application,file overtime,request overtime,apply for overtime,ot request,overtime form","Enter proposed overtime hours greater than zero and at most 24."],
  ["Purchase request","purchase request,request supplies,purchase requisition,office supplies","Enter the requested item and a positive whole-number quantity."],
  ["Office supply request","office supply request,office supply form","Enter the requested item and a positive whole-number quantity."],
  ["Official business","official business,official business form","Enter an end date on or after the start date."],
@@ -46,7 +64,7 @@ export const flows={
 export type FlowId=keyof typeof flows;
 export function nextStep(id:FlowId,step:number,resolved:boolean){return resolved?{state:"resolved" as const,step}:step+1>=flows[id].steps.length?{state:"escalate" as const,step}:{state:"active" as const,step:step+1};}
 const aliases:Record<string,string>={
- "/quotation-draft":"quotation builder,quotation draft,create quotation,quote builder",
+ "/quotation-draft":"quotation builder,quotation draft,create quotation,quote builder,request a travel quotation,travel quotation,prepare a quotation",
  "/forms":"form directory,filing approvals,internal requests,submit request,forms",
  "/corporate/documents":"document library,company documents,documents",
  "/services/catalog":"service catalog,services offered",
@@ -91,8 +109,9 @@ export function respond(input:string,path:string,role:DemoRole,entries:Entry[]=s
  if(/\b(where|find|open|locate|navigate)\b/.test(q)&&nav[0]&&(!entriesFound[0]||nav[0].n>=entriesFound[0].n)&&!/\b(policy|handbook|sop)\b/.test(q)){const tied=nav.filter(x=>x.n===nav[0].n);if(tied.length>1)return {text:"Which page did you mean?",actions:tied.slice(0,4).map(x=>({label:x.p.label,path:x.p.href}))};return routeReply(nav[0].p.href,role);}
  if(entriesFound[0]){
   const tied=entriesFound.filter(x=>x.n===entriesFound[0].n);
-  if(tied.length>1)return {text:"Which topic did you mean?",options:tied.slice(0,4).map(x=>x.e.title)};
-  const e=entriesFound[0].e;return {text:e.answer,source:e.sourceStatus+" · "+e.source,actions:e.path?[{label:"Open "+(pages().find(p=>p.href===e.path)?.label||"page"),path:e.path}]:undefined};
+  const exact=tied.find(x=>normalize(x.e.title)===q);
+  if(tied.length>1&&!exact)return {text:"Which topic did you mean?",options:tied.slice(0,4).map(x=>x.e.title)};
+  const e=(exact||entriesFound[0]).e;return {text:e.answer,source:e.sourceStatus+" · "+e.source,actions:e.path?[{label:"Open "+(pages().find(p=>p.href===e.path)?.label||"page"),path:e.path}]:undefined};
  }
  if(nav[0])return routeReply(nav[0].p.href,role);
  if(/\b(this|here)\b/.test(q)&&allowedPath(path,role)){
