@@ -17,6 +17,7 @@ export const modules:Record<string,ModuleSpec>={
  "met-demo-sales-v1":{label:"Sales",path:"/financials/sales",title:["id"],subtitle:["client","service","status"]},
  "met-demo-expenses-v1":{label:"Expenses",path:"/financials/expenses",title:["id"],subtitle:["category","status"]},
  "met-demo-budgets-v1":{label:"Budgets",path:"/budgets",title:["purpose"],subtitle:["department","period","status"]},
+ "met-demo-pr-routing-rules-v1":{label:"PR routing rules",path:"/forms",title:["name"],subtitle:["department","status"],direct:true},
  "met-demo-requests-v1":{label:"Requests",path:"/forms",title:["type"],subtitle:["id","department","status"],direct:true},
  "met-demo-booking-documents-v1-0":{label:"Partner booking forms",path:"/booking-documents",title:["reference"],subtitle:["client","service"],direct:true},
  "met-demo-booking-documents-v1-1":{label:"Visa proposals",path:"/booking-documents",title:["reference"],subtitle:["client","service"],direct:true},

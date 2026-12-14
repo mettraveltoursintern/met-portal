@@ -10,8 +10,9 @@
     "scanner:assets": "node scripts/prepare-scanner-assets.mjs",
     "test:scanner": "node --test tests/document-extraction.test.cjs tests/document-benchmark.test.cjs",
     "predev": "npm run scanner:assets",
-    "prebuild": "npm run test:scanner && npm run scanner:assets && npm run test:payables",
-    "test:payables": "node --test tests/supplier-payables.test.cjs"
+    "prebuild": "npm run test:scanner && npm run scanner:assets && npm run test:payables && npm run test:pr-routing",
+    "test:payables": "node --test tests/supplier-payables.test.cjs",
+    "test:pr-routing": "node --test tests/pr-budget-routing.test.cjs"
   },
   "dependencies": {
     "lucide-react": "^1.87.0",
