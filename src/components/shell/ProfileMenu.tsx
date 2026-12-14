@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { useDemoRecords } from "@/lib/demo/records";
 import { useDepartments } from "@/lib/demo/master";
+import {useDemoRole,setDemoRole} from "@/lib/activity-log";
 import styles from "./ProfileMenu.module.css";
 import { useDismissable } from "@/lib/popups";
 import { useExitAnimation } from "@/lib/motion";
@@ -27,6 +28,7 @@ const FAQ: [string, string][] = [
 ];
 
 const SHORTCUTS: [string, string][] = [
+  ["Ctrl + K / ⌘ + K", "Open portal-wide Quick Search"],
   ["Esc", "Close a popup or menu"],
   ["Tab / Shift + Tab", "Move between fields and buttons"],
   ["Enter", "Open the focused item or choose an option"],
@@ -39,7 +41,7 @@ function downloadData() {
   const data: Record<string, unknown> = {};
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i)!;
-    if (!key.startsWith("met-")) continue;
+    if (!key.startsWith("met-") || key==="met-demo-activity-log-v1") continue;
     try { data[key] = JSON.parse(localStorage.getItem(key)!); } catch { data[key] = localStorage.getItem(key); }
   }
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
@@ -52,6 +54,7 @@ function downloadData() {
 
 /** Account menu behind the avatar. Profile and preferences are stored in this browser only. */
 export function ProfileMenu() {
+  const role=useDemoRole();
   const [rows, save] = useDemoRecords<Account>("met-demo-account-v1", seed);
   const account = rows[0] ?? seed[0];
   const [departments] = useDepartments();
@@ -115,6 +118,9 @@ export function ProfileMenu() {
           <button type="button" role="menuitem" className={styles.item} onClick={() => show("profile")}><UserRound size={16} aria-hidden="true" />My Profile</button>
           <Link role="menuitem" className={styles.item} href="/settings" onClick={() => setOpen(false)}><Settings size={16} aria-hidden="true" />Account Settings</Link>
           <button type="button" role="menuitem" className={styles.item} onClick={() => show("preferences")}><SlidersHorizontal size={16} aria-hidden="true" />Preferences</button>
+          <div className={styles.divider} role="separator" />
+          <button type="button" role="menuitem" className={styles.item} onClick={()=>{setDemoRole(role==="administrator"?"employee":"administrator");setOpen(false);}}><ShieldCheck size={16}/> {role==="administrator"?"Switch to demo employee":"Switch to demo administrator"}</button>
+          {role==="administrator"&&<Link role="menuitem" className={styles.item} href="/administration/activity-logs" onClick={()=>setOpen(false)}>Activity Logs (demo)</Link>}
           <div className={styles.divider} role="separator" />
           <button type="button" role="menuitem" className={styles.item} onClick={() => show("help")}><CircleHelp size={16} aria-hidden="true" />Help Center</button>
           <button type="button" role="menuitem" className={styles.item} onClick={() => show("shortcuts")}><Keyboard size={16} aria-hidden="true" />Keyboard Shortcuts</button>
