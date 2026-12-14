@@ -16,6 +16,16 @@ function load(name:string,module=false):Promise<void>{
  return loads.get(name)!;
 }
 function abort(signal:AbortSignal){if(signal.aborted)throw new DOMException("Cancelled","AbortError");}
+function interruptible<T>(promise:Promise<T>,signal:AbortSignal,ms=120000):Promise<T>{
+ return new Promise((resolve,reject)=>{
+  if(signal.aborted){reject(new DOMException("Cancelled","AbortError"));return;}
+  const cleanup=()=>{clearTimeout(timer);signal.removeEventListener("abort",cancel);};
+  const cancel=()=>{cleanup();reject(new DOMException("Cancelled","AbortError"));};
+  const timer=setTimeout(()=>{cleanup();reject(Error("Local processing timed out. Try a clearer or smaller document."));},ms);
+  signal.addEventListener("abort",cancel,{once:true});
+  promise.then(v=>{cleanup();resolve(v);},e=>{cleanup();reject(e);});
+ });
+}
 export type PagePreview={url:string;width:number;height:number};
 export type ScanOutput={lines:SourceLine[];pages:PagePreview[];warnings:string[];provider:string};
 function preview(canvas:HTMLCanvasElement):PagePreview{return {url:canvas.toDataURL("image/png"),width:canvas.width,height:canvas.height};}
@@ -30,6 +40,11 @@ export async function decodeImage(file:File):Promise<HTMLCanvasElement>{
  const c=document.createElement("canvas"),scale=Math.min(1,2200/Math.max(bitmap.width,bitmap.height));c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);c.getContext("2d")!.drawImage(bitmap,0,0,c.width,c.height);return c;}finally{bitmap.close();}
 }
 export function rotate(canvas:HTMLCanvasElement):HTMLCanvasElement{const c=document.createElement("canvas");c.width=canvas.height;c.height=canvas.width;const ctx=c.getContext("2d")!;ctx.translate(c.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(canvas,0,0);return c;}
+export function crop(canvas:HTMLCanvasElement,edges:{left:number;top:number;right:number;bottom:number}):HTMLCanvasElement{
+ const x=Math.round(canvas.width*edges.left/100),y=Math.round(canvas.height*edges.top/100),w=canvas.width-x-Math.round(canvas.width*edges.right/100),h=canvas.height-y-Math.round(canvas.height*edges.bottom/100);
+ if(w<100||h<100)throw Error("Crop would remove too much of the document.");
+ const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d")!.drawImage(canvas,x,y,w,h,0,0,w,h);return c;
+}
 export function quality(canvas:HTMLCanvasElement):string[]{
  const c=document.createElement("canvas");c.width=160;c.height=160;const ctx=c.getContext("2d")!;ctx.drawImage(canvas,0,0,160,160);const p=ctx.getImageData(0,0,160,160).data;
  let sum=0,edges=0;for(let i=0;i<p.length;i+=4){const g=(p[i]+p[i+1]+p[i+2])/3;sum+=g;if(i>=4&&i%640!==0)edges+=Math.abs(g-(p[i-4]+p[i-3]+p[i-2])/3);}
@@ -38,12 +53,14 @@ export function quality(canvas:HTMLCanvasElement):string[]{
 export async function scanImage(canvas:HTMLCanvasElement,signal:AbortSignal,progress:(s:string)=>void,page=1):Promise<ScanOutput>{
  abort(signal);progress("Loading local OCR engine");await load("tesseract.min.js");abort(signal);
  const t=runtime().Tesseract;if(!t)throw Error("Local OCR unavailable.");
- const worker=await t.createWorker("eng",1,{workerPath:asset("worker.min.js"),corePath:asset(""),langPath:asset(""),cacheMethod:"none",workerBlobURL:false,logger:(m:{status:string})=>{if(!signal.aborted)progress(m.status);}});
+ const creating=t.createWorker("eng",1,{workerPath:asset("worker.min.js"),corePath:asset(""),langPath:asset(""),cacheMethod:"none",workerBlobURL:false,logger:(m:{status:string})=>{if(!signal.aborted)progress(m.status);}});
+ let worker:OCRWorker;
+ try{worker=await interruptible(creating,signal);}catch(err){void creating.then(w=>w.terminate()).catch(()=>{});throw err;}
  let ended=false;const stop=()=>{if(!ended){ended=true;void worker.terminate().catch(()=>{});}};signal.addEventListener("abort",stop,{once:true});
- try{abort(signal);progress("Reading printed text");const {data}=await worker.recognize(canvas,{}, {text:true,blocks:true});abort(signal);
+ try{abort(signal);progress("Reading printed text");const {data}=await interruptible(worker.recognize(canvas,{}, {text:true,blocks:true}),signal);abort(signal);
  const lines:SourceLine[]=[];
  for(const block of data.blocks??[])for(const p of block.paragraphs??[])for(const l of p.lines??[]){const b=l.bbox;lines.push({text:l.text.trim(),page,source:"ocr",confidence:l.confidence,box:b?normalized(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,canvas):undefined});}
- if(!lines.length)for(const text of data.text.split(/\r?\n/).filter(Boolean))lines.push({text,page,source:"ocr",confidence:data.confidence});
+ if(!lines.length)for(const text of data.text.split(/\r?\n/).filter(Boolean))lines.push({text,page,source:"ocr"});
  return {lines,pages:[preview(canvas)],warnings:quality(canvas),provider:"Tesseract.js 6.0.1"};
  }finally{signal.removeEventListener("abort",stop);stop();}
 }
