@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import shared from "@/components/auth/AuthShell.module.css";
 
-type Errors = Partial<Record<"fullName" | "email" | "phone" | "password" | "confirmPassword", string>>;
+type Errors = Partial<Record<"firstName" | "lastName" | "email" | "phone" | "password" | "confirmPassword", string>>;
 
 export default function SignupPage() {
   const router = useRouter();
 
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +23,8 @@ export default function SignupPage() {
   const [errors, setErrors] = useState<Errors>({});
   const clear = (key: keyof Errors) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
 
-  const onFullName = (v: string) => { setFullName(v); clear("fullName"); };
+  const onFirstName = (v: string) => { setFirstName(v); clear("firstName"); };
+  const onLastName = (v: string) => { setLastName(v); clear("lastName"); };
   const onEmail = (v: string) => { setEmail(v); clear("email"); };
   const onPhone = (v: string) => { setPhone(v); clear("phone"); };
   const onPasswordChange = (v: string) => { setPassword(v); clear("password"); if (confirmPassword) clear("confirmPassword"); };
@@ -40,7 +42,8 @@ export default function SignupPage() {
 
   function validate(): Errors {
     const next: Errors = {};
-    if (!fullName.trim()) next.fullName = "Enter your full name.";
+    if (!firstName.trim()) next.firstName = "Enter your first name.";
+    if (!lastName.trim()) next.lastName = "Enter your last name.";
     if (!email.trim()) next.email = "Enter your email address.";
     if (phone && !/^[\d+\-()\s]{7,}$/.test(phone)) next.phone = "Enter a valid contact number.";
     if (!password) next.password = "Create a password.";
@@ -61,28 +64,50 @@ export default function SignupPage() {
 
   return (
     <div className={shared.card}>
-      <div className={shared.cardHeaderCentered}>
-        <h1 className={`${shared.cardTitle} ${shared.cardTitleLg}`}>Welcome to MET!</h1>
-        <p className={shared.cardSubtitle}>Create your account to get started with the MET portal.</p>
+      <div>
+        <h1 className={`${shared.cardTitle} ${shared.cardTitleLg}`}>Let&apos;s get you started!</h1>
+        <p className={shared.cardSubtitle}>
+          Let&apos;s create your MET account with {email.trim() || "hello@example.com"}.
+        </p>
       </div>
 
       <form className={shared.form} onSubmit={submit} noValidate>
-        <div className={shared.field}>
-          <label className={shared.label} htmlFor="signup-name">Full name</label>
-          <div className={shared.inputRow}>
-            <input
-              id="signup-name"
-              type="text"
-              className={shared.input}
-              placeholder="Juan Dela Cruz"
-              value={fullName}
-              onChange={(e) => onFullName(e.target.value)}
-              onAnimationStart={autofill(onFullName)}
-              autoComplete="name"
-              aria-invalid={!!errors.fullName}
-            />
+        <div className={shared.fieldRow}>
+          <div className={shared.field}>
+            <label className={shared.label} htmlFor="signup-first-name">First name</label>
+            <div className={shared.inputRow}>
+              <input
+                id="signup-first-name"
+                type="text"
+                className={shared.input}
+                placeholder="Juan"
+                value={firstName}
+                onChange={(e) => onFirstName(e.target.value)}
+                onAnimationStart={autofill(onFirstName)}
+                autoComplete="given-name"
+                aria-invalid={!!errors.firstName}
+              />
+            </div>
+            {errors.firstName && <p className={shared.errorText} role="alert">{errors.firstName}</p>}
           </div>
-          {errors.fullName && <p className={shared.errorText} role="alert">{errors.fullName}</p>}
+
+          <div className={shared.field}>
+            <label className={shared.label} htmlFor="signup-last-name">Last name</label>
+            <div className={shared.inputRow}>
+              <input
+                id="signup-last-name"
+                type="text"
+                className={shared.input}
+                placeholder="Dela Cruz"
+                value={lastName}
+                onChange={(e) => onLastName(e.target.value)}
+                onAnimationStart={autofill(onLastName)}
+                autoComplete="family-name"
+                aria-invalid={!!errors.lastName}
+              />
+            </div>
+            {errors.lastName && <p className={shared.errorText} role="alert">{errors.lastName}</p>}
+          </div>
         </div>
 
         <div className={shared.field}>
