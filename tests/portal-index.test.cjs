@@ -1,0 +1,10 @@
+const test=require("node:test"),assert=require("node:assert/strict");
+const {execFileSync}=require("node:child_process"),{mkdtempSync,rmSync}=require("node:fs"),{tmpdir}=require("node:os"),{join,resolve}=require("node:path");
+const dir=mkdtempSync(join(tmpdir(),"met-portal-index-"));
+execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),resolve("src/lib/portal-index.ts"),"--target","ES2020","--module","commonjs","--strict","--skipLibCheck","--outDir",dir]);
+const lib=require(join(dir,"portal-index.js"));
+test.after(()=>rmSync(dir,{recursive:true,force:true}));
+test("search uses allowed display fields, not document contents",()=>{const rows=lib.indexRecords("met-demo-document-index-v1",[{id:"1",title:"Sample tariff",category:"Tariff",url:"https://private.example",preview:"data:secret"}]);assert.equal(lib.searchResults(rows,"sample tariff","employee").length,1);assert.equal(lib.searchResults(rows,"private.example","employee").length,0);assert.equal(rows[0].recordId,"1");});
+test("administrator route excluded for employee",()=>{const pages=[{key:"a",label:"Activity Logs",detail:"Administration",group:"Pages",path:lib.adminPath}];assert.equal(lib.searchResults(pages,"activity","employee").length,0);assert.equal(lib.searchResults(pages,"activity","administrator").length,1);});
+test("diff creates, updates and deletes without retaining private values",()=>{const changes=lib.diffRecords("met-demo-rates-v1",[{id:"1",net:"2500",email:"old"},{id:"2"}],[{id:"1",net:"2800",email:"new"},{id:"3"}]);assert.deepEqual(changes.map(c=>c.action),["Updated","Created","Deleted"]);assert.deepEqual(changes[0].changes.find(c=>c.field==="net"),{field:"net",before:"2500",after:"2800"});assert.equal(changes[0].changes.find(c=>c.field==="email").after,undefined);});
+test("approval simulation and no-op saves",()=>{const key="met-demo-requests-v1",before=[{id:"1",status:"Pending"}];assert.equal(lib.diffRecords(key,before,[{id:"1",status:"Approved"}])[0].action,"Approved");assert.deepEqual(lib.diffRecords(key,before,before),[]);assert.deepEqual(lib.diffRecords("met-demo-account-v1",[],[{id:"1"}]),[]);});

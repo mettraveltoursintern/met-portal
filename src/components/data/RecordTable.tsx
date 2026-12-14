@@ -6,6 +6,9 @@ import details from "./RecordDetails.module.css";
 import { StatusBadge } from "./StatusBadge";
 import { TableCell } from "./TableCell";
 import { useFocusRecord } from "@/lib/focus";
+import {logRecordView} from "@/lib/activity-log";
+import {usePathname} from "next/navigation";
+import {navGroups} from "@/lib/nav/registry";
 
 export interface RecordColumn<T> { label: string; render: (row: T) => ReactNode; main?: boolean; align?: "right" }
 export interface DetailItem { label: string; value: ReactNode; wide?: boolean }
@@ -34,11 +37,13 @@ export function RecordTable<T extends { id: string }>({
   empty?: string;
 }) {
   const [open, setOpen] = useState<T | null>(null);
-  useFocusRecord((id) => rows.some((x) => x.id === id), (id) => setOpen(rows.find((x) => x.id === id)!));
+  const path=usePathname();const module=navGroups.flatMap(g=>g.links).find(l=>l.href===path)?.label||path;
+  function show(r:T){logRecordView(module,r.id);setOpen(r);}
+  useFocusRecord((id) => rows.some((x) => x.id === id), (id) => show(rows.find((x) => x.id === id)!));
   const current = open ? rows.find((r) => r.id === open.id) ?? open : null;
   const onRow = (r: T, e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest("a,button,input,select,textarea,summary,details")) return;
-    setOpen(r);
+    show(r);
   };
   return (
     <>
@@ -55,7 +60,7 @@ export function RecordTable<T extends { id: string }>({
               <tr key={r.id} className={styles.clickRow} onClick={(e) => onRow(r, e)}>
                 {columns.map((c, i) => (
                   <td key={c.label} className={i === 0 ? styles.colMain : undefined} style={c.align ? { textAlign: c.align } : undefined}>
-                    {i === 0 ? <button type="button" className={styles.linkCell} onClick={() => setOpen(r)}><TableCell>{c.render(r)}</TableCell></button> : <TableCell>{c.render(r)}</TableCell>}
+                    {i === 0 ? <button type="button" className={styles.linkCell} onClick={() => show(r)}><TableCell>{c.render(r)}</TableCell></button> : <TableCell>{c.render(r)}</TableCell>}
                   </td>
                 ))}
                 {actions && <td className={styles.colActions}><div className={styles.actions}>{actions(r, "row")}</div></td>}

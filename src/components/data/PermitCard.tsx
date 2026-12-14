@@ -2,6 +2,7 @@
 import { Zoomable } from "./Zoomable";
 import {StatusBadge} from "@/components/data/StatusBadge";
 import { useState } from "react";
+import {logRecordView,recordActivity} from "@/lib/activity-log";
 import { ChevronRight, FileText } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { useFocusRecord } from "@/lib/focus";
@@ -32,7 +33,8 @@ function remaining(expiry: string, asOf: string) {
 
 export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; onEdit: () => void }) {
   const [open, setOpen] = useState(false);
-  useFocusRecord((id) => id === row.id, () => setOpen(true));
+  const openDetails=()=>{logRecordView("Accreditations",row.id);setOpen(true);};
+  useFocusRecord((id) => id === row.id, openDetails);
   const source = safeExternalUrl(row.source || "");
   const total = row.issued && row.expiry ? toTime(row.expiry) - toTime(row.issued) : 0;
   const progress = total > 0 && asOf ? Math.min(100, Math.max(0, ((toTime(asOf) - toTime(row.issued)) / total) * 100)) : null;
@@ -56,11 +58,11 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
         tabIndex={0}
         aria-haspopup="dialog"
         aria-label={`${row.title} — view full details`}
-        onClick={() => setOpen(true)}
+        onClick={openDetails}
         onKeyDown={e => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            setOpen(true);
+            openDetails();
           }
         }}
       >
@@ -88,7 +90,7 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
           footer={
             <>
               <button type="button" data-dismiss="" className={styles.ghost} onClick={() => setOpen(false)}>Close</button>
-              {source && <a href={source} target="_blank" rel="noopener noreferrer" className={styles.ghostLink}>View document</a>}
+              {source && <a href={source} target="_blank" rel="noopener noreferrer" className={styles.ghostLink} onClick={()=>recordActivity({action:"Opened source",module:"Accreditations",recordId:row.id})}>View document</a>}
               <button type="button" className={styles.primaryBtn} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>
             </>
           }
