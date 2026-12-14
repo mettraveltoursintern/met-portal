@@ -2,7 +2,7 @@
 
 import { Select } from "@/components/ui/Select";
 import { Modal } from "@/components/ui/Modal";
-import { useState, type FormEvent } from "react";
+import { useState, type AnimationEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
@@ -34,6 +34,27 @@ export default function SignupPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [step, setStep] = useState<Step>("form");
   const clear = (key: keyof Errors) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
+
+  // Named setters, reused by both typing and browser autofill below, so the two never disagree.
+  const onFullName = (v: string) => { setFullName(v); clear("fullName"); };
+  const onEmail = (v: string) => { setEmail(v); clear("email"); };
+  const onEmployeeId = (v: string) => setEmployeeId(v);
+  const onPhone = (v: string) => { setPhone(v); clear("phone"); };
+  const onPosition = (v: string) => { setPosition(v); clear("position"); };
+  const onPasswordChange = (v: string) => { setPassword(v); clear("password"); if (confirmPassword) clear("confirmPassword"); };
+  const onConfirmChange = (v: string) => { setConfirmPassword(v); clear("confirmPassword"); };
+
+  /**
+   * Chrome/Safari fill autofilled fields without a normal keystroke event, so React's
+   * state can silently fall out of sync with what the field visibly shows (the hint
+   * below, and even submit validation, would then disagree with the real value). A
+   * harmless CSS animation fires only on autofill (see AuthShell.module.css); this
+   * catches it and re-reads the field so state always matches what's on screen.
+   */
+  const autofill = (set: (v: string) => void) => (e: AnimationEvent<HTMLInputElement>) => {
+    if (e.animationName === "onAutoFillStart") set(e.currentTarget.value);
+  };
+
 
   function validate(): Errors {
     const next: Errors = {};
@@ -83,7 +104,8 @@ export default function SignupPage() {
               className={shared.input}
               placeholder="Juan Dela Cruz"
               value={fullName}
-              onChange={(e) => { setFullName(e.target.value); clear("fullName"); }}
+              onChange={(e) => onFullName(e.target.value)}
+              onAnimationStart={autofill(onFullName)}
               autoComplete="name"
               aria-invalid={!!errors.fullName}
             />
@@ -100,7 +122,8 @@ export default function SignupPage() {
               className={shared.input}
               placeholder="you@metholiday.ph"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); clear("email"); }}
+              onChange={(e) => onEmail(e.target.value)}
+              onAnimationStart={autofill(onEmail)}
               autoComplete="email"
               aria-invalid={!!errors.email}
             />
@@ -118,7 +141,8 @@ export default function SignupPage() {
                 className={shared.input}
                 placeholder="MET-EMP-000 (optional)"
                 value={employeeId}
-                onChange={(e) => setEmployeeId(e.target.value)}
+                onChange={(e) => onEmployeeId(e.target.value)}
+                onAnimationStart={autofill(onEmployeeId)}
                 autoComplete="off"
               />
             </div>
@@ -133,7 +157,8 @@ export default function SignupPage() {
                 className={shared.input}
                 placeholder="+63 9xx xxx xxxx"
                 value={phone}
-                onChange={(e) => { setPhone(e.target.value); clear("phone"); }}
+                onChange={(e) => onPhone(e.target.value)}
+                onAnimationStart={autofill(onPhone)}
                 autoComplete="tel"
                 aria-invalid={!!errors.phone}
               />
@@ -188,7 +213,8 @@ export default function SignupPage() {
               className={shared.input}
               placeholder="e.g. Travel Consultant"
               value={position}
-              onChange={(e) => { setPosition(e.target.value); clear("position"); }}
+              onChange={(e) => onPosition(e.target.value)}
+              onAnimationStart={autofill(onPosition)}
               autoComplete="organization-title"
               aria-invalid={!!errors.position}
             />
@@ -207,7 +233,8 @@ export default function SignupPage() {
               className={`${shared.input} ${shared.inputWithToggle}`}
               placeholder="••••••••••••"
               value={password}
-              onChange={(e) => { setPassword(e.target.value); clear("password"); if (confirmPassword) clear("confirmPassword"); }}
+              onChange={(e) => onPasswordChange(e.target.value)}
+              onAnimationStart={autofill(onPasswordChange)}
               autoComplete="new-password"
               aria-invalid={!!errors.password}
             />
@@ -236,7 +263,8 @@ export default function SignupPage() {
               className={`${shared.input} ${shared.inputWithToggle}`}
               placeholder="••••••••••••"
               value={confirmPassword}
-              onChange={(e) => { setConfirmPassword(e.target.value); clear("confirmPassword"); }}
+              onChange={(e) => onConfirmChange(e.target.value)}
+              onAnimationStart={autofill(onConfirmChange)}
               autoComplete="new-password"
               aria-invalid={!!errors.confirmPassword}
             />

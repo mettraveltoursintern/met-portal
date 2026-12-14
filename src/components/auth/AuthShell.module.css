@@ -280,6 +280,19 @@
   height: 44px;
 }
 
+/* A harmless animation that only plays when the browser autofills a field — lets the
+   page notice the fill (React doesn't get a normal keystroke event for it) and keep
+   its own state in sync. See the "autofill" handler in signup/page.tsx. */
+@keyframes onAutoFillStart {
+  from {}
+  to {}
+}
+
+.input:-webkit-autofill {
+  animation-name: onAutoFillStart;
+  animation-duration: 1ms;
+}
+
 .input::placeholder {
   color: var(--text-muted);
 }
