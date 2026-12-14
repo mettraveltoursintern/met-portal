@@ -1,11 +1,24 @@
 "use client";
 import {useSyncExternalStore,useMemo} from "react";
 import type {Report} from "./reports";
+import {validDate} from "./model";
 import {recordActivity} from "@/lib/activity-log";
 const key="met-demo-project-reports-v1",event="met-demo-project-reports";
 function read(){try{return localStorage.getItem(key)||"[]";}catch{return "!unavailable";}}
 function subscribe(fn:()=>void){window.addEventListener("storage",fn);window.addEventListener(event,fn);return()=>{window.removeEventListener("storage",fn);window.removeEventListener(event,fn);};}
-function decode(raw:string):Report[]{const x:unknown=JSON.parse(raw);if(!Array.isArray(x)||x.some(r=>!r||r.version!==1||typeof r.id!=="string"||typeof r.scope!=="string"||typeof r.generated!=="string"||typeof r.today!=="string"||!r.stats||!r.filters||!Array.isArray(r.rows)||!Array.isArray(r.projects)||!Array.isArray(r.departments)||!Array.isArray(r.employees)))throw Error("Invalid report history.");return x;}
+const string=(x:unknown):x is string=>typeof x==="string";
+const count=(x:unknown):x is number=>typeof x==="number"&&Number.isInteger(x)&&x>=0;
+const progress=(x:unknown)=>x===null||(count(x)&&x<=100);
+function decode(raw:string):Report[]{
+ const x:unknown=JSON.parse(raw);
+ if(!Array.isArray(x)||x.length>100)throw Error("Invalid report history.");
+ for(const r of x){
+  if(!r||r.version!==1||!["id","scope","generated","today"].every(k=>string(r[k]))||!validDate(r.today)||!count(r.revision)||!r.stats||!["total","done","ongoing","overdue"].every(k=>count(r.stats[k]))||!progress(r.stats.progress)||!r.filters||!["project","department","employee","from","to"].every(k=>string(r.filters[k]))||!Array.isArray(r.rows))throw Error("Invalid report.");
+  for(const row of r.rows)if(!row||!["id","code","title","project","department","owner","start","end","completed","status","dependencies","blocker","conflict","next"].every(k=>string(row[k]))||!count(row.progress)||row.progress>100||!count(row.daysLate)||typeof row.milestone!=="boolean")throw Error("Invalid report row.");
+  for(const group of [r.projects,r.departments,r.employees])if(!Array.isArray(group)||group.some(g=>!g||!string(g.name)||!count(g.total)||!count(g.done)||!count(g.overdue)||!progress(g.progress)))throw Error("Invalid report group.");
+ }
+ return x;
+}
 export function useReportHistory(){
  const raw=useSyncExternalStore(subscribe,read,()=>"[]");
  const state=useMemo(()=>{try{return {history:decode(raw),historyError:""};}catch{return {history:[] as Report[],historyError:"Report history is unavailable or invalid. Existing storage will not be overwritten."};}},[raw]);

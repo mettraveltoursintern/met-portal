@@ -7,12 +7,12 @@ import {wordBytes,excelBytes,printHtml} from "@/lib/project-management/report-ex
 import {useReportHistory} from "@/lib/project-management/report-history";
 import {recordActivity} from "@/lib/activity-log";
 import styles from "./page.module.css";
-type Props={data:Workspace;employees:DirectoryEntry[];departments:DirectoryEntry[];initialProject:string;initialEmployee:string;error:string;autoGenerate:number};
+type Props={data:Workspace;employees:DirectoryEntry[];departments:DirectoryEntry[];initialProject:string;initialEmployee:string;error:string;initialReport:Report|null;initialMessage:string};
 function download(name:string,bytes:Uint8Array<ArrayBuffer>,mime:string){const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function Group({title,rows}:{title:string;rows:ReportGroup[]}){return <section><h3>{title}</h3><div className={styles.reportScroll}><table className={styles.reportTable}><thead><tr><th>Name</th><th>Tasks</th><th>Completed</th><th>Overdue</th><th>Progress</th></tr></thead><tbody>{rows.map((g,i)=><tr key={i}><td>{g.name}</td><td>{g.total}</td><td>{g.done}</td><td>{g.overdue}</td><td>{g.progress===null?"N/A":g.progress+"%"}</td></tr>)}</tbody></table></div>{!rows.length&&<p>No records.</p>}</section>}
-export function ReportWorkspace({data,employees,departments,initialProject,initialEmployee,error,autoGenerate}:Props){
- const [filters,setFilters]=useState<ReportFilters>(()=>({...emptyFilters,project:initialProject,employee:initialEmployee}));
- const [report,setReport]=useState<Report|null>(null),[message,setMessage]=useState(""),[historyOpen,setHistoryOpen]=useState(false),[detail,setDetail]=useState(true);
+export function ReportWorkspace({data,employees,departments,initialProject,initialEmployee,error,initialReport,initialMessage}:Props){
+ const [filters,setFilters]=useState<ReportFilters>(()=>initialReport?{...initialReport.filters}:({...emptyFilters,project:initialProject,employee:initialEmployee}));
+ const [report,setReport]=useState<Report|null>(initialReport),[message,setMessage]=useState(initialMessage),[historyOpen,setHistoryOpen]=useState(false),[detail,setDetail]=useState(true);
  const {history,historyError,saveReport}=useReportHistory();
  const patch=(p:Partial<ReportFilters>)=>setFilters(f=>({...f,...p}));
  function generate(e?:FormEvent){e?.preventDefault();if(error)return;try{const r=buildReport(data,filters,employees,departments,crypto.randomUUID(),new Date());setReport(r);const problem=saveReport(r);setMessage(problem||"Report generated and saved in this browser.");}catch(e){setMessage(e instanceof Error?e.message:"Unable to generate report.");}}
@@ -21,7 +21,7 @@ export function ReportWorkspace({data,employees,departments,initialProject,initi
  const saved=report&&history.some(x=>x.id===report.id);
  const stale=report&&(report.revision!==data.revision||report.today!==businessDate()||JSON.stringify(report.filters)!==JSON.stringify(filters));
  return <div className={styles.reportWorkspace}>
-  <section className={styles.panel+" "+styles.reportSetup}><div className={styles.heading}><div><h2>Progress Reports</h2><p>{autoGenerate?"Choose your report scope, then generate from the latest saved records.":"Create and revisit management reports."}</p></div><button aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}><History size={16}/> History ({history.length})</button></div>
+  <section className={styles.panel+" "+styles.reportSetup}><div className={styles.heading}><div><h2>Progress Reports</h2><p>Create and revisit management reports from the latest saved records.</p></div><button aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}><History size={16}/> History ({history.length})</button></div>
    <form onSubmit={generate} className={styles.reportFilters}>
     <label>Project<select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">All projects</option>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <label>Department<select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">All departments</option>{departments.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
