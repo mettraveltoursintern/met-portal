@@ -4,8 +4,8 @@ import {useAssets,useEmployees} from "@/lib/demo/hr";
 import {useOrders,receivedQty} from "@/lib/demo/workflows";
 import {useDemoRecords} from "@/lib/demo/records";
 import {useDemoRole,currentRole,recordActivity,logRecordView} from "@/lib/activity-log";
-import {CONDITIONS,conditionOf,holderLabel} from "@/lib/inventory/management.mjs";
-import {CASE_KEY,assignedTo,startCase,checklist,clearanceStatus,updateCase,returnAsset,type ClearanceCase,type ClearanceItem} from "@/lib/inventory/offboarding.mjs";
+import {CONDITIONS,conditionOf,holderLabel,historyOf} from "@/lib/inventory/management.mjs";
+import {CASE_KEY,assignedTo,startCase,checklist,clearanceStatus,updateCase,returnAsset,type ClearanceCase} from "@/lib/inventory/offboarding.mjs";
 import type {DemoRow} from "@/components/data/DemoRegister";
 import {Metrics} from "@/components/data/DemoRegister";
 import {StatusBadge} from "@/components/data/StatusBadge";
@@ -17,6 +17,7 @@ const seed:ClearanceCase[]=[];
 const stamp=()=>({id:crypto.randomUUID(),at:new Date().toISOString(),actor:"Demo administrator"});
 const latest=(cases:ClearanceCase[],id:string)=>cases.find(c=>c.employeeId===id);
 const fmt=(value:string)=>new Date(value).toLocaleString("en-PH",{timeZone:"Asia/Manila"});
+function returnEvidence(row:DemoRow|null,eventId:string){try{return row&&eventId?historyOf(row).find(e=>e.id===eventId):undefined;}catch{return undefined;}}
 const describe:Record<string,string>={"Started":"Start inventory clearance","Cleared":"Confirm inventory clearance","Cancelled":"Cancel clearance case","Reopened":"Reopen clearance","Reported missing":"Report missing equipment","Return":"Verify physical return","Verified return":"Verify previously released equipment","Resolved condition":"Resolve returned condition issue"};
 type Pending={action:string;assetId?:string};
 function ActionDialog({pending,onClose,onConfirm}:{pending:Pending;onClose:()=>void;onConfirm:(reason:string,condition:string)=>string|null}){
@@ -87,13 +88,15 @@ export function OffboardingPanel(){
  {(!profile.c||profile.c.status==="cancelled")?<><h3>Current equipment</h3>{assets.filter(r=>assignedTo(r,profile.employee)).map(r=><article key={r.id} className={local.item}><strong>{r.name} · {r.code}</strong><small>{conditionOf(r)} · {qty(r)} unit(s){!r.employeeId?" · Unlinked holder":""}</small></article>)}{profile.count===0&&<p>No currently assigned records found. Verify the inventory before confirming clearance.</p>}{canEdit&&<button className={styles.primary} onClick={()=>open({action:"Started"})}>Start inventory clearance</button>}</>:<>
  <div className={styles.actions}><span className={styles.muted}>Case {profile.c.id.slice(0,8)} · Started {fmt(profile.c.startedAt)}</span>{profile.c.status==="cleared"?<button onClick={()=>open({action:"Reopened"})}>Reopen clearance</button>:<><button className={styles.primary} disabled={profile.items.some(i=>!i.ready)} onClick={()=>open({action:"Cleared"})}>Confirm inventory clearance</button><button onClick={()=>open({action:"Cancelled"})}>Cancel case</button></>}</div>
  <h3>Return checklist</h3>
- {profile.items.map(item=><article key={item.id} className={local.item}><div className={local.itemHead}><div><strong>{item.row?.name||"Unavailable asset record"}</strong><small>{item.row?.code||item.id} · {item.condition}</small>{item.row&&<small>Current holder: {holderLabel(item.row,employees)}</small>}</div><span className={item.ready?local.success:local.error}>{item.status}</span></div>
+ {profile.items.map(item=>{const evidence=returnEvidence(item.row,item.eventId);return <article key={item.id} className={local.item}><div className={local.itemHead}><div><strong>{item.row?.name||"Unavailable asset record"}</strong><small>{item.row?.code||item.id} · {item.condition}</small>{item.row&&<small>Current holder: {holderLabel(item.row,employees)}</small>}</div><span className={item.ready?local.success:local.error}>{item.status}</span></div>
+ {evidence&&<p className={styles.muted}>Custody event: {fmt(evidence.at)} · {evidence.actor} · {evidence.reason}</p>}
  {profile.c?.status==="open"&&<div className={styles.actions}>{["Outstanding","Reported missing"].includes(item.status)&&<><button onClick={()=>open({action:"Return",assetId:item.id})}>Verify return</button>{item.status!=="Reported missing"&&<button onClick={()=>open({action:"Reported missing",assetId:item.id})}>Mark missing</button>}</>}{item.status==="Return verification required"&&<button onClick={()=>open({action:"Verified return",assetId:item.id})}>Verify recovery</button>}{item.status==="Returned · condition review"&&<button onClick={()=>open({action:"Resolved condition",assetId:item.id})}>Record resolution</button>}</div>}
  {["Unlinked holder","Grouped / unavailable","Unverified release","Missing record","History needs review"].includes(item.status)&&<p className={styles.muted}>Custodian review required in the inventory register. Clearance remains blocked.</p>}
- </article>)}
+ </article>;})}
  {!profile.items.length&&<p>No tracked equipment found for this case. Review the register before confirming clearance.</p>}
  </>}
  {profile.c&&<><h3>Clearance history</h3>{[...profile.c.events].reverse().map(e=><article key={e.id} className={local.item}><strong>{e.action}</strong><small>{fmt(e.at)} · {e.actor}</small><p>{e.note}</p>{e.assetId&&<small>Asset: {assets.find(r=>r.id===e.assetId)?.code||e.assetId}</small>}</article>)}</>}
+ {cases.filter(c=>c.employeeId===profile.employee.id&&c.id!==profile.c?.id).map(c=><details key={c.id} className={styles.panel}><summary>Prior case {c.id.slice(0,8)} · {c.status} · {fmt(c.startedAt)}</summary>{[...c.events].reverse().map(e=><article key={e.id} className={local.item}><strong>{e.action}</strong><small>{fmt(e.at)} · {e.actor}</small><p>{e.note}</p></article>)}</details>)}
  {message&&<p role="status">{message}</p>}
  </div></Modal>}
  {pending&&profile&&<ActionDialog pending={pending} onClose={()=>setPending(null)} onConfirm={perform}/>}
