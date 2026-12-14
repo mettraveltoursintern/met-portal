@@ -76,7 +76,7 @@ export function Modal({
             </button>
           </div>
         )}
-        <div className={styles.body}>{children}</div>
+        <div className={`${styles.body}${hero && !footer ? ` ${styles.bodyNoFooter}` : ""}`}>{children}</div>
         {footer && <div className={styles.footer}>{footer}</div>}
       </div>
     </div>

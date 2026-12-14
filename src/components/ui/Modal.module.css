@@ -181,6 +181,9 @@
 .dialogHero .body { padding: 4px 28px 12px; }
 .dialogHero .footer { padding: 16px 28px 24px; background: var(--bg); }
 
+/* No footer to carry the dialog's bottom weight, so the body closes it out instead. */
+.dialogHero .bodyNoFooter { padding-bottom: 30px; }
+
 /* Forms keep their actions in a row ruled off from the fields, like a footer. */
 .body :global(form [class*="formActions"]) { justify-content: flex-end; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); }
 
@@ -210,6 +213,7 @@
   .footer > * { flex: 1 1 0; min-width: 0; }
   .footer > button, .footer > a { min-height: 44px; justify-content: center; border-radius: var(--radius-sm); }
   .dialogHero .body { padding: 0 18px 8px; }
+  .dialogHero .bodyNoFooter { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
   .dialogHero .footer { padding: 12px 18px calc(16px + env(safe-area-inset-bottom)); }
 
   /* Records and long forms are pages of their own: full screen, with a back arrow. */
