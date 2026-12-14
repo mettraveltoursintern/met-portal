@@ -213,7 +213,7 @@
   .body { padding: 16px; overscroll-behavior: contain; }
   .footer { gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
   .footer > * { flex: 1 1 0; min-width: 0; }
-  .footer > button, .footer > a { min-height: 44px; justify-content: center; border-radius: var(--radius-sm); }
+  .footer > button, .footer > a { min-height: 44px; justify-content: center; border-radius: var(--control-radius); }
   .dialogHero .body { padding: 0 18px 8px; }
   .dialogHero .bodyNoFooter { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
   .dialogHero .footer { padding: 12px 18px calc(16px + env(safe-area-inset-bottom)); }

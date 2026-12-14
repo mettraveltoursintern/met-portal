@@ -35,7 +35,7 @@
   align-items: center;
   height: 38px;
   padding: 0 var(--space-md);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -216,7 +216,7 @@
   width: 26px;
   height: 26px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: none;
   color: var(--text-muted);
   cursor: pointer;

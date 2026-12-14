@@ -213,7 +213,7 @@
   justify-content: center;
   height: var(--control-h);
   padding: 0 20px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;

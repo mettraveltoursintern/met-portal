@@ -126,7 +126,7 @@
   justify-content: center;
   height: 42px;
   margin-top: 8px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: var(--brand-action);
   color: #fff;
   font-size: 13px;

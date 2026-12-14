@@ -2,7 +2,7 @@
 .heading,.actions,.toolbar,.timelineTools,.stats,.overall,.rowProgress{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .heading,.timelineTools{justify-content:space-between}
 .heading h1{font-family:var(--font-display);font-size:28px;margin:0}.heading h2{margin:0}.heading p,.foot,.demo{margin:4px 0;color:var(--text-secondary);font-size:12px}
-.root button,.root select,.root input:not([type=checkbox]),.root textarea{font:inherit;border:1px solid var(--border-control);border-radius:6px;background-color:var(--bg);color:var(--text);padding:8px 10px;min-height:34px}
+.root button,.root select,.root input:not([type=checkbox]),.root textarea{font:inherit;border:1px solid var(--border-control);border-radius:var(--control-radius);background-color:var(--bg);color:var(--text);padding:8px 10px;min-height:34px}
 .root button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:600}.root button:hover{background:var(--surface-muted)}.root button:focus-visible,.root input:focus-visible,.root select:focus-visible,.root textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.root button:disabled{opacity:.5;cursor:not-allowed}
 .root button.primary{background:var(--brand-action);border-color:var(--brand-action);color:white}
 .demo{background:var(--surface-muted);padding:9px 12px;border-radius:6px}
@@ -30,7 +30,7 @@
 .ganttControls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--border)}
 .periodControls,.zoomControls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .periodLabel{font-size:12px;margin-left:4px;white-space:nowrap}
-.zoomSwitch{display:inline-flex;border:1px solid var(--border-control);border-radius:6px;overflow:hidden}
+.zoomSwitch{display:inline-flex;border:1px solid var(--border-control);border-radius:var(--control-radius);overflow:hidden}
 .root .zoomSwitch button{border:0;border-radius:0;min-width:47px;padding:6px 9px}
 .root .zoomSwitch button+button{border-left:1px solid var(--border)}
 .root .zoomSwitch button[aria-pressed=true]{color:#ad235e;background:var(--brand-soft)}
@@ -138,7 +138,7 @@
 .previewToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 18px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
 .previewExports,.previewViewControls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .root .previewToolbar button{min-height:32px;padding:6px 9px;font-size:12px;white-space:nowrap}
-.previewZoom{display:inline-flex;border:1px solid var(--border-control);border-radius:6px;overflow:hidden;background:var(--bg)}
+.previewZoom{display:inline-flex;border:1px solid var(--border-control);border-radius:var(--control-radius);overflow:hidden;background:var(--bg)}
 .root .previewZoom button{border:0;border-radius:0;min-width:32px}
 .root .previewZoom button+button{border-left:1px solid var(--border)}
 .root .previewZoom button:nth-child(2){min-width:55px;font-variant-numeric:tabular-nums}

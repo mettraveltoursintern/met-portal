@@ -231,7 +231,7 @@
 .fieldRow {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 14px;
+  gap: 8px 14px;
 }
 
 .sectionLabel {
@@ -312,7 +312,7 @@
   height: var(--control-h);
   padding: 0 20px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: var(--bg);
   color: var(--text);
   font-size: 13px;
@@ -403,7 +403,7 @@
   background: none;
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
 }
 
 .toggleBtn:hover {
@@ -466,7 +466,7 @@
   width: 100%;
   height: var(--control-h);
   border: 1px solid var(--brand);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: var(--brand);
   color: #fff;
   font-size: 13px;
@@ -817,7 +817,7 @@
   height: var(--control-h);
   padding: 0 18px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: var(--bg);
   font-size: 13px;
   font-weight: 600;

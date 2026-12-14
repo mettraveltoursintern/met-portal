@@ -69,7 +69,7 @@
   /* Form controls */
   --control-h: 38px;
   --control-pad-x: 10px;
-  --control-radius: var(--radius-sm);
+  --control-radius: var(--radius-md);
   --check-size: 18px;
   --control-ring: 0 0 0 3px rgba(237, 60, 130, 0.16);
 

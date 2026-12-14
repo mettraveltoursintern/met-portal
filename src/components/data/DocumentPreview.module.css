@@ -42,7 +42,7 @@
   height: 34px;
   padding: 0 16px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: #ed3c82;
   color: #fff;
   font-size: 13px;

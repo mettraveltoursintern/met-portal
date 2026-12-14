@@ -5,9 +5,9 @@
   --font-field: var(--font-sans);
 }
 
-.switch { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--bg); box-shadow: 0 8px 24px rgba(17, 20, 28, 0.18); font-size: 12px; font-weight: 600; }
+.switch { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--control-radius); background: var(--bg); box-shadow: 0 8px 24px rgba(17, 20, 28, 0.18); font-size: 12px; font-weight: 600; }
 .switch span { padding: 0 8px; color: var(--text-secondary); }
-.switch button { min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--radius-full); background: none; font: inherit; color: var(--text); cursor: pointer; }
+.switch button { min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--control-radius); background: none; font: inherit; color: var(--text); cursor: pointer; }
 .switch button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 
 /* Stay out of the way of popups and printing. */

@@ -68,7 +68,7 @@
   min-height: 40px;
   align-content: center;
   padding: 9px 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--control-radius);
   font-family: var(--font-sans);
   color: var(--text);
   cursor: pointer;

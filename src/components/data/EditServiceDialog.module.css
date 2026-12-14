@@ -91,7 +91,7 @@
   height: var(--control-h);
   padding: 0 18px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: var(--bg);
   color: var(--text);
   font-size: 13px;
@@ -107,7 +107,7 @@
   height: var(--control-h);
   padding: 0 20px;
   border: 1px solid var(--brand-action);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: var(--brand-action);
   color: #fff;
   font-size: 13px;

@@ -7,7 +7,7 @@
   height: 38px;
   padding: 0 16px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   color: var(--text-muted);
   background: var(--bg);
   transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
