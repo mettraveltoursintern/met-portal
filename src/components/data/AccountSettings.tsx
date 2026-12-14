@@ -17,7 +17,8 @@ import { useNotices } from "@/components/shell/useNotices";
 import { initials, photoStyle, useAccount } from "@/lib/demo/account";
 import { useHq } from "@/lib/demo/corporate";
 import { useDepartments } from "@/lib/demo/master";
-import { useRequests } from "@/lib/demo/hr";
+import { collectDemoAccountExport } from "@/lib/demo/account-export";
+import { setDemoRole } from "@/lib/activity-log";
 import styles from "./AccountSettings.module.css";
 
 type Section = "profile" | "help" | "security" | "schedule" | "statistics" | "activity" | "notifications" | "appearance";
@@ -28,8 +29,8 @@ const GROUPS: { label: string; items: [Section, string, LucideIcon, string][] }[
     ["security", "Security & Password", ShieldCheck, "Password and sign-in."],
   ] },
   { label: "Activity", items: [
-    ["schedule", "Schedule", CalendarDays, "Leave, expiries, bookings and events by date."],
-    ["statistics", "My Statistics", ChartColumn, "Summaries from the records in this browser."],
+    ["schedule", "Schedule", CalendarDays, "Shared fictional portal schedule; not an authenticated personal calendar."],
+    ["statistics", "My Statistics", ChartColumn, "Sample portal-wide summaries; personal statistics need sign-in."],
     ["activity", "Activity History", History, "Recent changes made on this device."],
   ] },
   { label: "Preferences", items: [
@@ -49,6 +50,7 @@ const FAQ: [string, string][] = [
 ];
 
 const SHORTCUTS: [string, string][] = [
+  ["Ctrl + K / ⌘ + K", "Open portal-wide Quick Search"],
   ["Esc", "Close a popup or menu"],
   ["Tab / Shift + Tab", "Move between fields and buttons"],
   ["Enter", "Open the focused item or choose an option"],
@@ -56,18 +58,13 @@ const SHORTCUTS: [string, string][] = [
   ["Home / End", "Jump to the first or last dropdown option"],
 ];
 
-/** Downloads everything this portal has saved in the browser. */
+/** Export only the allowlisted demo account and its local history. */
 function downloadData() {
-  const data: Record<string, unknown> = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i)!;
-    if (!key.startsWith("met-")) continue;
-    try { data[key] = JSON.parse(localStorage.getItem(key)!); } catch { data[key] = localStorage.getItem(key); }
-  }
+  const data = collectDemoAccountExport((key) => localStorage.getItem(key));
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "met-portal-data.json";
+  a.download = "met-demo-account-data.json";
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -114,7 +111,7 @@ function ProfileDetails() {
         <Facts rows={[["Department", account.department || "Not set"], ["Position", <Soon key="p" />], ["Account type / role", <Soon key="r">Not assigned yet</Soon>]]} />
       </Block>
       {draft && (
-        <Modal title="Edit profile" subtitle="Saved in this browser only." size="sm" onClose={() => setDraft(null)}>
+        <Modal title="Edit profile" subtitle="Fictional demo details only. These do not change employee records or access permissions." size="sm" onClose={() => setDraft(null)}>
           <form className={styles.form} onSubmit={submit}>
             <label>Full name<input value={draft.name} maxLength={80} autoComplete="name" placeholder="Demo user" autoFocus onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
             <label>Email address<input type="email" value={draft.email} maxLength={120} autoComplete="email" placeholder="you@metholiday.ph" onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
@@ -176,7 +173,7 @@ function ProfileHero() {
         </div>
       <Feedback message={message} />
       {draft !== null && (
-        <Modal title="Edit profile picture" subtitle="Kept in this browser only." size="sm" onClose={() => setDraft(null)}>
+        <Modal title="Edit profile picture" subtitle="Use a fictional/sample image only. Kept in this browser." size="sm" onClose={() => setDraft(null)}>
           <form className={styles.form} onSubmit={save}>
             <ImageUpload label="Picture" value={draft} onChange={setDraft} />
             {message && !message.ok && <Feedback message={message} />}
@@ -210,13 +207,15 @@ function ProfileSettings() {
 
 function HelpAndPrivacy() {
   const [hq] = useHq();
+  const [exportError, setExportError] = useState("");
   const lines = (v = "") => v.split("\n").map((x) => x.trim()).filter(Boolean);
   const emails = lines(hq[0]?.emails);
   const phones = lines(hq[0]?.phones);
   return (
     <>
-      <Block title="Your data" action={<button type="button" className={styles.secondary} onClick={downloadData}><Download size={15} aria-hidden="true" />Download my data</button>}>
-      <p className={styles.text}>Records, profile details and preferences are saved only in this browser. Nothing you enter is sent to a MET server. This is a review preview, so please don&apos;t enter real personal or client information.</p>
+      <Block title="Your data" action={<button type="button" className={styles.secondary} onClick={() => { try { downloadData(); setExportError(""); } catch { setExportError("Browser storage unavailable; export not created."); } }}><Download size={15} aria-hidden="true" />Download my data</button>}>
+      <p className={styles.text}>This export includes only the demo account profile, display preferences and local profile-change history. It excludes administrative activity logs, other portal records and attachments. This is a review preview; please do not enter real personal or client information.</p>
+      {exportError && <p role="alert" className={styles.note}>{exportError}</p>}
       </Block>
       <Block title="Help center">
       <div className={styles.faq}>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
@@ -276,12 +275,7 @@ function Statistics() {
 
 function useActivity() {
   const { events } = useAccount();
-  const [requests] = useRequests();
-  const items = [
-    ...events,
-    ...requests.flatMap((r) => r.events.map((e, i) => ({ id: `${r.id}-${i}`, at: e.at, text: `${r.type} · ${r.filer} · ${e.status}` }))),
-  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
-  return items;
+  return [...events].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
 }
 
 function Trail({ items }: { items: { id: string; text: string; at: string }[] }) {
@@ -291,8 +285,8 @@ function Trail({ items }: { items: { id: string; text: string; at: string }[] })
 function ActivityHistory() {
   const items = useActivity();
   return (
-    <Block title="Recent changes">
-      {items.length ? <Trail items={items} /> : <p className={styles.empty}>No activity yet. Changes to your profile or preferences, and requests filed on this device, will appear here.</p>}
+    <Block title="Recent profile and preference changes" hint="Local demo history only, not the restricted administrator Activity Logs.">
+      {items.length ? <Trail items={items} /> : <p className={styles.empty}>No activity yet. Changes to your demo profile or preferences on this device will appear here.</p>}
     </Block>
   );
 }
@@ -383,7 +377,7 @@ export function AccountSettings() {
         </div>
         <div className={styles.bottom}>
           <Link href="/home" className={styles.link}><ArrowLeft size={17} strokeWidth={1.7} aria-hidden="true" />Back to Dashboard</Link>
-          <Link href="/login" className={`${styles.link} ${styles.signOut}`}><LogOut size={17} strokeWidth={1.7} aria-hidden="true" />Sign Out</Link>
+          <Link href="/login" className={`${styles.link} ${styles.signOut}`} onClick={() => setDemoRole("employee")}><LogOut size={17} strokeWidth={1.7} aria-hidden="true" />Exit demo</Link>
         </div>
       </nav>
       <div className={styles.column}>

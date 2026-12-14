@@ -75,15 +75,18 @@ export default function SignupPage() {
     e.preventDefault();
     const next = validate();
     setErrors(next);
-    if (Object.keys(next).length === 0) setStep("check-email");
+    if (Object.keys(next).length === 0) {
+      setPassword(""); setConfirmPassword(""); setShowPassword(false); setShowConfirm(false);
+      setStep("check-email");
+    }
   }
 
   return (
     <div className={shared.card}>
       <div>
-        <h1 className={shared.cardTitle}>Create your MET Executive OS account</h1>
+        <h1 className={shared.cardTitle}>Preview MET employee onboarding</h1>
         <p className={shared.cardSubtitle}>
-          Set up access to manage your department&apos;s operations.
+          Demo only. Use fictional details and a sample password, never real credentials. Production accounts will require an authorized MET invitation.
         </p>
       </div>
 
@@ -158,7 +161,8 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <p className={shared.sectionLabel}>Employment information</p>
+        <p className={shared.sectionLabel}>Sample employment information</p>
+        <p className={shared.demoNote}>These selections are illustrative only. HR and authorized administrators will assign actual employee records, positions and permissions.</p>
 
         <div className={shared.fieldRow}>
           <div className={shared.field}>
@@ -211,7 +215,7 @@ export default function SignupPage() {
           {errors.position && <p className={shared.errorText} role="alert">{errors.position}</p>}
         </div>
 
-        <p className={shared.sectionLabel}>Secure your account</p>
+        <p className={shared.sectionLabel}>Sample password</p>
 
         <div className={shared.field}>
           <div className={shared.fieldLabelRow}>
@@ -295,14 +299,13 @@ export default function SignupPage() {
             onChange={(e) => { setAgreed(e.target.checked); clear("agreed"); }}
           />
           <span>
-            I agree to the <a title="Not implemented yet">Terms</a> and{" "}
-            <a title="Not implemented yet">Privacy Policy</a>.
+            I understand this is a fictional onboarding preview. No real account, email verification or access permission is created.
           </span>
         </label>
         {errors.agreed && <p className={shared.errorText} role="alert">{errors.agreed}</p>}
 
         <button type="submit" className={shared.submitBtn}>
-          Create Account
+          Preview registration
         </button>
 
         <p className={shared.demoNote}>
@@ -316,39 +319,38 @@ export default function SignupPage() {
 
       {step === "check-email" && (
         <Modal
-          title="Check your email"
-          subtitle="One more step to activate your account."
+          title="Email verification preview"
+          subtitle="Simulation only — no email has been sent."
           size="sm"
           icon={<Mail size={18} aria-hidden="true" />}
           onClose={() => setStep("form")}
           footer={
             <>
               <button type="button" className={shared.modalSecondaryBtn} onClick={() => setStep("form")}>Edit details</button>
-              <button type="button" className={shared.modalPrimaryBtn} onClick={() => setStep("done")}>I&apos;ve verified my email</button>
+              <button type="button" className={shared.modalPrimaryBtn} onClick={() => setStep("done")}>Simulate verification</button>
             </>
           }
         >
           <p className={shared.modalText}>
-            We&apos;ve sent a verification link to <strong>{email || "your email address"}</strong>.
-            Open it to confirm you own this address and activate your account.
+            In the future, an authorized invitation will verify the employee&apos;s work email. This demo does not send a link, verify an address or activate an account.
           </p>
           <p className={shared.modalHint}>
-            Didn&apos;t get it? Check your spam folder, or go back and double-check your email address.
+            You can edit your fictional details or continue the simulation. Real employee onboarding will be implemented with Supabase Auth.
           </p>
         </Modal>
       )}
 
       {step === "done" && (
         <Modal
-          title="Registration successful"
-          subtitle="Your account is ready."
+          title="Registration preview complete"
+          subtitle="No account has been created."
           size="sm"
           icon={<CheckCircle2 size={18} aria-hidden="true" />}
-          onClose={() => router.push("/home")}
-          footer={<button type="button" className={shared.modalPrimaryBtn} onClick={() => router.push("/home")}>Continue to dashboard</button>}
+          onClose={() => setStep("form")}
+          footer={<button type="button" className={shared.modalPrimaryBtn} onClick={() => router.push("/home")}>Open demo dashboard</button>}
         >
           <p className={shared.modalText}>
-            Welcome, {fullName.split(/\s+/)[0] || "there"}. Your MET Executive OS account has been verified and created.
+            The sample onboarding flow is complete. You can explore the public demo dashboard. You are not signed in, and no access rights have been assigned.
           </p>
         </Modal>
       )}

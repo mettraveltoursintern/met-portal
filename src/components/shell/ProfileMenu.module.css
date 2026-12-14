@@ -38,3 +38,5 @@
 @media (prefers-reduced-motion: reduce) {
   .who, .item, .toggle, .toggle::after { transition: none; }
 }
+
+.menuError { margin: 6px 12px; color: var(--danger); font-size: 12px; }

@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "scanner:assets": "node scripts/prepare-scanner-assets.mjs",
+    "test:scanner": "node --test tests/document-extraction.test.cjs",
+    "predev": "npm run scanner:assets",
+    "prebuild": "npm run test:scanner && npm run scanner:assets"
   },
   "dependencies": {
     "lucide-react": "^1.87.0",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
+import {useDemoRole} from "@/lib/activity-log";
 import { navGroups, findActiveGroupLabel } from "@/lib/nav/registry";
 import { navIconMap } from "./nav-icons";
 import metLogo from "@/assets/met-logo-transparent.png";
@@ -21,6 +22,7 @@ import styles from "./Sidebar.module.css";
  */
 export function Sidebar() {
   const pathname = usePathname();
+  const role=useDemoRole();
   const [trackedPathname, setTrackedPathname] = useState(pathname);
   const [manualOpenGroup, setManualOpenGroup] = useState<string | null>(
     () => findActiveGroupLabel(pathname) ?? navGroups[0]?.label ?? null,
@@ -50,7 +52,7 @@ export function Sidebar() {
 
       <div className={styles.navScroll}>
         <ul className={styles.groupList}>
-          {navGroups.map((group) => {
+          {navGroups.filter(group=>role==="administrator"||group.label!=="Administration").map((group) => {
             const Icon = navIconMap[group.icon];
 
             const isCurrent = activeGroupLabel === group.label;

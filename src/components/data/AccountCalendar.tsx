@@ -144,7 +144,7 @@ export function AccountCalendar() {
     : format(selected, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   return (
-    <section className={styles.wrap} data-view={view} aria-label="Calendar">
+    <section className={styles.wrap} data-view={view} aria-label="Shared demo calendar">
       <div className={styles.calendar}>
         <div className={styles.head}>
           <h2 aria-live="polite">{title}</h2>
@@ -180,7 +180,7 @@ export function AccountCalendar() {
         {view === "day" && <TimeGrid dates={[selected]} today={today} on={on} />}
 
         <ul className={styles.legend}>{KINDS.map(([k, label]) => <li key={k} data-kind={k}>{label}</li>)}</ul>
-        {view !== "month" && <p className={styles.note}>From the sample records in this browser, shared across the portal.</p>}
+        {view !== "month" && <p className={styles.note}>Shared fictional portal records, not a personal or permission-scoped calendar. Do not enter real employee or client information.</p>}
       </div>
 
       {view === "month" && (
@@ -195,7 +195,7 @@ export function AccountCalendar() {
             {upcoming.length ? <ul className={styles.list}>{upcoming.map((x) => <Entry key={x.id} x={x} withDate />)}</ul>
               : <p>Nothing coming up.</p>}
           </div>
-          <p>From the sample records in this browser, shared across the portal.</p>
+          <p>Shared fictional portal records, not a personal or permission-scoped calendar. Do not enter real employee or client information.</p>
         </div>
       )}
     </section>

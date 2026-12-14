@@ -1,0 +1,26 @@
+.widget{position:fixed;right:24px;bottom:24px;z-index:40;font-family:var(--font-field);font-size:13px;color:var(--text)}
+:global(body:has([data-modal]:not(.motion-leaving))) .widget{visibility:hidden;pointer-events:none}
+.launcher{display:flex;align-items:center;gap:9px;background:#b62260;color:white;border:0;border-radius:999px;padding:13px 20px;box-shadow:0 5px 24px #30213235;font-weight:650;cursor:pointer}
+.panel{width:420px;height:min(640px,calc(100dvh - 48px));max-width:calc(100vw - 48px);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 18px 60px #1a1b2530;overflow:hidden}
+.panel[data-large=true]{width:700px;height:min(780px,calc(100dvh - 48px))}
+.header{display:flex;align-items:center;gap:9px;padding:13px;background:var(--bg);border-top:4px solid var(--brand);border-bottom:1px solid var(--border)}
+.avatar{width:38px;height:38px;object-fit:cover;object-position:top;border-radius:50%;background:var(--brand-ice-aqua)}
+.heading{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.heading strong{font-size:16px}.heading small,.source,.footer small,.context,.flow small{color:var(--text-secondary);font-size:11px}
+.header button,.feedback button{display:grid;place-items:center;border:0;background:transparent;color:var(--text-secondary);cursor:pointer;border-radius:6px;padding:7px;flex-shrink:0}
+.header button:hover,.feedback button:hover,.feedback button[aria-pressed=true]{background:var(--brand-soft);color:#a21e54}
+.context{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 14px;background:var(--surface-muted);border-bottom:1px solid var(--border)}
+.context strong{color:#a21e54}.context span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.messages{flex:1;overflow:auto;min-height:0;padding:16px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.welcome h2{font-size:18px;margin:0 0 6px;font-family:var(--font-display)}.welcome p,.answer p,.flow p{line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.welcome p{color:var(--text-secondary)}.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shortcuts button,.action,.buttons button{border:1px solid var(--border-strong);background:var(--bg);color:var(--text);border-radius:8px;padding:10px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;font:inherit}
+.shortcuts button{min-height:58px}.shortcuts button svg,.action svg{flex-shrink:0;color:#087b76}
+.shortcuts button:hover,.action:hover,.buttons button:hover{border-color:var(--brand);background:var(--brand-soft)}
+.exchange{display:flex;flex-direction:column;gap:12px}.question{align-self:flex-end;max-width:88%;background:var(--brand-soft);padding:10px 13px;border-radius:10px 10px 2px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.answer strong{font-size:11px;color:#087b76}.action{width:100%}.feedback{display:flex;gap:3px}
+.flow{display:flex;flex-direction:column;gap:10px;border:1px solid var(--border-strong);padding:13px;border-radius:10px;background:var(--surface-muted)}
+.flow label{display:grid;gap:4px}.flow select{max-width:100%;padding:8px;border:1px solid var(--border-control);border-radius:6px;background:var(--bg);color:var(--text)}.buttons{display:flex;flex-wrap:wrap;gap:6px}
+.footer{padding:12px;border-top:1px solid var(--border);display:grid;gap:7px}.footer form{display:flex;gap:8px;align-items:flex-end}.footer textarea{min-width:0;flex:1;resize:none;border:1px solid var(--border-control);border-radius:9px;padding:9px;font:inherit;color:var(--text);background:var(--bg)}
+.footer form button{border:0;background:#b62260;color:white;border-radius:8px;padding:10px;cursor:pointer}.footer form button:disabled{opacity:.45;cursor:not-allowed}.footer p{margin:0;color:var(--text-secondary)}.footer small{text-align:center}
+.widget :is(button,textarea,select):focus-visible{outline:2px solid #087b76;outline-offset:2px}
+@media(max-width:600px){.widget{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.panel,.panel[data-large=true]{width:calc(100vw - 24px);max-width:none;height:calc(100dvh - 24px)}.header{padding:10px;gap:5px}.header button{padding:7px}.messages{padding:12px}.shortcuts{grid-template-columns:1fr}.shortcuts button{min-height:42px}}

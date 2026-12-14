@@ -1,6 +1,8 @@
 "use client";
 
 import {Toolbar} from "@/components/data/Toolbar";
+import {useFocusRecord} from "@/lib/focus";
+import {logRecordView,recordActivity} from "@/lib/activity-log";
 import {confirmDialog} from "@/components/ui/confirm";
 import {Select} from "@/components/ui/Select";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -167,9 +169,10 @@ export default function QuotationDraftPage() {
     if(activeId&&!history.some(x=>x.id===activeId)){setStatus("Saved quotation no longer exists. Start a new quotation or duplicate an existing record.");return;}
     if(saveHistory(next)){setActiveId(record.id);setStatus("Quotation snapshot saved in this browser.");}else setStatus("Browser storage unavailable; quotation not saved.");
   }
+  useFocusRecord(id=>history.some(x=>x.id===id),id=>{void openQuote(history.find(x=>x.id===id)!);});
   async function openQuote(record:SavedQuote,duplicate=false){
     if(!await confirmDialog("Replace the current editor contents? Unsaved edits will be discarded."))return;
-    cancelImageUpload();setService(record.service);setQ({...structuredClone(record.quote),...(duplicate?{reference:"",issued:""}:{})});
+    logRecordView("Quotations",record.id);cancelImageUpload();setService(record.service);setQ({...structuredClone(record.quote),...(duplicate?{reference:"",issued:""}:{})});
     setLinks(duplicate?emptyQuoteLinks:{...emptyQuoteLinks,...record.links});setActiveId(duplicate?null:record.id);setQuoteStatus(duplicate?"Draft":record.status);
     setNewItems({inclusions:"",exclusions:""});setCustom({inclusions:"",exclusions:""});setEditing(null);setItName("");setItDays([{route:"",activities:""}]);setPresetName("");setTab("builder");
     setStatus(duplicate?"Copied to a new unsaved draft. Review dates, rates and client information.":"Saved snapshot opened. Changes will not affect history until saved.");
@@ -217,7 +220,7 @@ export default function QuotationDraftPage() {
     const button=win.document.getElementById("print") as HTMLButtonElement|null;
     const printStatus=win.document.getElementById("print-status");
     if(button){
-      button.addEventListener("click",()=>win.print());
+      button.addEventListener("click",()=>{recordActivity({action:"Print requested",module:"Quotations",recordId:activeId||"unsaved-draft"});win.print();});
       void Promise.all(Array.from(win.document.images).map(image=>image.decode().then(()=>true,()=>false))).then(results=>{
         if(win.closed)return;
         if(results.every(Boolean)){button.disabled=false;button.textContent="Print / Save as PDF";}
