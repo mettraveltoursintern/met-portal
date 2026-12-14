@@ -24,7 +24,17 @@ def call(path, method="GET", token=None, body=None, key=anon, schema="met_api"):
     try:
         with opener.open(req,timeout=15) as r:
             raw=r.read(); return r.status,json.loads(raw) if raw else None
-    except urllib.error.HTTPError as e: return e.code,None
+    except urllib.error.HTTPError as e:
+        # Only allow a structured error identifier and status into diagnostics.
+        # Never return or print message/detail/hint, response bodies or headers.
+        error_code=None
+        try:
+            payload=json.loads(e.read(65536))
+            candidate=payload.get("code") if isinstance(payload,dict) else None
+            if isinstance(candidate,str) and __import__("re").fullmatch(r"(?:[0-9A-Z]{5}|PGRST[0-9]{3})",candidate):
+                error_code=candidate
+        except (ValueError,TypeError): pass
+        return e.code,{"error_code":error_code}
 def check(ok,label):
     if not ok: raise AssertionError(label)
     print(label+": passed")
@@ -68,8 +78,55 @@ code,_=call("/rest/v1/employees?select=id",token=at,schema="core")
 check(code==406,"Raw core schema not exposed")
 code,_=call("/rest/v1/my_workspaces?select=organization_id",token=at,schema="public")
 check(code==406,"Default public schema no longer exposed")
-code,_=call("/rest/v1/my_workspaces","POST",at,{"organization_id":org2})
-check(code in (400,401,403,405),"Direct write denied")
+# Verify effective ACLs for every exposed view, including column-level grants,
+# before exercising write requests. A join view may be intrinsically non-updatable
+# and reject before a privilege check, so it is not sufficient on its own.
+acl=sql("""select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
+cross join (values ('anon'),('authenticated'),('service_role')) r(role_name)
+where n.nspname='met_api' and c.relkind in ('r','v','m','p','f')
+and (has_table_privilege(r.role_name,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE')
+or has_any_column_privilege(r.role_name,c.oid,'INSERT,UPDATE'));""")
+check(acl=="0","No API mutation privileges (table or column)")
+# Preserve a complete snapshot of the two underlying tables for the join view.
+snapshot_query="""select jsonb_build_array(
+(select jsonb_agg(to_jsonb(o) order by o.id) from core.organizations o),
+(select jsonb_agg(to_jsonb(m) order by m.id) from identity.memberships m))::text;"""
+before=sql(snapshot_query)
+code,err=call("/rest/v1/my_workspaces","POST",at,{"organization_id":org2})
+error_code=err.get("error_code") if isinstance(err,dict) else None
+print("Workspace POST: HTTP",code,"error code",error_code)
+# PostgreSQL's join-view rewrite can reject with 55000 or 0A000 before ACL
+# enforcement; PostgREST can map those errors to 500/501. Do not treat any
+# arbitrary server error as a pass. Require a recognized read-only error,
+# or the original client-denial statuses, AND unchanged database state.
+check(code in (400,401,403,405) or
+      (code in (500,501) and error_code in ("55000","0A000")),
+      "Direct workspace write denied")
+check(sql(snapshot_query)==before,"Workspace write left canonical rows unchanged")
+# Independently prove denial against a simple automatically updatable view,
+# with a real readable row and otherwise valid payloads, not a malformed write.
+dept=str(uuid.uuid4()); role=str(uuid.uuid4()); permission=str(uuid.uuid4())
+sql(f"""insert into core.departments(id,organization_id,code,name) values('{dept}','{org1}','SIGNED_TEST','Original');
+insert into identity.roles(id,organization_id,code,name) values('{role}','{org1}','signed.reader','Synthetic reader');
+insert into identity.permissions(id,organization_id,code) values('{permission}','{org1}','department.read');
+insert into identity.role_permissions(organization_id,role_id,permission_id) values('{org1}','{role}','{permission}');
+insert into identity.role_grants(organization_id,membership_id,role_id,scope_type,granted_by_membership_id)
+select '{org1}',id,'{role}','organization',id from identity.memberships where organization_id='{org1}';""")
+dept_path="/rest/v1/department_directory?id=eq."+dept
+code,rows=call(dept_path,token=at)
+check(code==200 and isinstance(rows,list) and len(rows)==1 and rows[0]["id"]==dept and rows[0]["name"]=="Original","Readable department fixture")
+dept_snapshot="select jsonb_agg(to_jsonb(d) order by d.id)::text from core.departments d;"
+before=sql(dept_snapshot)
+for method,request_path,body in (
+    ("POST","/rest/v1/department_directory",{"organization_id":org1,"code":"UNAUTHORIZED","name":"Unauthorized"}),
+    ("PATCH",dept_path,{"name":"Unauthorized"}),
+    ("DELETE",dept_path,None),
+):
+    code,err=call(request_path,method,at,body)
+    error_code=err.get("error_code") if isinstance(err,dict) else None
+    print("Department",method,": HTTP",code,"error code",error_code)
+    check(code==403 and error_code=="42501","Department "+method+" denied by privileges")
+    check(sql(dept_snapshot)==before,"Department "+method+" left canonical rows unchanged")
 code,rows=call("/rest/v1/audit_directory?select=id",token=at)
 check(code==200 and rows==[],"No implicit auditor access")
 # Tamper signature without changing the claim payload.
