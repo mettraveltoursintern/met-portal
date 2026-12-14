@@ -1,12 +1,13 @@
 "use client";
 
-import {Select} from "@/components/ui/Select";
-import { useMemo, useState } from "react";
+import { Select } from "@/components/ui/Select";
+import { Modal } from "@/components/ui/Modal";
+import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
 import shared from "@/components/auth/AuthShell.module.css";
-import { navGroups } from "@/lib/nav/registry";
+import { useDepartments } from "@/lib/demo/master";
 
 function passwordStrength(password: string) {
   let score = 0;
@@ -25,16 +26,57 @@ const strengthLabel: Record<number, string> = {
   4: "Strong",
 };
 
+const EMPLOYMENT_TYPES = ["Regular", "Probationary", "Contractual"];
+
+type Step = "form" | "check-email" | "done";
+type Errors = Partial<Record<"fullName" | "email" | "phone" | "department" | "position" | "employmentType" | "password" | "confirmPassword" | "agreed", string>>;
+
 export default function SignupPage() {
   const router = useRouter();
+  const [departments] = useDepartments();
+
   const [fullName, setFullName] = useState("");
+  const [employeeId, setEmployeeId] = useState("");
   const [email, setEmail] = useState("");
-  const [department, setDepartment] = useState(navGroups[0]?.label ?? "");
+  const [phone, setPhone] = useState("");
+  const [department, setDepartment] = useState("");
+  const [position, setPosition] = useState("");
+  const [employmentType, setEmploymentType] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [agreed, setAgreed] = useState(false);
 
+  const [errors, setErrors] = useState<Errors>({});
+  const [step, setStep] = useState<Step>("form");
+  const clear = (key: keyof Errors) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
+
   const strength = useMemo(() => passwordStrength(password), [password]);
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (!fullName.trim()) next.fullName = "Enter your full name.";
+    if (!email.trim()) next.email = "Enter your work email.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email address.";
+    if (phone && !/^[\d+\-()\s]{7,}$/.test(phone)) next.phone = "Enter a valid contact number.";
+    if (!department) next.department = "Select your department.";
+    if (!position.trim()) next.position = "Enter your position or job title.";
+    if (!employmentType) next.employmentType = "Select your employment type.";
+    if (!password) next.password = "Create a password.";
+    else if (password.length < 8) next.password = "Use at least 8 characters.";
+    if (!confirmPassword) next.confirmPassword = "Confirm your password.";
+    else if (confirmPassword !== password) next.confirmPassword = "Passwords don't match.";
+    if (!agreed) next.agreed = "You must agree to continue.";
+    return next;
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const next = validate();
+    setErrors(next);
+    if (Object.keys(next).length === 0) setStep("check-email");
+  }
 
   return (
     <div className={shared.card}>
@@ -45,17 +87,11 @@ export default function SignupPage() {
         </p>
       </div>
 
-      <form
-        className={shared.form}
-        onSubmit={(e) => {
-          e.preventDefault();
-          router.push("/home");
-        }}
-      >
+      <form className={shared.form} onSubmit={submit} noValidate>
+        <p className={shared.sectionLabel}>Your details</p>
+
         <div className={shared.field}>
-          <label className={shared.label} htmlFor="signup-name">
-            Full name
-          </label>
+          <label className={shared.label} htmlFor="signup-name">Full name</label>
           <div className={shared.inputRow}>
             <input
               id="signup-name"
@@ -63,16 +99,16 @@ export default function SignupPage() {
               className={shared.input}
               placeholder="Juan Dela Cruz"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => { setFullName(e.target.value); clear("fullName"); }}
               autoComplete="name"
+              aria-invalid={!!errors.fullName}
             />
           </div>
+          {errors.fullName && <p className={shared.errorText} role="alert">{errors.fullName}</p>}
         </div>
 
         <div className={shared.field}>
-          <label className={shared.label} htmlFor="signup-email">
-            Work email
-          </label>
+          <label className={shared.label} htmlFor="signup-email">Work email</label>
           <div className={shared.inputRow}>
             <input
               id="signup-email"
@@ -80,35 +116,106 @@ export default function SignupPage() {
               className={shared.input}
               placeholder="you@metholiday.ph"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); clear("email"); }}
               autoComplete="email"
+              aria-invalid={!!errors.email}
             />
+          </div>
+          {errors.email && <p className={shared.errorText} role="alert">{errors.email}</p>}
+        </div>
+
+        <div className={shared.fieldRow}>
+          <div className={shared.field}>
+            <label className={shared.label} htmlFor="signup-employee-id">Employee ID</label>
+            <div className={shared.inputRow}>
+              <input
+                id="signup-employee-id"
+                type="text"
+                className={shared.input}
+                placeholder="MET-EMP-000 (optional)"
+                value={employeeId}
+                onChange={(e) => setEmployeeId(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+          </div>
+
+          <div className={shared.field}>
+            <label className={shared.label} htmlFor="signup-phone">Contact number</label>
+            <div className={shared.inputRow}>
+              <input
+                id="signup-phone"
+                type="tel"
+                className={shared.input}
+                placeholder="+63 9xx xxx xxxx"
+                value={phone}
+                onChange={(e) => { setPhone(e.target.value); clear("phone"); }}
+                autoComplete="tel"
+                aria-invalid={!!errors.phone}
+              />
+            </div>
+            {errors.phone && <p className={shared.errorText} role="alert">{errors.phone}</p>}
+          </div>
+        </div>
+
+        <p className={shared.sectionLabel}>Employment information</p>
+
+        <div className={shared.fieldRow}>
+          <div className={shared.field}>
+            <label className={shared.label} htmlFor="signup-department">Department</label>
+            <Select
+              id="signup-department"
+              className={shared.select}
+              value={department}
+              onChange={(e) => { setDepartment(e.target.value); clear("department"); }}
+              aria-invalid={!!errors.department}
+            >
+              <option value="">Select department</option>
+              {departments.filter((d) => d.active).map((d) => (
+                <option key={d.id} value={d.name}>{d.name}</option>
+              ))}
+            </Select>
+            {errors.department && <p className={shared.errorText} role="alert">{errors.department}</p>}
+          </div>
+
+          <div className={shared.field}>
+            <label className={shared.label} htmlFor="signup-employment-type">Employment type</label>
+            <Select
+              id="signup-employment-type"
+              className={shared.select}
+              value={employmentType}
+              onChange={(e) => { setEmploymentType(e.target.value); clear("employmentType"); }}
+              aria-invalid={!!errors.employmentType}
+            >
+              <option value="">Select type</option>
+              {EMPLOYMENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </Select>
+            {errors.employmentType && <p className={shared.errorText} role="alert">{errors.employmentType}</p>}
           </div>
         </div>
 
         <div className={shared.field}>
-          <label className={shared.label} htmlFor="signup-department">
-            Department
-          </label>
-          <Select
-            id="signup-department"
-            className={shared.select}
-            value={department}
-            onChange={(e) => setDepartment(e.target.value)}
-          >
-            {navGroups.map((g) => (
-              <option key={g.label} value={g.label}>
-                {g.label}
-              </option>
-            ))}
-          </Select>
+          <label className={shared.label} htmlFor="signup-position">Position / job title</label>
+          <div className={shared.inputRow}>
+            <input
+              id="signup-position"
+              type="text"
+              className={shared.input}
+              placeholder="e.g. Travel Consultant"
+              value={position}
+              onChange={(e) => { setPosition(e.target.value); clear("position"); }}
+              autoComplete="organization-title"
+              aria-invalid={!!errors.position}
+            />
+          </div>
+          {errors.position && <p className={shared.errorText} role="alert">{errors.position}</p>}
         </div>
+
+        <p className={shared.sectionLabel}>Secure your account</p>
 
         <div className={shared.field}>
           <div className={shared.fieldLabelRow}>
-            <label className={shared.label} htmlFor="signup-password">
-              Password
-            </label>
+            <label className={shared.label} htmlFor="signup-password">Password</label>
             {password && (
               <span
                 className={shared.strengthLabel}
@@ -132,8 +239,9 @@ export default function SignupPage() {
               className={`${shared.input} ${shared.inputWithToggle}`}
               placeholder="••••••••••••"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); clear("password"); if (confirmPassword) clear("confirmPassword"); }}
               autoComplete="new-password"
+              aria-invalid={!!errors.password}
             />
             <button
               type="button"
@@ -152,33 +260,98 @@ export default function SignupPage() {
               />
             ))}
           </div>
+          {errors.password && <p className={shared.errorText} role="alert">{errors.password}</p>}
+        </div>
+
+        <div className={shared.field}>
+          <label className={shared.label} htmlFor="signup-confirm">Confirm password</label>
+          <div className={shared.inputRow}>
+            <input
+              id="signup-confirm"
+              type={showConfirm ? "text" : "password"}
+              className={`${shared.input} ${shared.inputWithToggle}`}
+              placeholder="••••••••••••"
+              value={confirmPassword}
+              onChange={(e) => { setConfirmPassword(e.target.value); clear("confirmPassword"); }}
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirmPassword}
+            />
+            <button
+              type="button"
+              className={shared.toggleBtn}
+              onClick={() => setShowConfirm((v) => !v)}
+              aria-label={showConfirm ? "Hide password" : "Show password"}
+            >
+              {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+          {errors.confirmPassword && <p className={shared.errorText} role="alert">{errors.confirmPassword}</p>}
         </div>
 
         <label className={shared.checkboxRow}>
           <input
             type="checkbox"
             checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
+            onChange={(e) => { setAgreed(e.target.checked); clear("agreed"); }}
           />
           <span>
             I agree to the <a title="Not implemented yet">Terms</a> and{" "}
             <a title="Not implemented yet">Privacy Policy</a>.
           </span>
         </label>
+        {errors.agreed && <p className={shared.errorText} role="alert">{errors.agreed}</p>}
 
         <button type="submit" className={shared.submitBtn}>
           Create Account
         </button>
 
         <p className={shared.demoNote}>
-          Front-end preview only — this takes you straight to the dashboard, no real account
-          creation yet.
+          Front-end preview only — no email is sent and no account is created yet.
         </p>
       </form>
 
       <p className={shared.switchRow}>
         Already have an account? <Link href="/login">Sign in</Link>
       </p>
+
+      {step === "check-email" && (
+        <Modal
+          title="Check your email"
+          subtitle="One more step to activate your account."
+          size="sm"
+          icon={<Mail size={18} aria-hidden="true" />}
+          onClose={() => setStep("form")}
+          footer={
+            <>
+              <button type="button" className={shared.modalSecondaryBtn} onClick={() => setStep("form")}>Edit details</button>
+              <button type="button" className={shared.modalPrimaryBtn} onClick={() => setStep("done")}>I&apos;ve verified my email</button>
+            </>
+          }
+        >
+          <p className={shared.modalText}>
+            We&apos;ve sent a verification link to <strong>{email || "your email address"}</strong>.
+            Open it to confirm you own this address and activate your account.
+          </p>
+          <p className={shared.modalHint}>
+            Didn&apos;t get it? Check your spam folder, or go back and double-check your email address.
+          </p>
+        </Modal>
+      )}
+
+      {step === "done" && (
+        <Modal
+          title="Registration successful"
+          subtitle="Your account is ready."
+          size="sm"
+          icon={<CheckCircle2 size={18} aria-hidden="true" />}
+          onClose={() => router.push("/home")}
+          footer={<button type="button" className={shared.modalPrimaryBtn} onClick={() => router.push("/home")}>Continue to dashboard</button>}
+        >
+          <p className={shared.modalText}>
+            Welcome, {fullName.split(/\s+/)[0] || "there"}. Your MET Executive OS account has been verified and created.
+          </p>
+        </Modal>
+      )}
     </div>
   );
 }
