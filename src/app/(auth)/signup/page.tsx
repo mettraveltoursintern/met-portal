@@ -1,12 +1,38 @@
 "use client";
 
-import { useState, type AnimationEvent, type FormEvent } from "react";
+import { useState, type AnimationEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import shared from "@/components/auth/AuthShell.module.css";
 
 type Errors = Partial<Record<"firstName" | "lastName" | "email" | "phone" | "password" | "confirmPassword", string>>;
+type Step = "form" | "check-email" | "done";
+
+function PopupBadge({ children }: { children: ReactNode }) {
+  return (
+    <div className={shared.popupBadge} aria-hidden="true">
+      {Array.from({ length: 8 }, (_, i) => <span key={i} className={shared.confetti} />)}
+      {children}
+    </div>
+  );
+}
+
+// Back-to-front: raised flap, letter, front pocket, closed flap.
+function OpeningEnvelope() {
+  return (
+    <svg className={shared.envelope} viewBox="0 0 24 24">
+      <path className={shared.flapOpen} d="M3 9l9-6 9 6z" />
+      <g className={shared.letter}>
+        <rect x="6" y="10" width="12" height="9" rx="1" />
+        <path d="M9 13h6M9 15.5h4" />
+      </g>
+      <path d="M3 9l9 6 9-6v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+      <path className={shared.flapClosed} d="M3 9l9 6 9-6z" />
+    </svg>
+  );
+}
 
 export default function SignupPage() {
   const router = useRouter();
@@ -21,6 +47,7 @@ export default function SignupPage() {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const [errors, setErrors] = useState<Errors>({});
+  const [step, setStep] = useState<Step>("form");
   const clear = (key: keyof Errors) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
 
   const onFirstName = (v: string) => { setFirstName(v); clear("firstName"); };
@@ -58,7 +85,7 @@ export default function SignupPage() {
     const next = validate();
     setErrors(next);
     if (Object.keys(next).length === 0) {
-      router.push("/home");
+      setStep("check-email");
     }
   }
 
@@ -211,6 +238,63 @@ export default function SignupPage() {
       <p className={shared.switchRow}>
         Already have an account? <Link href="/login">Sign in</Link>
       </p>
+
+      {step === "check-email" && (
+        <Modal
+          title="Email verification preview"
+          size="sm"
+          hero={
+            <div className={shared.popupHero}>
+              <PopupBadge>
+                <OpeningEnvelope />
+              </PopupBadge>
+              <h2 className={shared.popupHeroTitle}>Check your inbox!</h2>
+              <p className={shared.popupHeroSubtitle}>Simulation only — no email has been sent.</p>
+            </div>
+          }
+          onClose={() => setStep("form")}
+          footer={
+            <>
+              <button type="button" className={shared.modalSecondaryBtn} onClick={() => setStep("form")}>Edit details</button>
+              <button type="button" className={shared.modalPrimaryBtn} onClick={() => setStep("done")}>Simulate verification</button>
+            </>
+          }
+        >
+          <p className={shared.modalText}>
+            We&apos;d normally send a verification link to {email.trim() || "your email"}. This demo
+            does not send a link, verify an address or activate an account.
+          </p>
+          <p className={shared.modalHint}>
+            You can edit your details or continue the simulation. Real email verification will be
+            implemented with Supabase Auth.
+          </p>
+        </Modal>
+      )}
+
+      {step === "done" && (
+        <Modal
+          title="Registration preview complete"
+          size="sm"
+          hero={
+            <div className={shared.popupHero}>
+              <PopupBadge>
+                <svg className={shared.popupIcon} viewBox="0 0 24 24">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={100} />
+                </svg>
+              </PopupBadge>
+              <h2 className={shared.popupHeroTitle}>You&apos;re all set!</h2>
+              <p className={shared.popupHeroSubtitle}>No account has been created.</p>
+            </div>
+          }
+          onClose={() => setStep("form")}
+          footer={<button type="button" className={shared.modalPrimaryBtn} onClick={() => router.push("/home")}>Open demo dashboard</button>}
+        >
+          <p className={shared.modalText}>
+            The sample sign-up flow is complete. You can explore the public demo dashboard. You are
+            not signed in, and no access rights have been assigned.
+          </p>
+        </Modal>
+      )}
     </div>
   );
 }
