@@ -1,6 +1,6 @@
 /** Versioned fictional corpus: no employee/client information, no external services. */
 import {documentTypes,checkDigit,extract,confirm,type DocumentType,type SourceLine,type ExtractionResult} from "./core";
-export const corpusVersion="met-synthetic-v2.1";
+export const corpusVersion="met-synthetic-v2.2";
 export type Format="native_pdf"|"image"|"scanned_pdf";
 export type Condition="clean"|"blur"|"skew"|"low_contrast"|"glare"|"missing"|"conflicting";
 export type Fixture={id:string;type:DocumentType;split:"tuning"|"held_out";format:Format;condition:Condition;lines:string[];expected:Record<string,string|null>;critical:string[]};
@@ -11,7 +11,7 @@ function build(type:DocumentType,n:number):Fixture{
  const tag=String(n+1).padStart(3,"0"),year=2024+n%3,day=String(n%27+1).padStart(2,"0"),month=String(n%12+1).padStart(2,"0");
  const date=year+"-"+month+"-"+day,expiry=(year+5)+"-"+month+"-"+day,birth="1999-"+month+"-"+day;
  const condition=conditions[n%10],format:Format=["blur","skew","low_contrast","glare"].includes(condition)?(n%2?"image":"scanned_pdf"):(["native_pdf","image","scanned_pdf"] as const)[Math.floor(n/2)%3];
- const split=n<Math.floor(counts[type]*2/3)?"tuning":"held_out";
+ const split=n<counts[type]-10?"tuning":"held_out";
  const expected:Record<string,string|null>={},lines=["SYNTHETIC "+type.toUpperCase()+" "+tag+" - NOT VALID"],critical:string[]=[];
  const layout=n%5;
  function add(key:string,label:string,value:string|null,required=false,printed?:string){
@@ -65,16 +65,16 @@ function build(type:DocumentType,n:number):Fixture{
  return {id:type+"-"+tag,type,condition,format,split,lines:lines.flatMap(l=>l.split("\n")),expected,critical};
 }
 export const corpus:Fixture[]=documentTypes.flatMap(type=>Array.from({length:counts[type]},(_,i)=>build(type,i)));
-export type Score={id:string;type:DocumentType;split:Fixture["split"];format:Format;condition:Condition;durationMs:number;correct:number;tested:number;criticalCorrect:number;criticalTested:number;missingExpected:number;missingPreserved:number;falsePopulated:number;warnings:number;confirmationBlocked:boolean;error?:string;fields:{key:string;correct:boolean;expectedMissing:boolean;actualMissing:boolean}[]};
-function canonical(v:string|null|undefined){return v==null?null:v.trim().replace(/\s+/g," ").toLowerCase();}
+export type Score={id:string;type:DocumentType;split:Fixture["split"];format:Format;condition:Condition;durationMs:number;correct:number;tested:number;criticalCorrect:number;criticalTested:number;missingExpected:number;missingPreserved:number;falsePopulated:number;warnings:number;confirmationBlocked:boolean;mrzExpected?:"consistent"|"tampered";mrzObserved?:"consistent"|"failed"|"unrecognized";error?:string;fields:{key:string;correct:boolean;expectedMissing:boolean;actualMissing:boolean}[]};
+function canonical(key:string,v:string|null|undefined){if(v==null)return null;const normalized=v.trim().replace(/\s+/g," ");return ["documentNumber","reference","currency","birthDate","issuedOn","expiresOn","transactionDate","transactionTime","total","subtotal","tax","discount","cash","change"].includes(key)?normalized:normalized.toLowerCase();}
 export function score(f:Fixture,r:ExtractionResult,durationMs:number,error?:string):Score{
- const fields=Object.entries(f.expected).map(([key,expected])=>{const actual=r.fields.find(x=>x.key===key)?.value??null;return {key,correct:canonical(expected)===canonical(actual),expectedMissing:expected===null,actualMissing:actual===null};});
+ const fields=Object.entries(f.expected).map(([key,expected])=>{const actual=r.fields.find(x=>x.key===key)?.value??null;return {key,correct:canonical(key,expected)===canonical(key,actual),expectedMissing:expected===null,actualMissing:actual===null};});
  const critical=fields.filter(x=>f.critical.includes(x.key)),missing=fields.filter(x=>x.expectedMissing);
- return {id:f.id,type:f.type,split:f.split,format:f.format,condition:f.condition,durationMs,correct:fields.filter(x=>x.correct).length,tested:fields.length,criticalCorrect:critical.filter(x=>x.correct).length,criticalTested:critical.length,missingExpected:missing.length,missingPreserved:missing.filter(x=>x.actualMissing).length,falsePopulated:missing.filter(x=>!x.actualMissing).length,warnings:r.warnings.length+r.fields.reduce((n,x)=>n+x.warnings.length,0),confirmationBlocked:confirm(r,true,null)===null,fields,...(error?{error}:{})};
+ return {id:f.id,type:f.type,split:f.split,format:f.format,condition:f.condition,durationMs,correct:fields.filter(x=>x.correct).length,tested:fields.length,criticalCorrect:critical.filter(x=>x.correct).length,criticalTested:critical.length,missingExpected:missing.length,missingPreserved:missing.filter(x=>x.actualMissing).length,falsePopulated:missing.filter(x=>!x.actualMissing).length,warnings:r.warnings.length+r.fields.reduce((n,x)=>n+x.warnings.length,0),confirmationBlocked:confirm(r,true,null)===null,...(f.type==="passport"?{mrzExpected:f.condition==="conflicting"?"tampered" as const:"consistent" as const,mrzObserved:r.warnings.some(w=>w.includes("checksum failed"))?"failed" as const:r.warnings.some(w=>w.includes("checks passed"))?"consistent" as const:"unrecognized" as const}:{}),fields,...(error?{error}:{})};
 }
 export function parserBenchmark():Score[]{return corpus.map(f=>{const start=performance.now();const lines:SourceLine[]=f.lines.map(text=>({text,page:1,source:"pdf"}));return score(f,extract(f.type,lines),performance.now()-start);});}
 export function summarize(scores:Score[]){
  const sum=(fn:(s:Score)=>number)=>scores.reduce((n,s)=>n+fn(s),0);
  const times=scores.map(s=>s.durationMs).sort((a,b)=>a-b);
- return {documents:scores.length,correct:sum(s=>s.correct),tested:sum(s=>s.tested),criticalCorrect:sum(s=>s.criticalCorrect),criticalTested:sum(s=>s.criticalTested),missingExpected:sum(s=>s.missingExpected),missingPreserved:sum(s=>s.missingPreserved),falsePopulated:sum(s=>s.falsePopulated),confirmationBlocked:scores.filter(s=>s.confirmationBlocked).length,failures:scores.filter(s=>s.error).length,medianMs:times.length?times[Math.floor((times.length-1)/2)]:0,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:0};
+ return {documents:scores.length,correct:sum(s=>s.correct),tested:sum(s=>s.tested),criticalCorrect:sum(s=>s.criticalCorrect),criticalTested:sum(s=>s.criticalTested),missingExpected:sum(s=>s.missingExpected),missingPreserved:sum(s=>s.missingPreserved),falsePopulated:sum(s=>s.falsePopulated),confirmationBlocked:scores.filter(s=>s.confirmationBlocked).length,failures:scores.filter(s=>s.error).length,receiptTotalCurrencyCorrect:scores.filter(s=>s.type==="receipt").flatMap(s=>s.fields).filter(f=>["total","currency"].includes(f.key)&&f.correct).length,receiptTotalCurrencyTested:scores.filter(s=>s.type==="receipt").flatMap(s=>s.fields).filter(f=>["total","currency"].includes(f.key)).length,mrzTampered:scores.filter(s=>s.mrzExpected==="tampered").length,mrzFalsePass:scores.filter(s=>s.mrzExpected==="tampered"&&s.mrzObserved==="consistent").length,mrzUnrecognized:scores.filter(s=>s.mrzObserved==="unrecognized").length,medianMs:times.length?times[Math.floor((times.length-1)/2)]:0,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:0};
 }
