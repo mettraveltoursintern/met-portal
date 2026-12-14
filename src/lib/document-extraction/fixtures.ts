@@ -16,9 +16,10 @@ export function sampleImage(type:DocumentType):HTMLCanvasElement{
  ctx.fillStyle="#111";ctx.font="32px monospace";fixtureLines[type].forEach((line,i)=>ctx.fillText(line.replace(/—/g,"-"),42,75+i*52));
  ctx.font="24px sans-serif";ctx.fillStyle="#64748b";ctx.fillText("MET DEVELOPMENT FIXTURE / NO REAL PERSONAL DATA",42,c.height-45);return c;
 }
-export function samplePdf(type:DocumentType):Uint8Array{
+export function samplePdf(type:DocumentType):Uint8Array{return textPdf(fixtureLines[type]);}
+export function textPdf(lines:string[]):Uint8Array{
  const esc=(s:string)=>s.replace(/[^\x20-\x7e]/g,"-").replace(/[\\()]/g,c=>"\\"+c);
- const stream="BT /F1 14 Tf 40 760 Td "+fixtureLines[type].map((l,i)=>(i?"0 -28 Td ":"")+"("+esc(l)+") Tj").join("\n")+" ET";
+ const stream="BT /F1 11 Tf 30 760 Td "+lines.map((l,i)=>(i?"0 -20 Td ":"")+"("+esc(l)+") Tj").join("\n")+" ET";
  const objects=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>","<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>","<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>","<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream"];
  let pdf="%PDF-1.4\n";const offsets=[0];objects.forEach((o,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});
  const xref=pdf.length;pdf+="xref\n0 6\n0000000000 65535 f \n"+offsets.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n";return new TextEncoder().encode(pdf);
