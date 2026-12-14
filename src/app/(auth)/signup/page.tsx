@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import shared from "@/components/auth/AuthShell.module.css";
+import { protectedStaging } from "@/lib/auth-foundation/mode";
 
 type Errors = Partial<Record<"firstName" | "lastName" | "email" | "phone" | "password" | "confirmPassword", string>>;
 type Step = "form" | "check-email" | "done";
@@ -35,6 +36,11 @@ function OpeningEnvelope() {
 }
 
 export default function SignupPage() {
+  if (protectedStaging) return <div className={shared.card}><h1 className={shared.cardTitle}>Invitation required</h1><p className={shared.cardSubtitle}>MET employee onboarding is managed by authorized administrators. Public registration is disabled.</p><Link href="/login">Return to sign in</Link></div>;
+  return <DemoSignup />;
+}
+
+function DemoSignup() {
   const router = useRouter();
 
   const [firstName, setFirstName] = useState("");

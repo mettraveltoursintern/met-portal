@@ -1,0 +1,122 @@
+name: M01 foundation validation
+on:
+  push:
+    branches: [feature/m01-physical-schema, feature/m01-staging-indexes]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m01-foundation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 3.6.0
+      - name: Start isolated local Supabase database
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Never link or use any remote credentials. New isolated project directory.
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD DATABASE_URL PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
+          mkdir "${RUNNER_TEMP}/met-m01-ci"
+          cd "${RUNNER_TEMP}/met-m01-ci"
+          supabase --version
+          supabase init --help
+          supabase init
+          # Keep SQL/concurrency independent of Auth/API startup.
+          supabase db start --help
+          if ! supabase db start > "${RUNNER_TEMP}/met-m01-db-start.log" 2>&1; then
+            python "$GITHUB_WORKSPACE/scripts/m01-ci-diagnostics.py" db
+            exit 1
+          fi
+      - name: Execute staged SQL regressions
+        shell: bash
+        run: bash scripts/validate-m01-local.sh
+      - name: Verify concurrent relationship transactions
+        run: python scripts/m01-concurrency.py
+      - name: Stop isolated local stack
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "${RUNNER_TEMP}/met-m01-ci" ]; then
+            cd "${RUNNER_TEMP}/met-m01-ci"
+            supabase stop --help
+            supabase stop
+          fi
+  signed-access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 3.6.0
+      - name: Start fresh minimal Auth and REST stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD DATABASE_URL PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
+          mkdir "${RUNNER_TEMP}/met-m01-ci"
+          cd "${RUNNER_TEMP}/met-m01-ci"
+          supabase --version
+          supabase init --help
+          supabase init
+          supabase start --help
+          # Fresh stack; no db-only start first. Default local schemas are empty
+          # of MET data. Narrow exposure after installing the reviewed drafts.
+          if ! supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "${RUNNER_TEMP}/met-m01-api-start.log" 2>&1; then
+            python "$GITHUB_WORKSPACE/scripts/m01-ci-diagnostics.py" api
+            exit 1
+          fi
+          docker ps --format '{{.Names}} {{.Status}}' | grep 'met-m01-ci'
+          for service in db auth rest kong; do
+            docker ps --format '{{.Names}}' | grep -Fx "supabase_${service}_met-m01-ci"
+          done
+      - name: Install and verify reviewed schema
+        run: bash scripts/validate-m01-local.sh
+      - name: Restrict Data API to met_api and verify real signed-token access
+        run: python scripts/m01-signed-access.py
+      - name: Stop isolated local stack
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "${RUNNER_TEMP}/met-m01-ci" ]; then
+            cd "${RUNNER_TEMP}/met-m01-ci"
+            supabase stop --help
+            supabase stop --no-backup
+          fi
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --test tests/auth-foundation.test.cjs
+      - name: Protected staging build only (no backend credentials)
+        env:
+          MET_RUNTIME_MODE: protected-staging
+          MET_STAGING_AUTH_ENABLED: 'false'
+        run: npm run build
+      - name: Verify staging route manifest
+        run: node scripts/check-foundation-routes.cjs protected-staging
+      - name: Demo static export
+        env:
+          MET_RUNTIME_MODE: demo
+          GITHUB_PAGES_BUILD: 'true'
+        run: npm run build
+      - name: Verify demo route manifest
+        run: node scripts/check-foundation-routes.cjs demo
