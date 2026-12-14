@@ -13,3 +13,7 @@ export const useVendors=()=>useDemoRecords("met-demo-vendors-v1",vendorSeed);
 export const useRates=()=>useDemoRecords("met-demo-rates-v1",rateSeed);
 export const useBookings=()=>useDemoRecords("met-demo-supplier-bookings-v1",bookingSeed);
 export const useExhibitions=()=>useDemoRecords("met-demo-exhibitions-v1",exhibitionSeed);
+
+const vendorComplianceSeed:DemoRow[]=[];
+export const useVendorAccreditations=()=>useDemoRecords("met-demo-vendor-accreditations-v1",vendorComplianceSeed);
+export const useVendorEvaluations=()=>useDemoRecords("met-demo-vendor-evaluations-v1",vendorComplianceSeed);
