@@ -112,7 +112,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Administration",
     icon: "settings",
-    links: [{label:"Activity Logs",href:"/administration/activity-logs",capability:"audit.read"}],
+    links: [{label:"Activity Logs",href:"/administration/activity-logs",capability:"audit.read"},{label:"AI Knowledge Base",href:"/administration/knowledge-base",capability:"knowledge.manage"}],
   },
   {
     label: "Settings",

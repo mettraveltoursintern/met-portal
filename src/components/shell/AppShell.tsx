@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { Breadcrumb } from "./Breadcrumb";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import styles from "./AppShell.module.css";
 import mobileStyles from "./MobileNav.module.css";
 
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
+      <AssistantWidget />
     </div>
   );
 }

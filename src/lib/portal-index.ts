@@ -56,7 +56,7 @@ export function indexRecords(key:string,rows:readonly unknown[]):SearchResult[]{
 }
 export function searchResults(rows:SearchResult[],query:string,role:DemoRole):SearchResult[]{
  const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
- const visible=rows.filter(x=>role==="administrator"||x.path!==adminPath);
+ const visible=rows.filter(x=>role==="administrator"||!x.path.startsWith("/administration/"));
  if(!terms.length)return visible.filter(x=>x.group==="Pages").slice(0,12);
  return visible.map(x=>({x,score:terms.every(t=>(x.label+" "+x.detail+" "+x.group+" "+(x.recordId||"")).toLowerCase().includes(t))?((x.label.toLowerCase().startsWith(terms.join(" "))?6:0)+(x.label.toLowerCase().includes(terms.join(" "))?3:0)): -1})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score).slice(0,50).map(x=>x.x);
 }
