@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type AnimationEvent, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type AnimationEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
@@ -66,6 +66,14 @@ export default function SignupPage() {
   const autofill = (set: (v: string) => void) => (e: AnimationEvent<HTMLInputElement>) => {
     if (e.animationName === "onAutoFillStart") set(e.currentTarget.value);
   };
+
+  // The check-email popup has no action buttons — it auto-advances once the
+  // envelope animation has had time to play, simulating a verified inbox.
+  useEffect(() => {
+    if (step !== "check-email") return;
+    const timer = setTimeout(() => setStep("done"), 2600);
+    return () => clearTimeout(timer);
+  }, [step]);
 
   function validate(): Errors {
     const next: Errors = {};
@@ -253,20 +261,14 @@ export default function SignupPage() {
             </div>
           }
           onClose={() => setStep("form")}
-          footer={
-            <>
-              <button type="button" className={shared.modalSecondaryBtn} onClick={() => setStep("form")}>Edit details</button>
-              <button type="button" className={shared.modalPrimaryBtn} onClick={() => setStep("done")}>Simulate verification</button>
-            </>
-          }
         >
           <p className={shared.modalText}>
             We&apos;d normally send a verification link to {email.trim() || "your email"}. This demo
             does not send a link, verify an address or activate an account.
           </p>
           <p className={shared.modalHint}>
-            You can edit your details or continue the simulation. Real email verification will be
-            implemented with Supabase Auth.
+            Simulating verification automatically — real email verification will be implemented with
+            Supabase Auth.
           </p>
         </Modal>
       )}
