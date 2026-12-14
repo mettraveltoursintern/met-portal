@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Cinzel, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { FieldStateSync } from "@/components/ui/FieldStateSync";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { StackedTables } from "@/components/ui/StackedTables";
 import { ThemeScript } from "@/components/ui/ThemeScript";
 import { FontSwitch } from "@/components/ui/FontSwitch";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeScript />
         {children}
         <FieldStateSync />
+        <DatePicker />
         <StackedTables />
         <FontSwitch />
       </body>
