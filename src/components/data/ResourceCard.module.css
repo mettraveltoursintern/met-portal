@@ -1,17 +1,17 @@
 .card {
   display: flex;
   flex-direction: column;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--bg);
   transition:
     border-color var(--motion-fast) ease,
     box-shadow var(--motion-fast) ease;
 }
 
 .card:hover {
-  border-color: #d4dbe0;
+  border-color: var(--border-control);
   box-shadow: 0 4px 12px rgba(17, 20, 28, 0.08);
 }
 
@@ -57,7 +57,7 @@
   gap: 8px;
   font-size: 18px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .title .icon {
@@ -68,7 +68,7 @@
 .description {
   font-size: 13.5px;
   line-height: 1.55;
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 /* ---- thumbnail tints per variant (abstract, not real brand assets) ---- */
@@ -78,9 +78,9 @@
 }
 
 .palette {
-  background: linear-gradient(135deg, #e7fffe, #c6fce8);
+  background: linear-gradient(135deg, var(--brand-ice-aqua), var(--brand-mint-green));
 }
 
 .identity {
-  background: linear-gradient(135deg, #e7fffe, #ffffff);
+  background: linear-gradient(135deg, var(--brand-ice-aqua), var(--bg));
 }

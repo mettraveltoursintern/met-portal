@@ -30,7 +30,7 @@
 .tableWrap td strong{font-weight:600}
 
 .tag{display:inline-block;padding:4px 7px;font-size:11px;font-weight:600;background:var(--surface-muted);border:1px solid var(--border);border-radius:5px;white-space:nowrap}
-.tag[data-tone=good]{background:#c6fce8;color:#0dbab4;border-color:#c6fce8}
+.tag[data-tone=good]{background:var(--brand-mint-green);color:#0dbab4;border-color:#c6fce8}
 .empty{padding:24px;text-align:center;font-size:13px;color:var(--text-secondary)}
 .tableWrap progress{display:block;width:100px;height:6px;margin-top:7px;accent-color:var(--brand)}
 .barRow{display:grid;gap:7px;font-size:12px}

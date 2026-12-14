@@ -1,9 +1,11 @@
 @import "../styles/tokens.css";
+@import "../styles/theme.css";
 @import "../styles/forms.css";
 @import "../styles/ui.css";
 @import "../styles/motion.css";
 @import "../styles/status.css";
 @import "../styles/responsive.css";
+@import "../styles/popups.css";
 
 html {
   height: 100%;
@@ -21,8 +23,8 @@ body {
 body {
   margin: 0;
   min-height: 100%;
-  color: #1a1b25;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--bg);
   font-family: var(--font-sans);
   font-variant-numeric: lining-nums;
   font-size: 16px;

@@ -20,12 +20,12 @@
 .greetingText {
   font-size: 18px;
   font-weight: 700;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .greetingDate {
   font-size: 13px;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .title {
@@ -36,7 +36,7 @@
 }
 
 .description {
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .headerActions {
@@ -69,19 +69,19 @@
 }
 
 .secondaryBtn {
-  border: 1px solid #d4dbe0;
-  background: #ffffff;
-  color: #596171;
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
 }
 
 .secondaryBtn:hover {
-  background: #f5f8fa;
+  background: var(--surface-muted);
 }
 
 .tabs {
   display: flex;
   gap: 16px;
-  border-bottom: 1px solid #ebeef1;
+  border-bottom: 1px solid var(--border);
 }
 
 .tab {
@@ -92,7 +92,7 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: #596171;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -100,7 +100,7 @@
 }
 
 .tab:hover {
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .tab.isActive {
@@ -133,7 +133,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px;
   text-align: center;
@@ -141,7 +141,7 @@
 }
 
 .snapshotCard:hover {
-  border-color: #d4dbe0;
+  border-color: var(--border-control);
   box-shadow: 0 4px 14px rgba(17, 20, 28, 0.06);
 }
 
@@ -181,7 +181,7 @@
 }
 
 .snapshotStat:nth-child(1) {
-  background: #e7fffe;
+  background: var(--brand-ice-aqua);
 }
 
 .snapshotStat:nth-child(2) {
@@ -195,7 +195,7 @@
 .snapshotLabel {
   font-size: 12px;
   font-weight: 500;
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .chartCard {
@@ -203,7 +203,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px;
   text-align: center;
@@ -211,7 +211,7 @@
 }
 
 .chartCard:hover {
-  border-color: #d4dbe0;
+  border-color: var(--border-control);
   box-shadow: 0 4px 14px rgba(17, 20, 28, 0.06);
 }
 
@@ -227,7 +227,7 @@
   gap: 8px;
   font-size: 15px;
   font-weight: 700;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .titleIcon {
@@ -241,7 +241,7 @@
 }
 
 .titleIconTeal {
-  background: #e7fffe;
+  background: var(--brand-ice-aqua);
   color: #0dbab4;
 }
 
@@ -255,16 +255,16 @@
   align-items: center;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1px solid #ebeef1;
+  border-top: 1px solid var(--border);
   width: 100%;
   max-width: 220px;
   justify-content: center;
   font-size: 13px;
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .chartTotal strong {
-  color: #1a1b25;
+  color: var(--text);
   font-size: 14px;
 }
 
@@ -272,7 +272,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px;
 }
@@ -283,7 +283,7 @@
 }
 
 .pendingCard {
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -295,8 +295,8 @@
   justify-content: space-between;
   padding: 16px;
   border: 0;
-  background: #f5f8fa;
-  color: #1a1b25;
+  background: var(--surface-muted);
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -323,7 +323,7 @@
   gap: 16px;
   font-size: 13.5px;
   padding: 4px 0;
-  border-bottom: 1px solid #ebeef1;
+  border-bottom: 1px solid var(--border);
 }
 
 .pendingList li:last-child {
@@ -332,12 +332,12 @@
 
 .pendingDesc {
   flex: 1;
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 500;
 }
 
 .pendingMeta {
-  color: #87909f;
+  color: var(--text-muted);
   font-size: 12.5px;
 }
 
@@ -348,7 +348,7 @@
 }
 
 .tableWrap {
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -371,22 +371,22 @@
   position: sticky;
   top: 60px;
   z-index: 1;
-  background: #ffffff;
+  background: var(--bg);
   text-align: left;
   font-weight: 500;
-  color: #87909f;
+  color: var(--text-muted);
   font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .table td {
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
-  color: #596171;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
 }
 
 .table tr:last-child td {
@@ -415,23 +415,23 @@
 
 .name {
   display: block;
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 600;
 }
 
 .position {
   display: block;
   font-size: 11.5px;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .strong {
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 600;
 }
 
 .muted {
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .approvalActions {
@@ -451,25 +451,25 @@
 
 .approveBtn {
   border: 1px solid transparent;
-  background: #c6fce8;
+  background: var(--brand-mint-green);
   color: #0dbab4;
 }
 
 .rejectBtn {
-  border: 1px solid #d4dbe0;
-  background: #ffffff;
-  color: #596171;
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
 }
 
 .reportNote {
   padding: 16px;
   font-size: 12.5px;
-  color: #87909f;
-  border-top: 1px solid #ebeef1;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
 }
 
 .empty {
-  color: #87909f;
+  color: var(--text-muted);
   text-align: center;
   padding: 48px 0;
 }
