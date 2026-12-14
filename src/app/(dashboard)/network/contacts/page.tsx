@@ -7,7 +7,7 @@ import {safeExternalUrl} from "@/lib/demo/records";
 import {opts,type DemoRow} from "@/components/data/DemoRegister";
 import {useHq} from "@/lib/demo/corporate";
 import styles from "@/components/data/OperationalDraft.module.css";
-import {Mail,MapPin,Phone} from "lucide-react";
+import {Mail,MapPin,Pencil,Phone} from "lucide-react";
 import hq from "./hq.module.css";
 const HQ_MAP_EMBED="https://www.google.com/maps?q=MET+TRAVEL+AND+TOURS&kgmid=/g/11s2y262lb&z=17&output=embed";
 const HQ_SOCIAL_DEFAULTS={instagram:"https://instagram.com/met_holidays",tiktok:"https://www.tiktok.com/met_holidays"};
@@ -34,4 +34,4 @@ function hqDisplay(row:DemoRow){const address=row.address||"";const photo=safeEx
 <div className={hq.map}><iframe title="Map of MET Travel & Tours Clark headquarters" src={HQ_MAP_EMBED} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/></div>
 </div>;}
 function HQ({editing,onEditingChange}:{editing:boolean;onEditingChange:(open:boolean)=>void}){const [rows,save]=useHq();return <>{rows[0]&&<ProfileEditor bare title="Headquarters details" editing={editing} onEditingChange={onEditingChange} renderDisplay={hqDisplay} row={{...HQ_SOCIAL_DEFAULTS,...rows[0]}} save={x=>save([x])} fields={[field("address","Office address",true,{type:"textarea"}),field("region","Region",false,{options:opts(PH_REGIONS)}),field("phones","Public office phones",false,{type:"list",item:"tel",placeholder:"+63 900 000 0000"}),field("emails","Public office emails",false,{type:"list",item:"email",placeholder:"name@example.com"}),field("social","Public Facebook page",false,{type:"url"}),field("instagram","Public Instagram page",false,{type:"url"}),field("tiktok","Public TikTok page",false,{type:"url"}),field("photo","Public office photo URL",false,{type:"url"})]} notice="Initial public headquarters details are retained from the existing brand reference. Edits are local samples only; do not enter private contacts."/>}</>;}
-export default function Page(){const [editing,setEditing]=useState(false);return <div className={styles.stack}><div className={styles.header}><div><h1>Clark HQ &amp; Contacts</h1><p>Headquarters location, office contact details and social pages for MET Travel &amp; Tours.</p></div><button type="button" className={styles.primary} onClick={()=>setEditing(true)}>Edit details</button></div><HQ editing={editing} onEditingChange={setEditing}/></div>;}
+export default function Page(){const [editing,setEditing]=useState(false);return <div className={styles.stack}><div className={styles.header}><div><h1>Clark HQ &amp; Contacts</h1><p>Headquarters location, office contact details and social pages for MET Travel &amp; Tours.</p></div><button type="button" className={styles.primary} onClick={()=>setEditing(true)}><Pencil size={16} aria-hidden="true"/>Edit details</button></div><HQ editing={editing} onEditingChange={setEditing}/></div>;}

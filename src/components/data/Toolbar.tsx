@@ -2,7 +2,7 @@
 import {createContext,useContext,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {useDismissable} from "@/lib/popups";
 import {useExitAnimation} from "@/lib/motion";
-import {List,LayoutGrid} from "lucide-react";
+import {List,LayoutGrid,Plus} from "lucide-react";
 import {SearchInput} from "@/components/ui/SearchInput";
 import {Select} from "@/components/ui/Select";
 import styles from "./Toolbar.module.css";
@@ -66,7 +66,7 @@ export function Toolbar({search,filters=[],actions,view,primaryAction}:{
     </button>
    </div>
   )}
-  {primaryAction&&<button type="button" className={styles.primary} onClick={primaryAction.onClick}>+ {primaryAction.label}</button>}
+  {primaryAction&&<button type="button" className={styles.primary} onClick={primaryAction.onClick}><Plus size={16} aria-hidden="true"/>{primaryAction.label}</button>}
  </div>
  </DropdownContext.Provider>;
 }
