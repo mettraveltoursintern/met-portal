@@ -30,6 +30,7 @@ export type NavIconName =
   | "hr"
   | "forms"
   | "financials"
+  | "projects"
   | "settings";
 
 export const navGroups: NavGroup[] = [
@@ -108,6 +109,11 @@ export const navGroups: NavGroup[] = [
       { label: "Reports", href: "/financials/reports" },
       { label: "Sales & Handlers", href: "/financials/sales" },
     ],
+  },
+  {
+    label: "Project Management",
+    icon: "projects",
+    links: [{ label: "Projects & Gantt Chart", href: "/project-management" }],
   },
   {
     label: "Administration",

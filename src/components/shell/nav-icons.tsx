@@ -8,6 +8,7 @@ import {
   Users,
   FileText,
   LineChart,
+  ListChecks,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -23,5 +24,6 @@ export const navIconMap: Record<NavIconName, LucideIcon> = {
   hr: Users,
   forms: FileText,
   financials: LineChart,
+  projects: ListChecks,
   settings: Settings,
 };
