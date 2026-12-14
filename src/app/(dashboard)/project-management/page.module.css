@@ -94,3 +94,33 @@
 .expanded{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;background:var(--bg);border:0;border-radius:0;overflow:auto;padding:12px}
 .expanded .gantt{flex:1;min-height:0}.expanded .ganttScroll{flex:1;max-height:none}.expanded .ganttControls,.expanded .ganttFooter,.expanded .toolbar,.expanded .filterRow,.expanded .activeFilters{flex-shrink:0}
 @media(max-width:700px){.root .toolbar>*{flex:0 0 auto;min-width:0}.root .toolbar .searchWrap{flex:1 1 100%}.root .toolbar .projectSelect{flex:1 1 125px;max-width:100%}.root .toolbar select,.root .filterRow select{min-width:105px;max-width:100%}.ganttScroll{max-height:62vh}.ganttControls{align-items:flex-start}.ganttFooter{font-size:10px}.expanded{padding:6px}.groupTitle>span{display:none}}
+
+/* Phase 4: advanced interactions, retaining the approved split-panel layout. */
+.advancedCanvas{position:relative;isolation:isolate}
+.dependencyOverlay{position:absolute;left:var(--gantt-left);top:52px;z-index:2;pointer-events:none;overflow:hidden}
+.root .groupToggle{border:0;background:transparent;padding:0;min-height:0;min-width:0;justify-content:flex-start;gap:4px;font-size:inherit;overflow:hidden}
+.groupToggle svg{flex:none}.groupToggle strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.root .groupToggle:hover{background:none;color:var(--brand)}
+.barWrapper{position:absolute;top:15px;height:23px;z-index:1;min-width:0}
+.root .barWrapper .ganttBar{position:absolute;inset:0;width:100%;height:100%;touch-action:auto}
+.barWrapper[data-editable=true] .ganttBar{cursor:grab;touch-action:none}
+.barWrapper[data-editable=true] .ganttBar:active{cursor:grabbing}
+.root .ganttBar[data-dragging=true]{outline:2px dashed #ad235e;outline-offset:1px;opacity:.8}
+.root .resizeBar{position:absolute;top:0;bottom:0;width:8px;min-height:0;padding:0;border:0;background:transparent;cursor:ew-resize;touch-action:none;border-radius:2px;z-index:3;opacity:0}
+.resizeStart{left:0}.resizeEnd{right:0}
+.root .barWrapper:hover .resizeBar,.root .barWrapper:focus-within .resizeBar,.root .resizeBar:focus-visible{opacity:1;background:#ffffff80}
+.root .resizeBar::after{content:"";position:absolute;left:3px;top:5px;bottom:5px;width:1px;background:#64748b}
+.root .resizeBar:focus-visible{outline:2px solid var(--brand)}
+.barWrapper[data-milestone=true]{top:18px;height:18px}
+.root .barWrapper .milestoneBar{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:2px;transform:rotate(45deg);overflow:hidden}
+.milestoneFlag{display:inline;vertical-align:middle;flex:none}
+.scheduleConfirm{display:grid;gap:14px}
+.scheduleCompare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scheduleCompare>div{display:grid;gap:4px;padding:10px;background:var(--surface-muted);border-radius:6px;font-size:12px}
+.scheduleCompare span{color:var(--text-secondary);font-size:11px}
+.scheduleWarning{background:#fff6e5;color:#80510e;padding:10px;border-radius:6px;font-size:12px;line-height:1.5}
+.scheduleWarning ul{margin:6px 0;padding-left:18px}
+@media(pointer:coarse){.root .barWrapper .resizeBar{opacity:1;background:#ffffff55;min-height:0!important}.root .barWrapper .ganttBar{min-height:0!important}}
+@media(max-width:500px){.scheduleCompare{grid-template-columns:1fr}}
+
+.dragGhost{position:absolute;top:15px;height:23px;border:1px dashed #ad235e;border-radius:4px;background:#fce6f0;opacity:.9;pointer-events:none;z-index:3}.dragGhost[data-milestone=true]{top:19px;height:16px;transform:rotate(45deg);border-radius:2px}.root .ganttBar[data-dragging=true]{opacity:.35;outline:none}

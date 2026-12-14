@@ -6,7 +6,7 @@ import {useEmployees} from "@/lib/demo/hr";
 import {useDepartments} from "@/lib/demo/master";
 import {logRecordView,recordActivity} from "@/lib/activity-log";
 import {useProjectWorkspace} from "@/lib/project-management/storage";
-import {businessDate,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,unfinished,type Task,type Project,type Workflow} from "@/lib/project-management/model";
+import {businessDate,canReschedule,scheduleWarnings,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,unfinished,type Task,type Project,type Workflow,type ScheduleDates} from "@/lib/project-management/model";
 import styles from "./page.module.css";
 import {GanttWorkspace} from "./GanttWorkspace";
 const tabs=["Gantt Chart","Master Task List","Progress Reports"] as const;
@@ -23,6 +23,19 @@ export default function ProjectManagementPage(){
  useEffect(()=>{if(!expanded)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";expandRef.current?.focus();const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!document.querySelector("[data-modal]:not(.motion-leaving)")){e.preventDefault();setExpanded(false);}};document.addEventListener("keydown",escape);return()=>{document.body.style.overflow=previous;document.removeEventListener("keydown",escape);};},[expanded]);
  const [draft,setDraft]=useState<Task|null>(null),[projectDraft,setProjectDraft]=useState<Project|null>(null),[message,setMessage]=useState(""),[report,setReport]=useState<Report|null>(null);
  const [editRevision,setEditRevision]=useState(0);
+ const [schedule,setSchedule]=useState<{task:Task;dates:ScheduleDates;revision:number}|null>(null),[scheduleError,setScheduleError]=useState("");
+ function requestSchedule(task:Task,dates:ScheduleDates){
+  if(error||!canReschedule(task)||task.start===dates.start&&task.end===dates.end)return;
+  setScheduleError("");setSchedule({task,dates,revision:data.revision});
+ }
+ function confirmSchedule(){
+  if(!schedule)return;
+  const old=data.tasks.find(t=>t.id===schedule.task.id);
+  if(!old||!canReschedule(old)||data.revision!==schedule.revision||old.revision!==schedule.task.revision){setScheduleError("Workspace changed. Cancel and try again.");return;}
+  const changed={...old,...schedule.dates,revision:old.revision+1,updatedAt:new Date().toISOString()};
+  const issue=save({...data,tasks:data.tasks.map(t=>t.id===old.id?changed:t)},"Updated",old.id);
+  if(issue)setScheduleError(issue);else setSchedule(null);
+ }
  const owner=(id:string)=>id?employees.find(e=>e.id===id)?.name||"Unknown employee":"Unassigned";
  const projectName=(id:string)=>data.projects.find(p=>p.id===id)?.name||"Unknown project";
  const scope=data.tasks.filter(t=>!project||t.projectId===project);
@@ -92,14 +105,23 @@ export default function ProjectManagementPage(){
      <button onClick={()=>{setAssignee("");setFilter("");}}>Clear filters</button>
     </div>}
     {!filtersOpen&&(assignee||filter)&&<div className={styles.activeFilters}><span>Showing: {[assignee?owner(assignee):"",filter].filter(Boolean).join(" · ")}</span><button onClick={()=>{setAssignee("");setFilter("");}}>Clear</button></div>}
-    {tab==="Gantt Chart"?<GanttWorkspace tasks={visible} all={data.tasks} projects={data.projects} owner={owner} today={today} onEdit={edit}/>:<div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th><th>Category</th><th>Priority</th></tr></thead>
+    {tab==="Gantt Chart"?<GanttWorkspace tasks={visible} all={data.tasks} projects={data.projects} owner={owner} today={today} onEdit={edit} onSchedule={requestSchedule} disabled={!!error}/>:<div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th><th>Category</th><th>Priority</th></tr></thead>
     <tbody>{visible.map(t=>{
      const s=status(t,data.tasks),late=overdue(t,today),clash=conflicts(t,data.tasks);
-     return <tr key={t.id}><td><button className={styles.task} onClick={()=>edit(t)}>{t.title}</button><small>{t.code} · {projectName(t.projectId)}</small></td><td>{owner(t.assigneeId)}</td><td>{t.start}</td><td>{t.end}</td><td><div className={styles.rowProgress}><span className={styles.track}><i style={{width:t.progress+"%"}}/></span>{t.progress}%</div></td><td><span className={styles.status} data-status={s}>{s}</span>{late&&<small className={styles.late}>{dayDiff(today,t.end)}d overdue</small>}{clash.length>0&&<small className={styles.late}>Schedule conflict</small>}</td><td title={t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.title||id).join(", ")}>{t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join(", ")||"—"}</td><td>{t.category}</td><td>{t.priority}</td></tr>;
+     return <tr key={t.id}><td><button className={styles.task} onClick={()=>edit(t)}>{t.title}{t.milestone?" ◆":""}</button><small>{t.code} · {projectName(t.projectId)}</small></td><td>{owner(t.assigneeId)}</td><td>{t.start}</td><td>{t.end}</td><td><div className={styles.rowProgress}><span className={styles.track}><i style={{width:t.progress+"%"}}/></span>{t.progress}%</div></td><td><span className={styles.status} data-status={s}>{s}</span>{late&&<small className={styles.late}>{dayDiff(today,t.end)}d overdue</small>}{clash.length>0&&<small className={styles.late}>Schedule conflict</small>}</td><td title={t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.title||id).join(", ")}>{t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join(", ")||"—"}</td><td>{t.category}</td><td>{t.priority}</td></tr>;
     })}</tbody></table>{!visible.length&&<p className={styles.empty}>No matching tasks. Adjust filters or add an assignment.</p>}</div>}
    </div>
    <p className={styles.foot}>Overall progress is the equal-weight mean of active and on-hold tasks in the selected project scope. Status filters affect rows, not the toolbar. Overdue can overlap other statuses.</p>
   </>:<section className={styles.panel+" "+styles.report}>{report?<><div className={styles.heading}><div><h2>Progress report</h2><p>{report.scope} · As of {report.today}</p><p>Generated {report.generated} · Demo snapshot</p></div><button onClick={exportReport}><Download size={15}/> Export text</button></div><p><strong>{report.stats.total}</strong> tasks · {report.stats.done} completed · {report.stats.ongoing} ongoing · {report.stats.overdue} overdue · {report.stats.progress===null?"N/A":report.stats.progress+"%"} mean progress</p>{["Completed","On-going","Pending","Blocked","On hold","Closed","Cancelled","Delays","Next steps"].map(section=>{const rows=report.rows.filter(r=>section==="Delays"?r.daysLate>0:section==="Next steps"?!!r.next:r.status===section);return <div key={section}><h3>{section} ({rows.length})</h3>{rows.length?<ul>{rows.map((r,i)=><li key={i}>{r.title} · {r.owner} · {section==="Next steps"?r.next:r.progress+"% · Target "+r.end+(r.daysLate?" · "+r.daysLate+" days overdue":"")}</li>)}</ul>:<p>None in this scope.</p>}</div>;})}<p className={styles.foot}>This preview is a session snapshot, not saved report history. Generate again after editing tasks.</p></>:<p>No report generated. Use Generate Progress Report to preview the current filtered tasks.</p>}</section>}
+  {schedule&&<Modal title="Confirm schedule change" size="md" onClose={()=>setSchedule(null)}>
+   <div className={styles.scheduleConfirm}><strong>{schedule.task.title}</strong>
+    <div className={styles.scheduleCompare}><div><span>Current dates</span><strong>{schedule.task.start} – {schedule.task.end}</strong></div><div><span>Proposed dates</span><strong>{schedule.dates.start} – {schedule.dates.end}</strong></div></div>
+    {scheduleWarnings({...schedule.task,...schedule.dates},data.tasks).length>0&&<div className={styles.scheduleWarning}><strong>Dependency conflicts</strong><ul>{scheduleWarnings({...schedule.task,...schedule.dates},data.tasks).map(w=><li key={w}>{w}</li>)}</ul><p>Confirm only if this overlap is intentional.</p></div>}
+    <p>Only this task will be rescheduled. Its progress and dependencies remain unchanged.</p>
+    {scheduleError&&<p role="alert" className={styles.error}>{scheduleError}</p>}
+    <div className={styles.actions}><button onClick={()=>setSchedule(null)}>Cancel</button><button className={styles.primary} onClick={confirmSchedule}>Confirm change</button></div>
+   </div>
+  </Modal>}
   {draft&&<Modal title={data.tasks.some(t=>t.id===draft.id)?"Edit task":"Add task"} size="lg" onClose={()=>setDraft(null)}><form className={styles.form} onSubmit={submitTask}>
    {data.tasks.some(t=>t.id===draft.id)&&<p className={styles.full+" "+styles.detailSummary}>Saved status: {status(data.tasks.find(t=>t.id===draft.id)!,data.tasks)}{overdue(data.tasks.find(t=>t.id===draft.id)!,today)?" · Overdue":""}{conflicts(data.tasks.find(t=>t.id===draft.id)!,data.tasks).length?" · Schedule conflict":""}</p>}
    <label className={styles.full}>Task name<input required value={draft.title} onChange={e=>patch({title:e.target.value})}/></label>
@@ -107,14 +129,16 @@ export default function ProjectManagementPage(){
    <label>Assigned person<select value={draft.assigneeId} onChange={e=>patch({assigneeId:e.target.value})}><option value="">Unassigned</option>{draft.assigneeId&&!employees.some(e=>e.id===draft.assigneeId)&&<option value={draft.assigneeId}>Unknown employee</option>}{employees.map(e=><option key={e.id} value={e.id} disabled={e.status!=="active"&&e.id!==draft.assigneeId}>{e.name}{e.status!=="active"?" ("+e.status+")":""}</option>)}</select></label>
    <label>Department<select value={draft.departmentId} onChange={e=>patch({departmentId:e.target.value})}><option value="">Unassigned</option>{draft.departmentId&&!departments.some(d=>d.id===draft.departmentId)&&<option value={draft.departmentId}>Unknown department</option>}{departments.map(d=><option key={d.id} value={d.id} disabled={!d.active&&d.id!==draft.departmentId}>{d.name}</option>)}</select></label>
    <label>Category<select value={draft.category} onChange={e=>patch({category:e.target.value})}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
-   <label>Start date<input type="date" required value={draft.start} onChange={e=>patch({start:e.target.value})}/></label>
-   <label>Target completion<input type="date" required min={draft.start} value={draft.end} onChange={e=>patch({end:e.target.value})}/></label>
+   <label>Start date<input type="date" required value={draft.start} onChange={e=>patch({start:e.target.value,...(draft.milestone?{end:e.target.value}:{})})}/></label>
+   <label>Target completion<input type="date" required readOnly={!!draft.milestone} min={draft.start} value={draft.end} onChange={e=>patch({end:e.target.value})}/></label>
+   <label className={styles.check+" "+styles.full}><input type="checkbox" checked={!!draft.milestone} onChange={e=>patch({milestone:e.target.checked,...(e.target.checked?{end:draft.start}:{})})}/> Milestone (single-date deliverable)</label>
    <label>Progress %<input type="number" required min={0} max={100} step={1} value={Number.isNaN(draft.progress)?"":draft.progress} onChange={e=>patch({progress:e.target.valueAsNumber})}/></label>
    <label>Priority<select value={draft.priority} onChange={e=>patch({priority:e.target.value as Task["priority"]})}>{["Low","Medium","High"].map(p=><option key={p}>{p}</option>)}</select></label>
    <label>Workflow<select value={draft.workflow} onChange={e=>patch({workflow:e.target.value as Workflow})}><option value="active">Active (automatic status)</option><option value="on_hold">On hold</option><option value="closed">Closed</option><option value="cancelled">Cancelled</option></select></label>
    <label>Blocker reason<input value={draft.blocker} onChange={e=>patch({blocker:e.target.value})}/></label>
    <fieldset className={styles.full}><legend>Prerequisite tasks</legend>{data.tasks.filter(t=>t.id!==draft.id&&t.projectId===draft.projectId).map(t=><label className={styles.check} key={t.id}><input type="checkbox" checked={draft.dependencies.includes(t.id)} onChange={e=>patch({dependencies:e.target.checked?[...draft.dependencies,t.id]:draft.dependencies.filter(id=>id!==t.id)})}/>{t.code} · {t.title}</label>)}</fieldset>
    <label className={styles.full}>Notes<textarea rows={3} value={draft.notes} onChange={e=>patch({notes:e.target.value})}/></label>
+   {scheduleWarnings(draft,data.tasks).length>0&&<div className={styles.full+" "+styles.scheduleWarning}><strong>Potential schedule conflicts</strong><ul>{scheduleWarnings(draft,data.tasks).map(w=><li key={w}>{w}</li>)}</ul><p>Review these dates before saving. Related tasks will not be moved automatically.</p></div>}
    {message&&<p className={styles.error+" "+styles.full} role="alert">{message}</p>}<div className={styles.actions+" "+styles.full}><button type="button" onClick={()=>setDraft(null)}>Cancel</button><button type="submit" className={styles.primary}>Save task</button></div>
   </form></Modal>}
   {projectDraft&&<Modal title={data.projects.some(p=>p.id===projectDraft.id)?"Edit project":"New project"} onClose={()=>setProjectDraft(null)}><form className={styles.form} onSubmit={submitProject}><label className={styles.full}>Project name<input required value={projectDraft.name} onChange={e=>setProjectDraft({...projectDraft,name:e.target.value})}/></label><label className={styles.full}>Description<textarea value={projectDraft.description} onChange={e=>setProjectDraft({...projectDraft,description:e.target.value})}/></label>{message&&<p role="alert" className={styles.error+" "+styles.full}>{message}</p>}<div className={styles.actions+" "+styles.full}><button type="button" onClick={()=>setProjectDraft(null)}>Cancel</button><button type="submit" className={styles.primary}>Save project</button></div></form></Modal>}
