@@ -75,6 +75,13 @@ export default function SignupPage() {
     return () => clearTimeout(timer);
   }, [step]);
 
+  // Once account creation is confirmed, go straight to the dashboard.
+  useEffect(() => {
+    if (step !== "done") return;
+    const timer = setTimeout(() => router.push("/home"), 1800);
+    return () => clearTimeout(timer);
+  }, [step, router]);
+
   function validate(): Errors {
     const next: Errors = {};
     if (!firstName.trim()) next.firstName = "Enter your first name.";
@@ -102,7 +109,7 @@ export default function SignupPage() {
       <div>
         <h1 className={`${shared.cardTitle} ${shared.cardTitleLg}`}>Create your MET account</h1>
         <p className={shared.cardSubtitle}>
-          Let&apos;s create your MET account with {email.trim() || "hello@example.com"}.
+          We&apos;ll set it up with {email.trim() || "hello@example.com"}.
         </p>
       </div>
 
@@ -289,11 +296,13 @@ export default function SignupPage() {
             </div>
           }
           onClose={() => setStep("form")}
-          footer={<button type="button" className={shared.modalPrimaryBtn} onClick={() => router.push("/home")}>Open demo dashboard</button>}
         >
           <p className={shared.modalText}>
             The sample sign-up flow is complete. You can explore the public demo dashboard. You are
             not signed in, and no access rights have been assigned.
+          </p>
+          <p className={shared.modalHint}>
+            Taking you to the dashboard automatically&hellip;
           </p>
         </Modal>
       )}

@@ -697,8 +697,8 @@
    before it all tucks back in. The resting styles are the open state,
    which reduced-motion users see. */
 .envelope {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   overflow: visible;
   fill: var(--surface-muted);
   stroke: currentColor;
