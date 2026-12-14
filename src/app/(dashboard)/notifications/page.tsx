@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CheckCheck } from "lucide-react";
 import { CompactTabs } from "@/components/data/CompactNavigation";
 import { Toolbar } from "@/components/data/Toolbar";
 import { NoticeList } from "@/components/shell/NoticeList";
@@ -26,7 +27,7 @@ export default function Page() {
           <h1>Notifications</h1>
           <p>Items that need attention across the portal.</p>
         </div>
-        <button type="button" className={base.primary} disabled={!unread} onClick={() => markRead(notices.map((n) => n.id))}>Mark all as read</button>
+        <button type="button" className={base.primary} disabled={!unread} onClick={() => markRead(notices.map((n) => n.id))}><CheckCheck size={16} aria-hidden="true"/>Mark all as read</button>
       </div>
       <CompactTabs label="Read status" value={tab} onChange={setTab} items={[{ value: "all", label: "All", count: notices.length }, { value: "unread", label: "Unread", count: unread }]} />
       <Toolbar search={{ value: query, onChange: setQuery, placeholder: "Search notifications…" }}

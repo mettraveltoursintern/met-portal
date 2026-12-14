@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ServicePage } from "@/components/data/ServicePage";
 import Link from "next/link";
-import { BadgePercent } from "lucide-react";
+import { BadgePercent, Plus } from "lucide-react";
 import { CompactTabs } from "@/components/data/CompactNavigation";
 import { Toolbar,ToolbarMenuButton } from "@/components/data/Toolbar";
 import { ServiceCard } from "@/components/data/ServiceCard";
@@ -57,7 +57,7 @@ export default function ServicesCatalogPage(){
  function saveService(values:ServiceFormValues){const {record,error}=buildService(values,rows,edit);if(!record){setMessage(error||"");return;}if(save(editing?rows.map(x=>x.id===editing.id?record:x):[...rows,record])){setEdit(null);setMessage("Sample service saved in this browser.");}else setMessage("Unable to save in this browser.");}
  function toggleArchive(x:Service){setMessage(save(rows.map(r=>r.id===x.id?{...r,archived:!r.archived}:r))?"Service status updated.":"Unable to save.");setDetail(null);}
  if(phone&&detail)return <ServicePage service={detail} related={related} onBack={()=>setDetail(null)} onSelect={setDetail} onEdit={start} onToggleArchive={toggleArchive}/>;
- return <div className={styles.stack}><div className={styles.header}><div><h1>Services Offered</h1><p>Explore the travel and tour services MET offers to clients, from curated tour packages and educational trips to transport, accommodation and ticketing.</p></div><button type="button" className={toolbarStyles.primary} onClick={()=>start()}>+ Add Service</button></div> <Metrics items={[{label:"Active services",value:rows.filter(x=>!x.archived).length},{label:"Categories",value:categories.length},{label:"Archived",value:rows.filter(x=>x.archived).length}]}/>
+ return <div className={styles.stack}><div className={styles.header}><div><h1>Services Offered</h1><p>Explore the travel and tour services MET offers to clients, from curated tour packages and educational trips to transport, accommodation and ticketing.</p></div><button type="button" className={toolbarStyles.primary} onClick={()=>start()}><Plus size={16} aria-hidden="true"/>Add Service</button></div> <Metrics items={[{label:"Active services",value:rows.filter(x=>!x.archived).length},{label:"Categories",value:categories.length},{label:"Archived",value:rows.filter(x=>x.archived).length}]}/>
 
  <p role="status" className={styles.muted}>{!edit&&message}</p>
  <CompactTabs label="Service type" value={group} onChange={chooseGroup} items={[{value:"all",label:"All services",count:active.length},{value:"tours",label:"Tour packages",count:active.filter(x=>groupOf(x.category)==="tours").length},{value:"visas",label:"Visas",count:active.filter(x=>groupOf(x.category)==="visas").length},{value:"rates",label:"Corporate rates"},{value:"other",label:"Other services",count:active.filter(x=>groupOf(x.category)==="other").length}]}/>
