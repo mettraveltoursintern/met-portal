@@ -18,7 +18,7 @@ export function TravelRequirementsDemo({rows,save}:{rows:DemoRow[];save:(rows:De
 function Editor({row,onSave}:{row:DemoRow;onSave:(value:string)=>boolean}){
  const old=parseReview(row.travelReview);
  const [context,setContext]=useState<TravelCase>(old?.context||blankCase);
- const [travelers,setTravelers]=useState<Traveler[]>(old?.signature===bookingSignature(row)?old.travelers:(old?.travelers||[]).map(t=>({...t,reviewed:false})));
+ const [travelers,setTravelers]=useState<Traveler[]>(old&&old.signature===bookingSignature(row)?old.travelers:(old?.travelers||[]).map(t=>({...t,reviewed:false})));
  const [message,setMessage]=useState("");
  const editContext=(k:keyof TravelCase,v:string)=>{setContext(c=>({...c,[k]:v}));setTravelers(ts=>ts.map(t=>({...t,reviewed:false})));setMessage("");};
  const editTraveler=(id:string,k:keyof Traveler,v:string|boolean)=>{setTravelers(ts=>ts.map(t=>t.id===id?{...t,[k]:v,...(k==="reviewed"?{}:{reviewed:false})}:t));setMessage("");};
@@ -39,5 +39,5 @@ function Editor({row,onSave}:{row:DemoRow;onSave:(value:string)=>boolean}){
  <Choice label="Sample visa evidence" value={t.visa} values={["Present","Missing","Unknown"]} change={v=>editTraveler(t.id,"visa",v)}/>
  {t.visa==="Present"&&<><label>Visa valid from<input type="date" value={t.visaFrom} onChange={e=>editTraveler(t.id,"visaFrom",e.target.value)}/></label><label>Visa valid until<input type="date" value={t.visaUntil} onChange={e=>editTraveler(t.id,"visaUntil",e.target.value)}/></label></>}
  </div><label className={styles.check}><input type="checkbox" checked={t.reviewed} onChange={e=>editTraveler(t.id,"reviewed",e.target.checked)}/>I reviewed these fictional values.</label>{result.reasons.map(r=><p key={r} className={styles.muted}>{r}</p>)}</section>;})}
- <div className={styles.header}><div><strong>Overall sample result: {reviewStatus(preview)}</strong><p className={styles.muted}>Group result requires every passenger and a matching guest count. No actual entry clearance; staff must verify official requirements.</p></div><button type="button" className={styles.primary} onClick={()=>setMessage(onSave(preview.travelReview)?"Sample checks saved locally.":"Unable to save sample checks.")}>Save sample checks</button></div><p role="status">{message}</p></div>;
+ <div className={styles.header}><div><strong>Overall sample result: {reviewStatus(preview)}</strong><p className={styles.muted}>Group result requires every passenger and a matching guest count. Sample itinerary dates are entered separately from the draft’s free-text dates; compare them manually. No actual entry clearance; staff must verify official requirements.</p></div><button type="button" className={styles.primary} onClick={()=>setMessage(onSave(preview.travelReview)?"Sample checks saved locally.":"Unable to save sample checks.")}>Save sample checks</button></div><p role="status">{message}</p></div>;
 }

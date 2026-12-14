@@ -11,7 +11,7 @@ export const approvedPurchase=(r:{type:string;status:string})=>r.type==="Purchas
 export function linkError(value:string|undefined,requests:{id:string;type:string;status:string}[]){
  return referenceIds(value).some(id=>!requests.some(r=>r.id===id&&approvedPurchase(r)))?"Select only currently approved sample purchase requests, or clear invalid links.":undefined;
 }
-export function bookingLinkError(quoteId:string|undefined,bookingId:string|undefined,bookings:{id:string;quotationId?:string;status:string}[]){
+export function bookingLinkError(quoteId:string|undefined,bookingId:string|undefined,bookings:{id:string;quotationId?:string;status?:string}[]){
  if(!bookingId)return undefined;
  const b=bookings.find(x=>x.id===bookingId);
  if(!b||b.status==="Cancelled")return "Select an available supplier booking or clear the link.";
