@@ -84,6 +84,7 @@
   align-self: flex-start;
   width: 32px;
   height: 32px;
+  min-height: 0;
   flex-shrink: 0;
   border: 0;
   border-radius: 50%;
@@ -93,7 +94,9 @@
   transition: background-color var(--motion-fast), color var(--motion-fast), transform var(--motion-fast) var(--ease-out);
 }
 
-.header .closeBtn:hover {
+/* Doubled class: page-level "button:hover" rules also match popups rendered inside the page. */
+.header .closeBtn.closeBtn:hover {
+  background: none;
   color: #ed3c82;
   transform: rotate(90deg);
 }
@@ -118,6 +121,7 @@
   justify-content: center;
   width: 34px;
   height: 34px;
+  min-height: 0;
   border: 0;
   border-radius: 50%;
   background: none;
@@ -126,7 +130,8 @@
   transition: color var(--motion-fast), transform var(--motion-fast) var(--ease-out);
 }
 
-.heroClose:hover {
+.hero .heroClose.heroClose:hover {
+  background: none;
   color: #ed3c82;
   transform: rotate(90deg);
 }
