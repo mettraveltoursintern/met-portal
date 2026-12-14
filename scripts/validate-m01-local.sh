@@ -31,4 +31,5 @@ run_sql database/drafts/m01-roles.sql
 run_sql tests/sql/m01-roles.test.sql
 run_sql database/drafts/m01-audit.sql
 run_sql tests/sql/m01-audit.test.sql
+run_sql database/drafts/m01-staging-fk-indexes.sql
 echo "M01 staged SQL regressions passed (synthetic SQL claims, not signed HTTP authentication)"

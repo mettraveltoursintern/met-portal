@@ -1,7 +1,7 @@
 name: M01 foundation validation
 on:
   push:
-    branches: [feature/m01-physical-schema]
+    branches: [feature/m01-physical-schema, feature/m01-staging-indexes]
   workflow_dispatch:
 permissions:
   contents: read
