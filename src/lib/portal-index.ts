@@ -5,6 +5,7 @@ export const modules:Record<string,ModuleSpec>={
  "met-demo-package-costings-v1":{label:"Costing sheets",path:"/sourcing/cost-calculator",title:["meta.name"],subtitle:["meta.reference","meta.destination","meta.client"],direct:true},
  "met-demo-vendors-v1":{label:"Suppliers",path:"/sourcing/vendors",title:["name"],subtitle:["code","category"],direct:true},
  "met-demo-vendor-accreditations-v1":{label:"Vendor accreditations",path:"/sourcing/vendors",title:["reference"],subtitle:["title","vendorName","status"],direct:true},
+ "met-demo-supplier-payables-v1":{label:"Supplier payables",path:"/sourcing/vendors",title:["reference"],subtitle:["kind","vendorName","status"],direct:true},
  "met-demo-vendor-evaluations-v1":{label:"Vendor evaluations",path:"/sourcing/vendors",title:["reference"],subtitle:["vendorName","status"],direct:true},
  "met-demo-rates-v1":{label:"Contracted rates",path:"/sourcing/rates",title:["partner","package"],subtitle:["destination","category","currency"],direct:true},
  "met-demo-supplier-bookings-v1":{label:"Procurement",path:"/sourcing/procurement",title:["reference"],subtitle:["supplier","category"],direct:true},
