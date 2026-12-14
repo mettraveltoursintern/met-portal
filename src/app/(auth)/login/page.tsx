@@ -6,7 +6,14 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import shared from "@/components/auth/AuthShell.module.css";
 
+import { protectedStaging } from "@/lib/auth-foundation/mode";
+import { FoundationLogin } from "@/components/auth/FoundationLogin";
+
 export default function LoginPage() {
+  return protectedStaging ? <FoundationLogin /> : <DemoLogin />;
+}
+
+function DemoLogin() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

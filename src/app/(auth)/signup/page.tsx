@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff } from "lucide-react";
 import shared from "@/components/auth/AuthShell.module.css";
 import { useDepartments } from "@/lib/demo/master";
+import { protectedStaging } from "@/lib/auth-foundation/mode";
 
 const EMPLOYMENT_TYPES = ["Regular", "Probationary", "Contractual"];
 
@@ -61,6 +62,11 @@ function OpeningEnvelope() {
 }
 
 export default function SignupPage() {
+  if (protectedStaging) return <div className={shared.card}><h1 className={shared.cardTitle}>Invitation required</h1><p className={shared.cardSubtitle}>MET employee onboarding is managed by authorized administrators. Public registration is disabled.</p><Link href="/login">Return to sign in</Link></div>;
+  return <DemoSignup />;
+}
+
+function DemoSignup() {
   const router = useRouter();
   const [departments] = useDepartments();
 
