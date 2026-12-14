@@ -1,13 +1,14 @@
 "use client";
-import {useState,type FormEvent} from "react";
-import {ListChecks,CircleCheck,Clock,AlertCircle,Plus,FileText,ChevronLeft,ChevronRight,Download} from "lucide-react";
+import {useEffect,useRef,useState,type FormEvent} from "react";
+import {ListChecks,CircleCheck,Clock,AlertCircle,Plus,FileText,Download,Maximize2,Minimize2,Search} from "lucide-react";
 import {Modal} from "@/components/ui/Modal";
 import {useEmployees} from "@/lib/demo/hr";
 import {useDepartments} from "@/lib/demo/master";
 import {logRecordView,recordActivity} from "@/lib/activity-log";
 import {useProjectWorkspace} from "@/lib/project-management/storage";
-import {addDays,businessDate,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,unfinished,type Task,type Project,type Workflow} from "@/lib/project-management/model";
+import {businessDate,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,unfinished,type Task,type Project,type Workflow} from "@/lib/project-management/model";
 import styles from "./page.module.css";
+import {GanttWorkspace} from "./GanttWorkspace";
 const tabs=["Gantt Chart","Master Task List","Progress Reports"] as const;
 type Tab=typeof tabs[number];
 type Report={generated:string;today:string;scope:string;stats:ReturnType<typeof metrics>;rows:{title:string;owner:string;status:string;progress:number;end:string;daysLate:number;next:string}[]};
@@ -16,7 +17,10 @@ export default function ProjectManagementPage(){
  const {data,error,save}=useProjectWorkspace();
  const [employees]=useEmployees(),[departments]=useDepartments();
  const [tab,setTab]=useState<Tab>("Gantt Chart"),[project,setProject]=useState(""),[assignee,setAssignee]=useState(""),[filter,setFilter]=useState(""),[query,setQuery]=useState("");
- const [today]=useState(()=>businessDate()),[first,setFirst]=useState(()=>businessDate().slice(0,8)+"01"),[days,setDays]=useState(30);
+ const [today]=useState(()=>businessDate());
+ const [expanded,setExpanded]=useState(false),[filtersOpen,setFiltersOpen]=useState(false);
+ const expandRef=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{if(!expanded)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";expandRef.current?.focus();const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!document.querySelector("[data-modal]:not(.motion-leaving)")){e.preventDefault();setExpanded(false);}};document.addEventListener("keydown",escape);return()=>{document.body.style.overflow=previous;document.removeEventListener("keydown",escape);};},[expanded]);
  const [draft,setDraft]=useState<Task|null>(null),[projectDraft,setProjectDraft]=useState<Project|null>(null),[message,setMessage]=useState(""),[report,setReport]=useState<Report|null>(null);
  const [editRevision,setEditRevision]=useState(0);
  const owner=(id:string)=>id?employees.find(e=>e.id===id)?.name||"Unknown employee":"Unassigned";
@@ -24,8 +28,7 @@ export default function ProjectManagementPage(){
  const scope=data.tasks.filter(t=>!project||t.projectId===project);
  const stats=metrics(scope,data.tasks,today);
  const visible=scope.filter(t=>(!assignee||t.assigneeId===assignee)&&(!filter||(filter==="Overdue"?overdue(t,today):status(t,data.tasks)===filter))&&(!query||[t.title,t.code,owner(t.assigneeId),projectName(t.projectId)].join(" ").toLowerCase().includes(query.toLowerCase().trim())));
- const fmt=(s:string)=>s.slice(5).replace("-","/");
- const dates=Array.from({length:days},(_,i)=>addDays(first,i));
+
  function edit(t?:Task){
   setMessage("");setEditRevision(data.revision);
   if(t)logRecordView("Project Management",t.id);
@@ -57,7 +60,7 @@ export default function ProjectManagementPage(){
    return {title:t.title,owner:owner(t.assigneeId),status:s,progress:t.progress,end:t.end,daysLate:late?dayDiff(today,t.end):0,next};
   });
   const generated=new Date().toISOString();
-  setReport({generated,today,scope:[project?projectName(project):"All projects",assignee?owner(assignee):"All assignees",filter||"All statuses",query.trim()?"Search: "+query.trim():""].filter(Boolean).join(" · "),stats:metrics(visible,data.tasks,today),rows});setTab("Progress Reports");
+  setReport({generated,today,scope:[project?projectName(project):"All projects",assignee?owner(assignee):"All assignees",filter||"All statuses",query.trim()?"Search: "+query.trim():""].filter(Boolean).join(" · "),stats:metrics(visible,data.tasks,today),rows});setExpanded(false);setTab("Progress Reports");
   recordActivity({action:"Created",module:"Project report (demo)",recordId:generated});
  }
  function exportTasks(){download("MET-demo-tasks.csv","\ufeff"+[["ID","Task","Project","Assignee","Start","Target","Progress %","Status","Dependencies"],...visible.map(t=>[t.code,t.title,projectName(t.projectId),owner(t.assigneeId),t.start,t.end,t.progress,status(t,data.tasks),t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join("; ")])].map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");}
@@ -73,25 +76,32 @@ export default function ProjectManagementPage(){
    <div className={styles.overall}><span>Progress</span><span className={styles.track} role="progressbar" aria-label="Overall project progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.progress??undefined}><i style={{width:(stats.progress??0)+"%"}}/></span><strong>{stats.progress===null?"N/A":stats.progress+"%"}</strong></div>
   </div>
   {tab!=="Progress Reports"?<>
-   <div className={styles.panel}><div className={styles.toolbar}>
-    <select aria-label="Project" value={project} onChange={e=>setProject(e.target.value)}><option value="">All projects</option>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
-    {project&&<button onClick={()=>editProject(data.projects.find(p=>p.id===project))}>Edit project</button>}
-    <select aria-label="Assigned person" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="">All assignees</option>{employees.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select>
-    <select aria-label="Status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All statuses</option>{["Completed","On-going","Pending","Blocked","On hold","Closed","Cancelled","Overdue"].map(s=><option key={s}>{s}</option>)}</select>
-    <input aria-label="Search tasks" placeholder="Search tasks…" value={query} onChange={e=>setQuery(e.target.value)}/>
-    <button onClick={exportTasks}><Download size={15}/> CSV</button>
+   <div className={styles.panel+(expanded?" "+styles.expanded:"")} aria-label={expanded?"Expanded project workspace":"Project workspace"}>
+    <div className={styles.toolbar}>
+     <div className={styles.searchWrap}><Search size={16} aria-hidden="true"/><input aria-label="Search tasks" placeholder="Search tasks…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+     <select className={styles.projectSelect} aria-label="Project" value={project} onChange={e=>setProject(e.target.value)}><option value="">All projects</option>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+     {project&&<button onClick={()=>editProject(data.projects.find(p=>p.id===project))}>Edit project</button>}
+     <button aria-expanded={filtersOpen} aria-controls="project-filters" onClick={()=>setFiltersOpen(v=>!v)}>Filters{assignee||filter?" ("+(Number(!!assignee)+Number(!!filter))+")":""}</button>
+     <button onClick={exportTasks}><Download size={15}/> CSV</button>
+     {expanded&&<button onClick={()=>edit()} disabled={!!error||!data.projects.length}><Plus size={15}/> Task</button>}
+     {tab==="Gantt Chart"&&<button ref={expandRef} onClick={()=>setExpanded(v=>!v)} aria-label={expanded?"Exit expanded Gantt":"Expand Gantt"} aria-pressed={expanded}>{expanded?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {expanded?"Exit expanded":"Expand"}</button>}
+    </div>
+    {filtersOpen&&<div id="project-filters" className={styles.filterRow}>
+     <select aria-label="Assigned person" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="">All assignees</option>{employees.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select>
+     <select aria-label="Status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All statuses</option>{["Completed","On-going","Pending","Blocked","On hold","Closed","Cancelled","Overdue"].map(s=><option key={s}>{s}</option>)}</select>
+     <button onClick={()=>{setAssignee("");setFilter("");}}>Clear filters</button>
+    </div>}
+    {!filtersOpen&&(assignee||filter)&&<div className={styles.activeFilters}><span>Showing: {[assignee?owner(assignee):"",filter].filter(Boolean).join(" · ")}</span><button onClick={()=>{setAssignee("");setFilter("");}}>Clear</button></div>}
+    {tab==="Gantt Chart"?<GanttWorkspace tasks={visible} all={data.tasks} projects={data.projects} owner={owner} today={today} onEdit={edit}/>:<div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th><th>Category</th><th>Priority</th></tr></thead>
+    <tbody>{visible.map(t=>{
+     const s=status(t,data.tasks),late=overdue(t,today),clash=conflicts(t,data.tasks);
+     return <tr key={t.id}><td><button className={styles.task} onClick={()=>edit(t)}>{t.title}</button><small>{t.code} · {projectName(t.projectId)}</small></td><td>{owner(t.assigneeId)}</td><td>{t.start}</td><td>{t.end}</td><td><div className={styles.rowProgress}><span className={styles.track}><i style={{width:t.progress+"%"}}/></span>{t.progress}%</div></td><td><span className={styles.status} data-status={s}>{s}</span>{late&&<small className={styles.late}>{dayDiff(today,t.end)}d overdue</small>}{clash.length>0&&<small className={styles.late}>Schedule conflict</small>}</td><td title={t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.title||id).join(", ")}>{t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join(", ")||"—"}</td><td>{t.category}</td><td>{t.priority}</td></tr>;
+    })}</tbody></table>{!visible.length&&<p className={styles.empty}>No matching tasks. Adjust filters or add an assignment.</p>}</div>}
    </div>
-   {tab==="Gantt Chart"&&<div className={styles.timelineTools}><strong>Project timeline</strong><div className={styles.actions}><button aria-label="Previous period" onClick={()=>setFirst(addDays(first,-days))}><ChevronLeft size={16}/></button><button onClick={()=>setFirst(today.slice(0,8)+"01")}>Today</button><button aria-label="Next period" onClick={()=>setFirst(addDays(first,days))}><ChevronRight size={16}/></button><span>{first} – {addDays(first,days-1)}</span><select aria-label="Timeline span" value={days} onChange={e=>setDays(Number(e.target.value))}><option value={14}>2 weeks</option><option value={30}>30 days</option><option value={90}>90 days</option></select></div></div>}
-   <div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th>{tab==="Gantt Chart"?<th className={styles.timeline}><div className={styles.dateHeader}>{dates.map((d,i)=>i===0||i%Math.ceil(days/10)===0?<span key={d} style={{left:(i/days*100)+"%"}}>{fmt(d)}</span>:null)}</div></th>:<><th>Category</th><th>Priority</th></>}</tr></thead>
-   <tbody>{visible.map(t=>{
-    const s=status(t,data.tasks),late=overdue(t,today),clash=conflicts(t,data.tasks);
-    const offset=dayDiff(t.start,first),duration=dayDiff(t.end,t.start)+1,left=Math.max(0,offset),right=Math.min(days,offset+duration),width=Math.max(0,right-left);
-    const filled=Math.max(0,Math.min(width,offset+duration*t.progress/100-left));
-    return <tr key={t.id}><td><button className={styles.task} onClick={()=>edit(t)}>{t.title}</button><small>{t.code} · {projectName(t.projectId)}</small></td><td>{owner(t.assigneeId)}</td><td>{t.start}</td><td>{t.end}</td><td><div className={styles.rowProgress}><span className={styles.track}><i style={{width:t.progress+"%"}}/></span>{t.progress}%</div></td><td><span className={styles.status} data-status={s}>{s}</span>{late&&<small className={styles.late}>{dayDiff(today,t.end)}d overdue</small>}{clash.length>0&&<small className={styles.late}>Schedule conflict</small>}</td><td title={t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.title||id).join(", ")}>{t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join(", ")||"—"}</td>{tab==="Gantt Chart"?<td className={styles.timelineCell} style={{backgroundSize:(100/days)+"% 100%"}}>{width>0&&<div className={styles.bar} data-status={s} title={t.title+" · "+t.progress+"%"} style={{left:(left/days*100)+"%",width:(width/days*100)+"%"}}><i style={{width:(filled/width*100)+"%"}}/></div>}{today>=first&&dayDiff(today,first)<days&&<span className={styles.today} style={{left:(dayDiff(today,first)/days*100)+"%"}}/>}</td>:<><td>{t.category}</td><td>{t.priority}</td></>}</tr>;
-   })}</tbody></table>{!visible.length&&<p className={styles.empty}>No matching tasks. Adjust filters or add an assignment.</p>}</div></div>
    <p className={styles.foot}>Overall progress is the equal-weight mean of active and on-hold tasks in the selected project scope. Status filters affect rows, not the toolbar. Overdue can overlap other statuses.</p>
   </>:<section className={styles.panel+" "+styles.report}>{report?<><div className={styles.heading}><div><h2>Progress report</h2><p>{report.scope} · As of {report.today}</p><p>Generated {report.generated} · Demo snapshot</p></div><button onClick={exportReport}><Download size={15}/> Export text</button></div><p><strong>{report.stats.total}</strong> tasks · {report.stats.done} completed · {report.stats.ongoing} ongoing · {report.stats.overdue} overdue · {report.stats.progress===null?"N/A":report.stats.progress+"%"} mean progress</p>{["Completed","On-going","Pending","Blocked","On hold","Closed","Cancelled","Delays","Next steps"].map(section=>{const rows=report.rows.filter(r=>section==="Delays"?r.daysLate>0:section==="Next steps"?!!r.next:r.status===section);return <div key={section}><h3>{section} ({rows.length})</h3>{rows.length?<ul>{rows.map((r,i)=><li key={i}>{r.title} · {r.owner} · {section==="Next steps"?r.next:r.progress+"% · Target "+r.end+(r.daysLate?" · "+r.daysLate+" days overdue":"")}</li>)}</ul>:<p>None in this scope.</p>}</div>;})}<p className={styles.foot}>This preview is a session snapshot, not saved report history. Generate again after editing tasks.</p></>:<p>No report generated. Use Generate Progress Report to preview the current filtered tasks.</p>}</section>}
   {draft&&<Modal title={data.tasks.some(t=>t.id===draft.id)?"Edit task":"Add task"} size="lg" onClose={()=>setDraft(null)}><form className={styles.form} onSubmit={submitTask}>
+   {data.tasks.some(t=>t.id===draft.id)&&<p className={styles.full+" "+styles.detailSummary}>Saved status: {status(data.tasks.find(t=>t.id===draft.id)!,data.tasks)}{overdue(data.tasks.find(t=>t.id===draft.id)!,today)?" · Overdue":""}{conflicts(data.tasks.find(t=>t.id===draft.id)!,data.tasks).length?" · Schedule conflict":""}</p>}
    <label className={styles.full}>Task name<input required value={draft.title} onChange={e=>patch({title:e.target.value})}/></label>
    <label>Project<select required value={draft.projectId} onChange={e=>patch({projectId:e.target.value,dependencies:[]})}>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
    <label>Assigned person<select value={draft.assigneeId} onChange={e=>patch({assigneeId:e.target.value})}><option value="">Unassigned</option>{draft.assigneeId&&!employees.some(e=>e.id===draft.assigneeId)&&<option value={draft.assigneeId}>Unknown employee</option>}{employees.map(e=><option key={e.id} value={e.id} disabled={e.status!=="active"&&e.id!==draft.assigneeId}>{e.name}{e.status!=="active"?" ("+e.status+")":""}</option>)}</select></label>
