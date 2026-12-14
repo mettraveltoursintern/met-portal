@@ -30,11 +30,17 @@ jobs:
           supabase --version
           supabase init --help
           supabase init
-          supabase db start --help
-          supabase db start
+          # Expose only the reviewed views in this disposable stack.
+          python "$GITHUB_WORKSPACE/scripts/m01-ci-api-config.py"
+          supabase start --help
+          supabase start > "${RUNNER_TEMP}/met-m01-start.log" 2>&1 || { echo "Local stack startup failed; inspect service setup"; exit 1; }
       - name: Execute staged SQL regressions
         shell: bash
         run: bash scripts/validate-m01-local.sh
+      - name: Verify concurrent relationship transactions
+        run: python scripts/m01-concurrency.py
+      - name: Verify real local Auth and signed-token Data API access
+        run: python scripts/m01-signed-access.py
       - name: Stop isolated local stack
         if: always()
         shell: bash
