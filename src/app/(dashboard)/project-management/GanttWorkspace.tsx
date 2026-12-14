@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useId,useRef,useState,type CSSProperties,type PointerEvent} from "react";
 import {ChevronLeft,ChevronRight,AlertCircle,GripVertical,ChevronDown,Flag} from "lucide-react";
-import {addDays,dayDiff,status,overdue,conflicts,canReschedule,shiftSchedule,type Task,type Project,type ScheduleMode,type ScheduleDates} from "@/lib/project-management/model";
+import {addDays,dayDiff,status,overdue,conflicts,completed,canReschedule,shiftSchedule,type Task,type Project,type ScheduleMode,type ScheduleDates} from "@/lib/project-management/model";
 import {periodStart,periodDays,movePeriod,zoomWidth,monthLabel,dateLabel,isMonday,splitWidth,barGeometry,type Zoom} from "@/lib/project-management/timeline";
 import styles from "./page.module.css";
 type Props={tasks:Task[];all:Task[];projects:Project[];owner:(id:string)=>string;today:string;onEdit:(task:Task)=>void;onSchedule:(task:Task,dates:ScheduleDates)=>void;disabled:boolean};
@@ -50,7 +50,7 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
   const path=x2>x1+20?"M "+x1+" "+y1+" H "+routeX+" V "+y2+" H "+x2:"M "+x1+" "+y1+" H "+routeX+" V "+bend+" H "+approach+" V "+y2+" H "+x2;
   const start=preview?.id===target.task.id?preview.dates.start:target.task.start;
   const end=preview?.id===source.task.id?preview.dates.end:source.task.end;
-  return [{id:id+"-"+target.task.id,path,warning:start<=end,title:source.task.code+" → "+target.task.code}];
+  return [{id:id+"-"+target.task.id,path,warning:!completed(source.task)&&start<=end,title:source.task.code+" → "+target.task.code}];
  }));
  function beginSchedule(e:PointerEvent<HTMLButtonElement>,task:Task,mode:ScheduleMode){
   suppressClick.current=false;
@@ -69,7 +69,7 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
   if(moved){suppressClick.current=true;const dates=shiftSchedule(d.task,d.mode,Math.round((e.clientX-d.x)/d.unit));if(dates.start!==d.task.start||dates.end!==d.task.end)onSchedule(d.task,dates);}
  }
  function cancelSchedule(){taskDrag.current=null;setPreview(null);}
- function clickTask(task:Task){if(suppressClick.current){suppressClick.current=false;return;}onEdit(task);}
+ function clickTask(task:Task,keyboard:boolean){if(suppressClick.current&&!keyboard){suppressClick.current=false;return;}suppressClick.current=false;onEdit(task); }
  function changePeriod(next:string){setFirst(next);if(scroller.current)scroller.current.scrollLeft=0;}
  function changeZoom(next:Zoom){setZoom(next);changePeriod(periodStart(first===periodStart(today,zoom)?today:first,next));}
  function resizeStart(e:PointerEvent<HTMLDivElement>){if(e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,width:leftWidth,viewport};}
@@ -101,7 +101,7 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
     {groups.map(g=><div key={g.project.id} className={styles.ganttGroup}>
      <div className={styles.ganttGroupRow}><div className={styles.ganttFrozen+" "+styles.groupTitle}><button className={styles.groupToggle} aria-expanded={!collapsed.includes(g.project.id)} onClick={()=>setCollapsed(old=>old.includes(g.project.id)?old.filter(id=>id!==g.project.id):[...old,g.project.id])} title={g.project.name}>{collapsed.includes(g.project.id)?<ChevronRight size={13}/>:<ChevronDown size={13}/>}<strong>{g.project.name}</strong></button><span>{g.tasks.length} {g.tasks.length===1?"task":"tasks"}</span></div><div className={styles.groupTrack}/></div>
      {!collapsed.includes(g.project.id)&&g.tasks.map(t=>{
-      const d=preview?.id===t.id?preview.dates:t;const s=status(t,all),late=overdue(t,today),clash=conflicts(t,all),b=barGeometry(d.start,d.end,t.progress,first,days),editable=!disabled&&canReschedule(t);
+      const d=preview?.id===t.id?preview.dates:t;const s=status(t,all),late=overdue(t,today),clash=conflicts(t,all),b=barGeometry(t.start,t.end,t.progress,first,days),ghost=preview?.id===t.id?barGeometry(d.start,d.end,t.progress,first,days):null,editable=!disabled&&canReschedule(t);
       const details=[t.title,owner(t.assigneeId),d.start+" to "+d.end,t.milestone?"Milestone":"",s,t.progress+"%",late?"Overdue":"",clash.length?"Schedule conflict":"",t.dependencies.length?"Prerequisites: "+t.dependencies.map(id=>all.find(p=>p.id===id)?.code||id).join(", "):""].filter(Boolean).join(" · ");
       return <div className={styles.ganttRow} key={t.id}>
        <div className={styles.ganttFrozen+" "+styles.frozenTask} data-compact={compact}>
@@ -113,10 +113,11 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
        </div>
        <div className={styles.ganttTrack} data-zoom={zoom} style={{backgroundPosition:zoom==="Day"?undefined:((dates.findIndex(isMonday)+7)%7)*unit+"px 0"}}>
         {todayOffset>=0&&todayOffset<days&&<span className={styles.todayLine} style={{left:todayOffset*unit}}/>}
+        {ghost&&ghost.width>0&&<div aria-hidden="true" className={styles.dragGhost} data-milestone={!!t.milestone} style={{left:t.milestone?(ghost.left+.5)*unit-Math.min(8,unit/2):ghost.left*unit+1,width:t.milestone?Math.min(16,unit):Math.max(3,ghost.width*unit-2)}}/>}
         {b.width>0&&<div className={styles.barWrapper} data-milestone={!!t.milestone} data-editable={editable} style={{left:t.milestone?(b.left+.5)*unit-Math.min(9,unit/2):b.left*unit+1,width:t.milestone?Math.min(18,unit):Math.max(3,b.width*unit-2)}}>
-         <button className={styles.ganttBar+(t.milestone?" "+styles.milestoneBar:"")} data-status={s} data-dragging={preview?.id===t.id} title={details} aria-label={details} onPointerDown={e=>beginSchedule(e,t,"move")} onPointerMove={moveSchedule} onPointerUp={endSchedule} onPointerCancel={cancelSchedule} onLostPointerCapture={cancelSchedule} onClick={()=>clickTask(t)}><i style={{width:(b.filled/b.width*100)+"%"}}/>{!t.milestone&&b.width*unit>=48&&<span>{t.progress}%</span>}</button>
-         {editable&&!t.milestone&&b.width*unit>=24&&d.start>=first&&<button className={styles.resizeBar+" "+styles.resizeStart} aria-label={"Adjust start date for "+t.title} title="Drag to change start date" onPointerDown={e=>beginSchedule(e,t,"start")} onPointerMove={moveSchedule} onPointerUp={endSchedule} onPointerCancel={cancelSchedule} onLostPointerCapture={cancelSchedule} onClick={()=>clickTask(t)}/>}
-         {editable&&!t.milestone&&b.width*unit>=24&&d.end<=addDays(first,days-1)&&<button className={styles.resizeBar+" "+styles.resizeEnd} aria-label={"Adjust target date for "+t.title} title="Drag to change target date" onPointerDown={e=>beginSchedule(e,t,"end")} onPointerMove={moveSchedule} onPointerUp={endSchedule} onPointerCancel={cancelSchedule} onLostPointerCapture={cancelSchedule} onClick={()=>clickTask(t)}/>}
+         <button className={styles.ganttBar+(t.milestone?" "+styles.milestoneBar:"")} data-status={s} data-dragging={preview?.id===t.id} title={details} aria-label={details} onPointerDown={e=>beginSchedule(e,t,"move")} onPointerMove={moveSchedule} onPointerUp={endSchedule} onPointerCancel={cancelSchedule} onLostPointerCapture={cancelSchedule} onClick={e=>clickTask(t,e.detail===0)}><i style={{width:(b.filled/b.width*100)+"%"}}/>{!t.milestone&&b.width*unit>=48&&<span>{t.progress}%</span>}</button>
+         {editable&&!t.milestone&&b.width*unit>=24&&t.start>=first&&<button className={styles.resizeBar+" "+styles.resizeStart} aria-label={"Adjust start date for "+t.title} title="Drag to change start date" onPointerDown={e=>beginSchedule(e,t,"start")} onPointerMove={moveSchedule} onPointerUp={endSchedule} onPointerCancel={cancelSchedule} onLostPointerCapture={cancelSchedule} onClick={e=>clickTask(t,e.detail===0)}/>}
+         {editable&&!t.milestone&&b.width*unit>=24&&t.end<=addDays(first,days-1)&&<button className={styles.resizeBar+" "+styles.resizeEnd} aria-label={"Adjust target date for "+t.title} title="Drag to change target date" onPointerDown={e=>beginSchedule(e,t,"end")} onPointerMove={moveSchedule} onPointerUp={endSchedule} onPointerCancel={cancelSchedule} onLostPointerCapture={cancelSchedule} onClick={e=>clickTask(t,e.detail===0)}/>}
         </div>}
        </div>
       </div>;

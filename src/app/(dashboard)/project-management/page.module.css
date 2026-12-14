@@ -122,3 +122,5 @@
 .scheduleWarning ul{margin:6px 0;padding-left:18px}
 @media(pointer:coarse){.root .barWrapper .resizeBar{opacity:1;background:#ffffff55;min-height:0!important}.root .barWrapper .ganttBar{min-height:0!important}}
 @media(max-width:500px){.scheduleCompare{grid-template-columns:1fr}}
+
+.dragGhost{position:absolute;top:15px;height:23px;border:1px dashed #ad235e;border-radius:4px;background:#fce6f0;opacity:.9;pointer-events:none;z-index:3}.dragGhost[data-milestone=true]{top:19px;height:16px;transform:rotate(45deg);border-radius:2px}.root .ganttBar[data-dragging=true]{opacity:.35;outline:none}
