@@ -23,3 +23,7 @@ export function imageQualitySignals(rgba:Uint8ClampedArray,width:number,height:n
  }
  return {softness:edgeSamples>=30?curvature/gradients:null,edgeSamples};
 }
+
+/** Advisory threshold, evaluated on fresh synthetic layouts, not calibrated for real cameras. */
+export const SOFT_EDGE_THRESHOLD=0.50;
+export function shouldWarnSoftEdges(softness:number|null):boolean{return softness!==null&&Number.isFinite(softness)&&softness<SOFT_EDGE_THRESHOLD;}
