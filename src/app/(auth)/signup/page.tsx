@@ -2,29 +2,12 @@
 
 import { Select } from "@/components/ui/Select";
 import { Modal } from "@/components/ui/Modal";
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
+import { Check, CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
 import shared from "@/components/auth/AuthShell.module.css";
 import { useDepartments } from "@/lib/demo/master";
-
-function passwordStrength(password: string) {
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (/[A-Z]/.test(password)) score += 1;
-  if (/[0-9]/.test(password)) score += 1;
-  if (/[^A-Za-z0-9]/.test(password)) score += 1;
-  return score;
-}
-
-const strengthLabel: Record<number, string> = {
-  0: "",
-  1: "Weak",
-  2: "Fair",
-  3: "Good",
-  4: "Strong",
-};
 
 const EMPLOYMENT_TYPES = ["Regular", "Probationary", "Contractual"];
 
@@ -51,8 +34,6 @@ export default function SignupPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [step, setStep] = useState<Step>("form");
   const clear = (key: keyof Errors) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
-
-  const strength = useMemo(() => passwordStrength(password), [password]);
 
   function validate(): Errors {
     const next: Errors = {};
@@ -214,24 +195,7 @@ export default function SignupPage() {
         <p className={shared.sectionLabel}>Secure your account</p>
 
         <div className={shared.field}>
-          <div className={shared.fieldLabelRow}>
-            <label className={shared.label} htmlFor="signup-password">Password</label>
-            {password && (
-              <span
-                className={shared.strengthLabel}
-                style={{
-                  color:
-                    strength >= 3
-                      ? "var(--brand-aqua-teal)"
-                      : strength === 2
-                        ? "var(--attention)"
-                        : "var(--text-muted)",
-                }}
-              >
-                {strengthLabel[strength]}
-              </span>
-            )}
-          </div>
+          <label className={shared.label} htmlFor="signup-password">Password</label>
           <div className={shared.inputRow}>
             <input
               id="signup-password"
@@ -252,14 +216,10 @@ export default function SignupPage() {
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
-          <div className={shared.strengthMeter}>
-            {[0, 1, 2, 3].map((i) => (
-              <span
-                key={i}
-                className={`${shared.strengthBar} ${i < strength ? shared.strengthBarFilled : ""}`}
-              />
-            ))}
-          </div>
+          <p className={shared.passwordHint} data-met={password.length >= 8}>
+            {password.length >= 8 ? <Check size={13} aria-hidden="true" /> : <span className={shared.hintDot} aria-hidden="true" />}
+            At least 8 characters
+          </p>
           {errors.password && <p className={shared.errorText} role="alert">{errors.password}</p>}
         </div>
 
