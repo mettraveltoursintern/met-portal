@@ -4,7 +4,7 @@ export const emptyFilters:ReportFilters={project:"",department:"",employee:"",fr
 export type DirectoryEntry={id:string;name:string};
 export type ReportRow={id:string;code:string;title:string;project:string;department:string;owner:string;start:string;end:string;completed:string;progress:number;status:Status;milestone:boolean;daysLate:number;dependencies:string;blocker:string;conflict:string;next:string};
 export type ReportGroup={name:string;total:number;done:number;overdue:number;progress:number|null};
-export type Report={version:1;id:string;generated:string;today:string;revision:number;filters:ReportFilters;scope:string;stats:ReturnType<typeof metrics>;rows:ReportRow[];projects:ReportGroup[];departments:ReportGroup[];employees:ReportGroup[]};
+export type Report={version:1;id:string;displayName?:string;generated:string;today:string;revision:number;filters:ReportFilters;scope:string;stats:ReturnType<typeof metrics>;rows:ReportRow[];projects:ReportGroup[];departments:ReportGroup[];employees:ReportGroup[]};
 const label=(list:DirectoryEntry[],id:string,empty:string)=>id?(list.find(x=>x.id===id)?.name||"Unknown ("+id+")"):empty;
 export function filterIssue(f:ReportFilters){return (f.from&&!validDate(f.from))||(f.to&&!validDate(f.to))||(f.from&&f.to&&f.from>f.to)?"Enter a valid reporting period.":null;}
 export function buildReport(w:Workspace,f:ReportFilters,employees:DirectoryEntry[],departments:DirectoryEntry[],id:string,now:Date):Report{
@@ -42,3 +42,21 @@ export const reportBasis="Current saved state at generation (Manila business dat
 export const rowHeaders=["Code","Task","Project","Department","Assignee","Start","Target","Completed date","Progress (%)","Status","Milestone","Days overdue","Prerequisites","Recorded blocker","Conflicts","Next steps"];
 export function rowValues(x:ReportRow):(string|number)[]{return [x.code,x.title,x.project,x.department,x.owner,x.start,x.end,x.completed,x.progress,x.status,x.milestone?"Yes":"No",x.daysLate,x.dependencies,x.blocker,x.conflict,x.next];}
 export function rowDescription(x:ReportRow){return x.code+" · "+x.title+" | "+x.owner+" | "+x.status+" · "+x.progress+"% | "+x.start+" – "+x.end+(x.completed?" | Completed "+x.completed:"")+(x.daysLate?" | "+x.daysLate+" days overdue; recorded blocker: "+(x.blocker||"Not recorded"):"")+(x.dependencies?" | Prerequisites: "+x.dependencies:"")+(x.conflict?" | Conflict: "+x.conflict:"")+(x.next?" | Next: "+x.next:"");}
+
+export function reportName(r:Report){return r.displayName?.trim()||"Project Progress Report";}
+export function reportTimestamp(value:string){
+ const d=new Date(value);
+ return Number.isFinite(d.getTime())?new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).format(d)+" PHT":"Unknown generation time";
+}
+export type HistoryFilters={query:string;project:string;department:string;from:string;to:string;sort:"newest"|"oldest"};
+export const emptyHistoryFilters:HistoryFilters={query:"",project:"",department:"",from:"",to:"",sort:"newest"};
+export function filterHistory(history:Report[],f:HistoryFilters){
+ const q=f.query.trim().toLowerCase();
+ return history.filter(r=>{
+  const date=r.today;
+  return (!q||[reportName(r),r.scope,r.today,reportTimestamp(r.generated),r.id].join(" ").toLowerCase().includes(q))
+   &&(!f.project||(f.project==="__all__"?!r.filters.project:r.filters.project===f.project))
+   &&(!f.department||(f.department==="__all__"?!r.filters.department:r.filters.department===f.department))
+   &&(!f.from||date>=f.from)&&(!f.to||date<=f.to);
+ }).sort((a,b)=>(Date.parse(b.generated)-Date.parse(a.generated))*(f.sort==="newest"?1:-1)||a.id.localeCompare(b.id));
+}

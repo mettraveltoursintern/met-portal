@@ -12,7 +12,7 @@ import {GanttWorkspace} from "./GanttWorkspace";
 import {ReportWorkspace} from "./ReportWorkspace";
 import {buildReport,emptyFilters,type Report} from "@/lib/project-management/reports";
 import {useReportHistory} from "@/lib/project-management/report-history";
-const tabs=["Gantt Chart","Master Task List","Progress Reports"] as const;
+const tabs=["Gantt Chart","Master Task List","Progress Reports","Report History"] as const;
 type Tab=typeof tabs[number];
 function download(name:string,body:string,mime:string){const url=URL.createObjectURL(new Blob([body],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export default function ProjectManagementPage(){
@@ -75,15 +75,15 @@ export default function ProjectManagementPage(){
  function exportTasks(){download("MET-demo-tasks.csv","\ufeff"+[["ID","Task","Project","Assignee","Start","Target","Progress %","Status","Dependencies"],...visible.map(t=>[t.code,t.title,projectName(t.projectId),owner(t.assigneeId),t.start,t.end,t.progress,status(t,data.tasks),t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join("; ")])].map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");}
  const patch=(changes:Partial<Task>)=>setDraft(t=>t?{...t,...changes}:null);
  return <div className={styles.root}>
-  <div className={styles.heading}><div><h1>Projects &amp; Assignments</h1><p>Plan, assign and monitor project deliverables.</p></div><div className={styles.actions}><button onClick={()=>editProject()} disabled={!!error}><Plus size={15}/> Project</button><button onClick={()=>edit()} disabled={!!error||!data.projects.length}><Plus size={15}/> Task</button>{tab!=="Progress Reports"&&<button className={styles.primary} onClick={generate} disabled={!!error}><FileText size={15}/> Generate Progress Report</button>}</div></div>
+  <div className={styles.heading}><div><h1>Projects &amp; Assignments</h1><p>Plan, assign and monitor project deliverables.</p></div><div className={styles.actions}><button onClick={()=>editProject()} disabled={!!error}><Plus size={15}/> Project</button><button onClick={()=>edit()} disabled={!!error||!data.projects.length}><Plus size={15}/> Task</button>{tab!=="Progress Reports"&&tab!=="Report History"&&<button className={styles.primary} onClick={generate} disabled={!!error}><FileText size={15}/> Generate Progress Report</button>}</div></div>
   <p className={styles.demo}>Demo workspace · Fictional assignments · Browser-local storage only. Do not enter confidential or actual personnel data.</p>
   {error&&<p role="alert" className={styles.error}>{error}</p>}
   <div className={styles.tabs} aria-label="Project views">{tabs.map(t=><button key={t} aria-pressed={t===tab} onClick={()=>setTab(t)}>{t}</button>)}</div>
   <div className={styles.stats}>
-   {([{label:"Total",value:stats.total,icon:ListChecks,key:""},{label:"Completed",value:stats.done,icon:CircleCheck,key:"Completed"},{label:"On-going",value:stats.ongoing,icon:Clock,key:"On-going"},{label:"Overdue",value:stats.overdue,icon:AlertCircle,key:"Overdue"}]).map(k=><button key={k.label} data-tone={k.key} aria-pressed={filter===k.key} onClick={()=>{setFilter(k.key);if(tab==="Progress Reports")setTab("Gantt Chart");}}><k.icon size={16}/><strong>{k.value}</strong> {k.label}</button>)}
+   {([{label:"Total",value:stats.total,icon:ListChecks,key:""},{label:"Completed",value:stats.done,icon:CircleCheck,key:"Completed"},{label:"On-going",value:stats.ongoing,icon:Clock,key:"On-going"},{label:"Overdue",value:stats.overdue,icon:AlertCircle,key:"Overdue"}]).map(k=><button key={k.label} data-tone={k.key} aria-pressed={filter===k.key} onClick={()=>{setFilter(k.key);if(tab==="Progress Reports"||tab==="Report History")setTab("Gantt Chart");}}><k.icon size={16}/><strong>{k.value}</strong> {k.label}</button>)}
    <div className={styles.overall}><span>Progress</span><span className={styles.track} role="progressbar" aria-label="Overall project progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.progress??undefined}><i style={{width:(stats.progress??0)+"%"}}/></span><strong>{stats.progress===null?"N/A":stats.progress+"%"}</strong></div>
   </div>
-  {tab!=="Progress Reports"?<>
+  {tab!=="Progress Reports"&&tab!=="Report History"?<>
    <div className={styles.panel+(expanded?" "+styles.expanded:"")} aria-label={expanded?"Expanded project workspace":"Project workspace"}>
     <div className={styles.toolbar}>
      <div className={styles.searchWrap}><Search size={16} aria-hidden="true"/><input aria-label="Search tasks" placeholder="Search tasks…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
@@ -107,7 +107,7 @@ export default function ProjectManagementPage(){
     })}</tbody></table>{!visible.length&&<p className={styles.empty}>No matching tasks. Adjust filters or add an assignment.</p>}</div>}
    </div>
    <p className={styles.foot}>Overall progress is the equal-weight mean of active and on-hold tasks in the selected project scope. Status filters affect rows, not the toolbar. Overdue can overlap other statuses.</p>
-  </>:<ReportWorkspace key={reportRequest} data={data} employees={reportEmployees} departments={departments} initialProject={project} initialEmployee={assignee} error={error} initialReport={initialReport} initialMessage={initialMessage}/> }
+  </>:<ReportWorkspace key={reportRequest} data={data} employees={reportEmployees} departments={departments} initialProject={project} initialEmployee={assignee} error={error} initialReport={initialReport} initialMessage={initialMessage} mode={tab==="Report History"?"history":"generate"} onNavigate={next=>setTab(next==="history"?"Report History":"Progress Reports")}/> }
   {schedule&&<Modal title="Confirm schedule change" size="md" onClose={()=>setSchedule(null)}>
    <div className={styles.scheduleConfirm}><strong>{schedule.task.title}</strong>
     <div className={styles.scheduleCompare}><div><span>Current dates</span><strong>{schedule.task.start} – {schedule.task.end}</strong></div><div><span>Proposed dates</span><strong>{schedule.dates.start} – {schedule.dates.end}</strong></div></div>
