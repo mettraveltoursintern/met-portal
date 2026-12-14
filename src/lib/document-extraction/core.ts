@@ -44,8 +44,13 @@ export function mrzCandidates(lines:SourceLine[]){
  return pairs;
 }
 export function validEmail(value:string):boolean{
- // Conventional email shape only; does not establish mailbox ownership/existence.
- return value.length<=254&&/^[^\s@]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(value)&&!value.includes("..")&&!value.startsWith(".")&&!value.includes(".@");
+ // Conventional ASCII dot-atom subset; no claim that an address exists.
+ if(value.length>254)return false;
+ const parts=value.split("@");if(parts.length!==2)return false;
+ const [local,domain]=parts;if(!local||local.length>64||domain.length>253)return false;
+ const atom=/^[A-Za-z0-9!#$%&'*+/=?^_\x60{|}~-]+$/;
+ if(!local.split(".").every(part=>atom.test(part)))return false;
+ const labels=domain.split(".");return labels.length>=2&&labels.every(part=>part.length<=63&&/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(part));
 }
 export function emailSpacingSuggestion(raw:string):string|null{
  const fixed=raw.trim().replace(/\s*([@.])\s*/g,"$1");
