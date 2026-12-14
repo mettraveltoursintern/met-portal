@@ -10,6 +10,8 @@ const repoName = "met-portal";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Lets phones on the same Wi-Fi use hot reload. Ignored by production builds.
+  allowedDevOrigins: ["192.168.*.*"],
   // cacheComponents / partialPrefetching aren't supported with a
   // static export, so they're only enabled outside the Pages build.
   ...(!isGithubPagesBuild && {
