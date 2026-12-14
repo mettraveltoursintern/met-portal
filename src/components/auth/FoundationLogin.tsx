@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import styles from "@/components/auth/AuthShell.module.css";
+import { PeoplePreview } from "./PeoplePreview";
 import { MembershipPreview } from "./MembershipPreview";
 import type { Identity } from "@/lib/auth-foundation/provider";
 
@@ -66,6 +67,7 @@ export function FoundationLogin() {
       <ul>{identity.workspaces.map(w => <li key={w.membership_id}>{w.display_name} ({w.code})</li>)}</ul>
       <p className={styles.demoNote}>Active membership verified. Operational modules, account editing, MFA administration and onboarding remain unavailable until their backend access controls are completed.</p>
       <MembershipPreview workspaces={identity.workspaces} />
+      <PeoplePreview workspaces={identity.workspaces} />
       <button className={styles.submitBtn} type="button" onClick={logout} disabled={busy}>Sign out</button>
     </> : <form className={styles.form} onSubmit={submit}>
       <div className={styles.field}><label className={styles.label} htmlFor="staging-email">Work email</label>

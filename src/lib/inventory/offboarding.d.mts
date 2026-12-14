@@ -1,0 +1,13 @@
+import type {DemoRow} from "@/components/data/DemoRegister";
+export const CASE_KEY:string;
+export type ClearanceMeta={id:string;at:string;actor:string};
+export type ClearanceEvent=ClearanceMeta&{action:string;note:string;assetId?:string};
+export type ClearanceReview={missing?:boolean;eventId?:string;kind?:"verified";condition?:string;damageResolved?:boolean};
+export type ClearanceCase={id:string;employeeId:string;startedAt:string;status:"open"|"cleared"|"cancelled";assetIds:string[];reviews:Record<string,ClearanceReview>;events:ClearanceEvent[]};
+export type ClearanceItem={id:string;row:DemoRow|null;status:string;ready:boolean;eventId:string;condition:string};
+export function assignedTo(row:DemoRow,employee:DemoRow):boolean;
+export function startCase(employee:DemoRow,assets:DemoRow[],meta:ClearanceMeta,reason:string):ClearanceCase;
+export function checklist(c:ClearanceCase,employee:DemoRow,assets:DemoRow[],quantity:(row:DemoRow)=>number):ClearanceItem[];
+export function clearanceStatus(c:ClearanceCase|undefined,items:ClearanceItem[]):string;
+export function updateCase(c:ClearanceCase,action:string,meta:ClearanceMeta,reason:string,items:ClearanceItem[],assetId?:string,condition?:string):ClearanceCase;
+export function returnAsset(c:ClearanceCase,employee:DemoRow,row:DemoRow,employees:DemoRow[],quantity:number,condition:string,reason:string,meta:ClearanceMeta):DemoRow;
