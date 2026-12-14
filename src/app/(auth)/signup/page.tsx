@@ -92,7 +92,7 @@ export default function SignupPage() {
   return (
     <div className={shared.card}>
       <div>
-        <h1 className={`${shared.cardTitle} ${shared.cardTitleLg}`}>Let&apos;s get you started!</h1>
+        <h1 className={`${shared.cardTitle} ${shared.cardTitleLg}`}>Create your MET account</h1>
         <p className={shared.cardSubtitle}>
           Let&apos;s create your MET account with {email.trim() || "hello@example.com"}.
         </p>
