@@ -6,7 +6,7 @@ import styles from "./ImageUpload.module.css";
 const MAX_SIDE = 800;
 
 // Downscale in the browser so the stored data URL stays small enough for localStorage.
-function readImage(file: File): Promise<string> {
+export function readImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new window.Image();

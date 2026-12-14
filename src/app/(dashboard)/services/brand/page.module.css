@@ -21,7 +21,7 @@
 }
 
 .description {
-  color: #596171;
+  color: var(--text-secondary);
   max-width: 68ch;
 }
 
@@ -55,7 +55,7 @@
 
 .divided {
   padding-top: 32px;
-  border-top: 1px solid #ebeef1;
+  border-top: 1px solid var(--border);
 }
 
 .avatarRow {
@@ -71,9 +71,9 @@
   justify-items: center;
   align-items: end;
   padding: 24px 32px 0;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #f5f8fa;
+  background: var(--surface-muted);
   overflow: hidden;
 }
 
@@ -91,19 +91,19 @@
   font-size: clamp(20px, 1.6vw, 22px);
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .lead {
   max-width: 68ch;
   font-size: 14.5px;
   line-height: 1.65;
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .body {
   font-size: 13.5px;
-  color: #596171;
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 
@@ -111,12 +111,12 @@
   margin-top: 16px;
   font-size: 13.5px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .sectionHint {
   font-size: 13px;
-  color: #87909f;
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 
@@ -125,7 +125,7 @@
   flex-wrap: wrap;
   gap: 48px;
   padding: 16px 0 0;
-  border-top: 1px solid #ebeef1;
+  border-top: 1px solid var(--border);
   width: 100%;
 }
 
@@ -139,23 +139,23 @@
   font-family: "Playfair Display", var(--font-sans), serif;
   font-size: 26px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .statLabel {
   font-size: 12px;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .banner {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
-  background: #f5f8fa;
-  color: #596171;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.6;
   width: 100%;
@@ -180,9 +180,9 @@
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--bg);
 }
 
 .logoCaption {
@@ -194,13 +194,13 @@
 .logoLabel {
   font-size: 13.5px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .logoUsage {
   font-size: 12px;
   line-height: 1.5;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .logoGrid {
@@ -229,7 +229,7 @@
   align-items: baseline;
   gap: 16px;
   padding: 16px 0;
-  border-top: 1px solid #ebeef1;
+  border-top: 1px solid var(--border);
 }
 
 .typeList .typeRow:first-child {
@@ -241,12 +241,12 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .typeSample {
   font-size: 22px;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .fontPlayfair {

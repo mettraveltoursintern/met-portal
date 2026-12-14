@@ -11,5 +11,6 @@
 .switch button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 
 /* Stay out of the way of popups and printing. */
-:global(html:has([data-modal])) .switch { display: none; }
+:global(html:has([data-modal])) .switch,
+:global(html:has(header [role="menu"])) .switch { display: none; }
 @media print { .switch { display: none; } }

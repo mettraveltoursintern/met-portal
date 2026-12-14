@@ -12,7 +12,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #87909f;
+  color: var(--text-muted);
   margin-bottom: 12px;
 }
 
@@ -51,7 +51,7 @@
   z-index: 1;
   font-size: 16px;
   line-height: 1.65;
-  color: #596171;
+  color: var(--text-secondary);
   max-width: 62ch;
   margin-bottom: 24px;
 }
@@ -70,7 +70,7 @@
   font-weight: 600;
   font-style: italic;
   letter-spacing: -0.01em;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .quoteMark {
@@ -98,7 +98,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px;
   padding-top: 40px;
-  border-top: 1px solid #ebeef1;
+  border-top: 1px solid var(--border);
 }
 
 .splitCol {
@@ -124,7 +124,7 @@
 }
 
 .splitIconTeal {
-  background: #e7fffe;
+  background: var(--brand-ice-aqua);
   color: #0dbab4;
 }
 
@@ -136,7 +136,7 @@
 .splitBody {
   font-size: 17px;
   line-height: 1.75;
-  color: #1a1b25;
+  color: var(--text);
   max-width: 48ch;
 }
 

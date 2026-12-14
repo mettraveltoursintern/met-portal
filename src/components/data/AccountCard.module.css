@@ -64,7 +64,7 @@
   height: 48px;
   font-size: 16px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(237, 60, 130, 0.18) 0%, rgba(237, 60, 130, 0.07) 100%);
+  background: var(--brand-soft);
 }
 
 .logoLg {

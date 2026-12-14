@@ -1,25 +1,25 @@
 .card {
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 24px;
-  background: #ffffff;
+  background: var(--bg);
 }
 
 .default {
-  background: #ffffff;
+  background: var(--bg);
 }
 
 .ice-aqua {
-  background: #e7fffe;
-  border-color: color-mix(in srgb, #0dbab4 25%, #ebeef1);
+  background: var(--brand-ice-aqua);
+  border-color: color-mix(in srgb, #0dbab4 25%, var(--border));
 }
 
 .mint-green {
-  background: #c6fce8;
-  border-color: color-mix(in srgb, #0dbab4 25%, #ebeef1);
+  background: var(--brand-mint-green);
+  border-color: color-mix(in srgb, #0dbab4 25%, var(--border));
 }
 
 .blush-pink {
   background: #faaab5;
-  border-color: color-mix(in srgb, #ed3c82 25%, #ebeef1);
+  border-color: color-mix(in srgb, #ed3c82 25%, var(--border));
 }

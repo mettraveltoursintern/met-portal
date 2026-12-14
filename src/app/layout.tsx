@@ -3,6 +3,7 @@ import { Playfair_Display, Cinzel, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { FieldStateSync } from "@/components/ui/FieldStateSync";
 import { StackedTables } from "@/components/ui/StackedTables";
+import { ThemeScript } from "@/components/ui/ThemeScript";
 import { FontSwitch } from "@/components/ui/FontSwitch";
 
 // MET brand typography: Playfair Display (primary), Lovelace Text
@@ -29,8 +30,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${playfair.variable} ${cinzel.variable} ${openSans.variable}`}>
+    <html lang="en" className={`${playfair.variable} ${cinzel.variable} ${openSans.variable}`} suppressHydrationWarning>
       <body>
+        <ThemeScript />
         {children}
         <FieldStateSync />
         <StackedTables />

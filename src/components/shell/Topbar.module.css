@@ -7,8 +7,8 @@
   position: sticky;
   top: 0;
   z-index: 15;
-  background: #ffffff;
-  border-bottom: 1px solid #ebeef1;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 
 .search {
@@ -20,13 +20,13 @@
   height: 36px;
   padding: 0 16px;
   border-radius: 6px;
-  background: #f5f8fa;
-  color: #87909f;
+  background: var(--surface-muted);
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .search .icon {
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .actions {
@@ -43,12 +43,12 @@
   border: 0;
   background: none;
   border-radius: 999px;
-  color: #596171;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .iconButton:hover {
-  background: #f5f8fa;
+  background: var(--surface-muted);
 }
 
 .searchWrap{flex:1;min-width:0;position:relative}

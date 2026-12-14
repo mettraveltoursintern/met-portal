@@ -7,7 +7,7 @@
   border: 0;
   border-radius: 6px;
   background: none;
-  color: #1a1b25;
+  color: var(--text);
   cursor: pointer;
 }
 

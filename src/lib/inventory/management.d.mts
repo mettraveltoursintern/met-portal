@@ -1,0 +1,16 @@
+import type {DemoRow} from "@/components/data/DemoRegister";
+export const CONDITIONS: string[];
+export const REPAIR_STATES: string[];
+export type HistoryEvent={id:string;at:string;actor:string;kind:"assignment"|"condition"|"repair";reason:string;before:string;after:string;repairId?:string;date?:string;cost?:string;from?:Custody;to?:Custody};
+export type Custody={employeeId:string;department:string;assigned:string};
+type Meta={id:string;at:string;actor:string};
+export function conditionOf(row:DemoRow):string;
+export function custodyOf(row:DemoRow):Custody;
+export function hasCustody(row:DemoRow):boolean;
+export function holderLabel(row:Partial<DemoRow>,employees:DemoRow[]):string;
+export function lookupAsset(rows:DemoRow[],value:string):{id:string;error:string};
+export function historyOf(row:DemoRow):HistoryEvent[];
+export function repairCases(row:DemoRow):HistoryEvent[];
+export function changeCustody(row:DemoRow,employees:DemoRow[],departments:string[],target:{kind:string;id:string},note:string,meta:Meta):DemoRow;
+export function changeCondition(row:DemoRow,value:string,note:string,meta:Meta):DemoRow;
+export function logRepair(row:DemoRow,input:{repairId:string;date:string;status:string;cost:string;description:string},meta:Meta,today:string):DemoRow;

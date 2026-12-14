@@ -12,7 +12,7 @@
 }
 
 .description {
-  color: #596171;
+  color: var(--text-secondary);
   max-width: 62ch;
 }
 
@@ -20,7 +20,7 @@
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 32px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 32px;
 }
@@ -40,14 +40,14 @@
   align-items: flex-start;
   gap: 8px;
   font-size: 14px;
-  color: #1a1b25;
+  color: var(--text);
   max-width: 50ch;
 }
 
 .hqAddress svg {
   flex: none;
   margin-top: 2px;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .quickActions {
@@ -62,16 +62,16 @@
   gap: 6px;
   height: 34px;
   padding: 0 16px;
-  border: 1px solid #d4dbe0;
+  border: 1px solid var(--border-control);
   border-radius: 6px;
-  color: #596171;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 500;
 }
 
 .actionBtn:hover {
-  background: #f5f8fa;
-  color: #1a1b25;
+  background: var(--surface-muted);
+  color: var(--text);
 }
 
 .detailsGrid {
@@ -80,12 +80,12 @@
   gap: 16px;
   margin-top: 8px;
   padding-top: 16px;
-  border-top: 1px solid #ebeef1;
+  border-top: 1px solid var(--border);
 }
 
 .detailsGrid dt {
   font-size: 11.5px;
-  color: #87909f;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.03em;
   margin-bottom: 2px;
@@ -94,7 +94,7 @@
 .detailsGrid dd {
   margin: 0;
   font-size: 13.5px;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .section {
@@ -124,7 +124,7 @@
 
 .viewToggle {
   display: inline-flex;
-  border: 1px solid #d4dbe0;
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -136,17 +136,17 @@
   width: 38px;
   height: 38px;
   border: 0;
-  background: #ffffff;
-  color: #87909f;
+  background: var(--bg);
+  color: var(--text-muted);
   cursor: pointer;
 }
 
 .viewBtn + .viewBtn {
-  border-left: 1px solid #d4dbe0;
+  border-left: 1px solid var(--border-control);
 }
 
 .viewBtn:hover {
-  background: #f5f8fa;
+  background: var(--surface-muted);
 }
 
 .viewBtnActive {
@@ -175,9 +175,9 @@
   flex-direction: column;
   gap: 24px;
   padding: 24px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--bg);
   max-height: calc(100vh - 220px);
   overflow-y: auto;
 }
@@ -194,13 +194,13 @@
   border: 0;
   border-radius: 6px;
   background: none;
-  color: #87909f;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
 .panelClose:hover {
-  background: #f5f8fa;
-  color: #1a1b25;
+  background: var(--surface-muted);
+  color: var(--text);
 }
 
 .panelHead {
@@ -229,12 +229,12 @@
 .panelName {
   font-size: 15.5px;
   font-weight: 700;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .panelPosition {
   font-size: 13px;
-  color: #596171;
+  color: var(--text-secondary);
   margin-bottom: 4px;
 }
 
@@ -251,7 +251,7 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 16px;
-  border-top: 1px solid #ebeef1;
+  border-top: 1px solid var(--border);
 }
 
 .panelSectionTitle {
@@ -259,7 +259,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .panelContacts {
@@ -267,7 +267,7 @@
   flex-direction: column;
   gap: 4px;
   font-size: 13px;
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .panelContacts span,
@@ -280,13 +280,13 @@
 
 .panelContacts svg {
   flex: none;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .tableWrap {
   min-width: 0;
   overflow-x: auto;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -309,22 +309,22 @@
   position: sticky;
   top: 60px;
   z-index: 1;
-  background: #ffffff;
+  background: var(--bg);
   text-align: left;
   font-weight: 500;
-  color: #87909f;
+  color: var(--text-muted);
   font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .table td {
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
-  color: #596171;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
 }
 
 .rowSelected td {
@@ -339,7 +339,7 @@
   border: 0;
   background: none;
   padding: 0;
-  color: #1a1b25;
+  color: var(--text);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
@@ -365,11 +365,11 @@
 }
 
 .muted {
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .empty {
-  color: #87909f;
+  color: var(--text-muted);
   text-align: center;
   padding: 48px 0;
 }
@@ -386,7 +386,7 @@
   align-items: center;
   text-align: center;
   gap: 4px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px 16px;
   transition:
@@ -420,7 +420,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
   cursor: pointer;
 }
 
@@ -431,7 +431,7 @@
 
 .cardPosition {
   font-size: 12.5px;
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .cardBadgeRow {
