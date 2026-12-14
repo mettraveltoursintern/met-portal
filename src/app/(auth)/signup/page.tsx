@@ -2,29 +2,12 @@
 
 import { Select } from "@/components/ui/Select";
 import { Modal } from "@/components/ui/Modal";
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type AnimationEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
+import { Check, CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
 import shared from "@/components/auth/AuthShell.module.css";
 import { useDepartments } from "@/lib/demo/master";
-
-function passwordStrength(password: string) {
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (/[A-Z]/.test(password)) score += 1;
-  if (/[0-9]/.test(password)) score += 1;
-  if (/[^A-Za-z0-9]/.test(password)) score += 1;
-  return score;
-}
-
-const strengthLabel: Record<number, string> = {
-  0: "",
-  1: "Weak",
-  2: "Fair",
-  3: "Good",
-  4: "Strong",
-};
 
 const EMPLOYMENT_TYPES = ["Regular", "Probationary", "Contractual"];
 
@@ -59,7 +42,26 @@ function DemoSignup() {
   const [step, setStep] = useState<Step>("form");
   const clear = (key: keyof Errors) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
 
-  const strength = useMemo(() => passwordStrength(password), [password]);
+  // Named setters, reused by both typing and browser autofill below, so the two never disagree.
+  const onFullName = (v: string) => { setFullName(v); clear("fullName"); };
+  const onEmail = (v: string) => { setEmail(v); clear("email"); };
+  const onEmployeeId = (v: string) => setEmployeeId(v);
+  const onPhone = (v: string) => { setPhone(v); clear("phone"); };
+  const onPosition = (v: string) => { setPosition(v); clear("position"); };
+  const onPasswordChange = (v: string) => { setPassword(v); clear("password"); if (confirmPassword) clear("confirmPassword"); };
+  const onConfirmChange = (v: string) => { setConfirmPassword(v); clear("confirmPassword"); };
+
+  /**
+   * Chrome/Safari fill autofilled fields without a normal keystroke event, so React's
+   * state can silently fall out of sync with what the field visibly shows (the hint
+   * below, and even submit validation, would then disagree with the real value). A
+   * harmless CSS animation fires only on autofill (see AuthShell.module.css); this
+   * catches it and re-reads the field so state always matches what's on screen.
+   */
+  const autofill = (set: (v: string) => void) => (e: AnimationEvent<HTMLInputElement>) => {
+    if (e.animationName === "onAutoFillStart") set(e.currentTarget.value);
+  };
+
 
   function validate(): Errors {
     const next: Errors = {};
@@ -109,7 +111,8 @@ function DemoSignup() {
               className={shared.input}
               placeholder="Juan Dela Cruz"
               value={fullName}
-              onChange={(e) => { setFullName(e.target.value); clear("fullName"); }}
+              onChange={(e) => onFullName(e.target.value)}
+              onAnimationStart={autofill(onFullName)}
               autoComplete="name"
               aria-invalid={!!errors.fullName}
             />
@@ -126,7 +129,8 @@ function DemoSignup() {
               className={shared.input}
               placeholder="you@metholiday.ph"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); clear("email"); }}
+              onChange={(e) => onEmail(e.target.value)}
+              onAnimationStart={autofill(onEmail)}
               autoComplete="email"
               aria-invalid={!!errors.email}
             />
@@ -144,7 +148,8 @@ function DemoSignup() {
                 className={shared.input}
                 placeholder="MET-EMP-000 (optional)"
                 value={employeeId}
-                onChange={(e) => setEmployeeId(e.target.value)}
+                onChange={(e) => onEmployeeId(e.target.value)}
+                onAnimationStart={autofill(onEmployeeId)}
                 autoComplete="off"
               />
             </div>
@@ -159,7 +164,8 @@ function DemoSignup() {
                 className={shared.input}
                 placeholder="+63 9xx xxx xxxx"
                 value={phone}
-                onChange={(e) => { setPhone(e.target.value); clear("phone"); }}
+                onChange={(e) => onPhone(e.target.value)}
+                onAnimationStart={autofill(onPhone)}
                 autoComplete="tel"
                 aria-invalid={!!errors.phone}
               />
@@ -214,7 +220,8 @@ function DemoSignup() {
               className={shared.input}
               placeholder="e.g. Travel Consultant"
               value={position}
-              onChange={(e) => { setPosition(e.target.value); clear("position"); }}
+              onChange={(e) => onPosition(e.target.value)}
+              onAnimationStart={autofill(onPosition)}
               autoComplete="organization-title"
               aria-invalid={!!errors.position}
             />
@@ -225,24 +232,7 @@ function DemoSignup() {
         <p className={shared.sectionLabel}>Sample password</p>
 
         <div className={shared.field}>
-          <div className={shared.fieldLabelRow}>
-            <label className={shared.label} htmlFor="signup-password">Password</label>
-            {password && (
-              <span
-                className={shared.strengthLabel}
-                style={{
-                  color:
-                    strength >= 3
-                      ? "var(--brand-aqua-teal)"
-                      : strength === 2
-                        ? "var(--attention)"
-                        : "var(--text-muted)",
-                }}
-              >
-                {strengthLabel[strength]}
-              </span>
-            )}
-          </div>
+          <label className={shared.label} htmlFor="signup-password">Password</label>
           <div className={shared.inputRow}>
             <input
               id="signup-password"
@@ -250,7 +240,8 @@ function DemoSignup() {
               className={`${shared.input} ${shared.inputWithToggle}`}
               placeholder="••••••••••••"
               value={password}
-              onChange={(e) => { setPassword(e.target.value); clear("password"); if (confirmPassword) clear("confirmPassword"); }}
+              onChange={(e) => onPasswordChange(e.target.value)}
+              onAnimationStart={autofill(onPasswordChange)}
               autoComplete="new-password"
               aria-invalid={!!errors.password}
             />
@@ -263,14 +254,10 @@ function DemoSignup() {
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
-          <div className={shared.strengthMeter}>
-            {[0, 1, 2, 3].map((i) => (
-              <span
-                key={i}
-                className={`${shared.strengthBar} ${i < strength ? shared.strengthBarFilled : ""}`}
-              />
-            ))}
-          </div>
+          <p className={shared.passwordHint} data-met={password.length >= 8}>
+            {password.length >= 8 ? <Check size={13} aria-hidden="true" /> : <span className={shared.hintDot} aria-hidden="true" />}
+            At least 8 characters
+          </p>
           {errors.password && <p className={shared.errorText} role="alert">{errors.password}</p>}
         </div>
 
@@ -283,7 +270,8 @@ function DemoSignup() {
               className={`${shared.input} ${shared.inputWithToggle}`}
               placeholder="••••••••••••"
               value={confirmPassword}
-              onChange={(e) => { setConfirmPassword(e.target.value); clear("confirmPassword"); }}
+              onChange={(e) => onConfirmChange(e.target.value)}
+              onAnimationStart={autofill(onConfirmChange)}
               autoComplete="new-password"
               aria-invalid={!!errors.confirmPassword}
             />
