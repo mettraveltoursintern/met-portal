@@ -115,7 +115,9 @@ begin
  end if;
  -- No existing membership takeover, no grants. Unique constraints protect collisions.
  insert into identity.memberships(organization_id,user_profile_id,employee_id,status,joined_at)
- values(p_org,profile_id,invite.employee_id,'active',clock_timestamp()) returning id into membership_id;
+ -- Match the statement-time authorization predicate so the newly activated
+ -- membership can be verified by the same-transaction audit trigger.
+ values(p_org,profile_id,invite.employee_id,'active',statement_timestamp()) returning id into membership_id;
  update identity.invitations set status='accepted',accepted_membership_id=membership_id where id=invite.id and organization_id=p_org and row_version=p_expected;
  if not found then raise exception 'Invitation changed' using errcode='40001'; end if;
  perform met_membership.record_transition(p_org,membership_id,'identity.invitation.accept','invitation',invite.id,'pending','accepted',p_request);

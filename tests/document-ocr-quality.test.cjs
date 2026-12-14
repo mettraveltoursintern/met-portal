@@ -13,3 +13,15 @@ test("conflicting reads do not auto-populate or claim passed checks",()=>{const 
 test("cannot combine MRZ lines from separate passes or pages",()=>{assert.equal(c.mrzCandidates([line(a,{recognitionPass:"x"}),line(b,{recognitionPass:"y"})]).length,0);assert.equal(c.mrzCandidates([line(a),line(b,{page:2})]).length,0);});
 test("retry crop bounded and source coordinates remapped",()=>{assert.deepEqual(q.mrzRetryRegions([line(a),line(b)],1),[]);const regions=q.mrzRetryRegions([line(a,{box:[.1,.44,.8,.03]})],1);assert.ok(regions.length<=2);for(const r of regions)assert.ok(r[0]+r[2]<=1&&r[1]+r[3]<=1);assert.deepEqual(q.remapCropBox([.25,0,.5,.5],[0,.5,1,.5]),[.25,.5,.5,.25]);});
 test("quality heuristic distinguishes crisp versus gradual edges in synthetic patterns",()=>{const mk=soft=>{const w=64,h=64,p=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=soft?Math.max(0,Math.min(255,(x-24)*16)):x<32?0:255;const i=4*(y*w+x);p.set([v,v,v,255],i);}return q.imageQualitySignals(p,w,h);};assert.ok(mk(false).softness>mk(true).softness);});
+
+test("conventional email subset preserves legitimate ASCII punctuation and rejects OCR glyphs",()=>{
+ for(const valid of ["first.last+tag@example.invalid","o'neil@sub.example.invalid","user_name@example.invalid","a-b@example.invalid"])assert.equal(c.validEmail(valid),true,valid);
+ for(const bad of ["demo01S¢@example.invalid","demo😀@example.invalid","name,other@example.invalid","name()@example.invalid","name..tag@example.invalid","name.@example.invalid","name@-example.invalid","name@example-.invalid","name@example","x".repeat(65)+"@example.invalid","x@"+"a".repeat(64)+".invalid"])assert.equal(c.validEmail(bad),false,bad);
+ assert.equal(c.emailSpacingSuggestion("demo01S¢@example. invalid"),null);
+ assert.equal(c.emailSpacingSuggestion("first.last+tag @ example. invalid"),"first.last+tag@example.invalid");
+ const r=c.extract("resume",[line("Name: Sample"),line("Email: demo01S¢@example. invalid")]);
+ assert.equal(field(r,"email").value,"demo01S¢@example. invalid");assert.equal(field(r,"email").suggestion,undefined);assert.ok(c.validation(r).some(x=>x.includes("Email")));
+});
+test("advisory blur threshold handles boundary and unavailable measurements",()=>{
+ assert.equal(q.SOFT_EDGE_THRESHOLD,.50);assert.equal(q.shouldWarnSoftEdges(.28),true);assert.equal(q.shouldWarnSoftEdges(.4999),true);assert.equal(q.shouldWarnSoftEdges(.50),false);assert.equal(q.shouldWarnSoftEdges(.67),false);assert.equal(q.shouldWarnSoftEdges(null),false);assert.equal(q.shouldWarnSoftEdges(NaN),false);
+});

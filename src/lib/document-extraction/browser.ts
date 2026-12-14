@@ -1,5 +1,5 @@
 import type {Box,SourceLine,DocumentType} from "./core";
-import {mrzRetryRegions,remapCropBox,imageQualitySignals} from "./ocr-quality";
+import {mrzRetryRegions,remapCropBox,imageQualitySignals,shouldWarnSoftEdges} from "./ocr-quality";
 type OCRLine={text:string;confidence?:number;bbox?:{x0:number;y0:number;x1:number;y1:number}};
 type OCRWorker={setParameters:(p:Record<string,string>)=>Promise<unknown>;recognize:(image:HTMLCanvasElement,options:object,output:object)=>Promise<{data:{text:string;confidence?:number;blocks?:{paragraphs?:{lines?:OCRLine[]}[]}[]}}> ;terminate:()=>Promise<unknown>};
 type PDFItem={str:string;transform:number[];width:number;height:number;hasEOL?:boolean};
@@ -56,7 +56,7 @@ export function quality(canvas:HTMLCanvasElement):string[]{
  const n=p.length/4;const w:string[]=[];if(canvas.width<600||canvas.height<400)w.push("Low image resolution: small text may be unreadable.");if(sum/n<65)w.push("Image appears dark; retake with better lighting.");if(Math.sqrt(Math.max(0,squares/n-(sum/n)**2))<12)w.push("Low contrast suspected; improve lighting or adjust contrast.");if(bright/n>.98&&dark/n<.005)w.push("Almost blank or overexposed image; inspect for glare and retake.");if(edges/n<1.5)w.push("Low contrast or blur suspected; inspect and retake if necessary.");
  const detail=document.createElement("canvas"),scale=Math.min(1,900/Math.max(canvas.width,canvas.height));detail.width=Math.max(1,Math.round(canvas.width*scale));detail.height=Math.max(1,Math.round(canvas.height*scale));const dc=detail.getContext("2d")!;dc.drawImage(canvas,0,0,detail.width,detail.height);
  const q=imageQualitySignals(dc.getImageData(0,0,detail.width,detail.height).data,detail.width,detail.height);
- if(q.softness!==null&&q.softness<.28)w.push("Soft text edges detected: possible defocus or motion blur. Hold the camera steady, tap to focus and retake.");
+ if(shouldWarnSoftEdges(q.softness))w.push("Soft text edges detected: possible defocus or motion blur. Hold the camera steady, tap to focus and retake.");
  detail.width=0;detail.height=0;return w;
 }
 export async function scanImage(canvas:HTMLCanvasElement,signal:AbortSignal,progress:(s:string)=>void,page=1,type?:DocumentType):Promise<ScanOutput>{

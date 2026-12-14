@@ -187,4 +187,22 @@ begin
 end;
 $audit_read$;
 reset role;
+-- Cross-batch regression: invitation acceptance must succeed with the final
+-- M01.8 writer and its live actor check within the SAME SQL statement.
+do $accept_audit$
+declare f jsonb:=current_setting('met.rls.fixture')::jsonb;
+ a uuid:=(f->>'a')::uuid; e uuid; i uuid; m uuid; c uuid:=gen_random_uuid();
+begin
+ perform set_config('request.jwt.claim.sub',f->>'ua',true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',f->>'ua','role','authenticated','aal','aal2','session_id',f->>'sa')::text,true);
+ insert into core.employees(organization_id,employee_code,full_name,employment_type,status,work_email)
+ values(a,'ACCEPT-AUDIT','Synthetic invitee','test','active','rls-x@example.invalid') returning id into e;
+ i:=met_membership.prepare_invitation(a,e,'rls-x@example.invalid',gen_random_uuid());
+ perform set_config('request.jwt.claim.sub',f->>'ux',true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',f->>'ux','role','authenticated','aal','aal1','session_id',f->>'sx')::text,true);
+ m:=met_membership.accept_invitation(a,i,1,c);
+ if not exists(select 1 from platform.audit_events where organization_id=a and actor_membership_id=m and resource_id=i and action='identity.invitation.accept' and request_correlation_id=c::text and outcome='succeeded') then raise exception 'Invitation activation missing atomic audit event'; end if;
+ if not exists(select 1 from identity.memberships where organization_id=a and id=m and status='active') then raise exception 'Invitation acceptance not committed within transaction'; end if;
+end;
+$accept_audit$;
 rollback;
