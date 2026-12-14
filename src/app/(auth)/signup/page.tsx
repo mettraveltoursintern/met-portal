@@ -117,7 +117,7 @@ export default function SignupPage() {
               id="signup-email"
               type="email"
               className={shared.input}
-              placeholder="name@website.com"
+              placeholder="hello@example.com"
               value={email}
               onChange={(e) => onEmail(e.target.value)}
               onAnimationStart={autofill(onEmail)}
