@@ -100,7 +100,7 @@
 
 .ghost.ghost, .ghostLink.ghostLink, .primaryBtn.primaryBtn {
   display: inline-flex; align-items: center; justify-content: center;
-  height: var(--control-h); padding: 0 18px; border-radius: var(--radius-sm);
+  height: var(--control-h); padding: 0 18px; border-radius: var(--control-radius);
   font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
   border: 1px solid var(--border-control); background: var(--bg); color: var(--text);
 }
@@ -249,7 +249,7 @@
   height: 32px;
   padding: 0 14px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   background: var(--bg);
   color: var(--text);
   font-size: 12.5px;

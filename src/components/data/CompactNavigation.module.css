@@ -12,7 +12,7 @@
 @media(max-width:650px){.tabs{gap:14px}.metrics{gap:6px 14px}.metric{font-size:12px}}
 
 .tabs.tabsNested{gap:6px;border-bottom:0;padding:2px 0}
-.tabs.tabsNested .tab{min-height:34px;padding:5px 14px;border:0;border-radius:999px;font-size:13px}
+.tabs.tabsNested .tab{min-height:34px;padding:5px 14px;border:0;border-radius:var(--control-radius);font-size:13px}
 .tabs.tabsNested .tab:hover{background:var(--surface-muted)}
 .tabs.tabsNested .tab[aria-pressed=true]{background:var(--brand-soft);color:var(--brand);font-weight:600}
 .tabs.tabsNested .tab[aria-pressed=true] .count{background:var(--bg)}

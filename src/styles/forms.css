@@ -226,7 +226,7 @@
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 

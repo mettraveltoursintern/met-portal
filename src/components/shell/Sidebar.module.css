@@ -63,7 +63,7 @@
   padding: 8px 16px;
   border: 0;
   background: none;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
@@ -131,7 +131,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 8px 8px 44px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   font-size: 13.5px;
   color: var(--text-secondary);
 }

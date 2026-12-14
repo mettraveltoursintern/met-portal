@@ -10,7 +10,7 @@
 .metric small{font-size:11px;color:var(--text-muted)}
 .panel{border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:18px;display:grid;gap:16px;min-width:0;background:var(--bg);align-content:start}
 .panel h2{font-size:var(--text-subheading);letter-spacing:-.02em}
-.page button,.button{border:1px solid var(--border-control);background:var(--bg);border-radius:var(--radius-sm);min-height:var(--control-h);padding:0 14px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.4;width:fit-content}
+.page button,.button{border:1px solid var(--border-control);background:var(--bg);border-radius:var(--control-radius);min-height:var(--control-h);padding:0 14px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.4;width:fit-content}
 .page button:hover,.button:hover{background:var(--surface-muted)}
 .page .primary{background:var(--brand-action);border-color:var(--brand-action);color:white}
 .page .primary:hover{background:#ed3c82}

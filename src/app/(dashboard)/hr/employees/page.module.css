@@ -36,7 +36,7 @@
   align-items: center;
   height: 38px;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -66,7 +66,7 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--surface-muted);
   align-self: flex-start;
 }
@@ -136,7 +136,7 @@
   display: inline-flex;
   margin-left: auto;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   overflow: hidden;
 }
 
@@ -383,7 +383,7 @@
   height: 30px;
   padding: 0 8px;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--bg);
   color: var(--text-secondary);
   font-size: 13px;
@@ -432,7 +432,7 @@
   width: 26px;
   height: 26px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: none;
   color: var(--text-muted);
   cursor: pointer;
@@ -554,7 +554,7 @@
 .panelPrimaryBtn,
 .panelSecondaryBtn {
   height: 36px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;

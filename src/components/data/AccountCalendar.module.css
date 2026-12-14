@@ -2,7 +2,7 @@
 .calendar, .agenda { min-width: 0; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
 .head h2 { flex: 1; margin: 0; font-size: 18px; }
-.today, .arrow { height: var(--control-h); border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.today, .arrow { height: var(--control-h); border: 1px solid var(--border-control); border-radius: var(--control-radius); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
 .today { padding: 0 16px; }
 .arrow { width: var(--control-h); display: grid; place-items: center; padding: 0; }
 .today:hover, .arrow:hover { background: var(--surface-muted); }
@@ -43,8 +43,8 @@
 .views { display: flex; margin-right: 6px; }
 .views button { height: var(--control-h); padding: 0 16px; border: 1px solid var(--border-control); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
 .views button + button { margin-left: -1px; }
-.views button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-.views button:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.views button:first-child { border-radius: var(--control-radius) 0 0 var(--control-radius); }
+.views button:last-child { border-radius: 0 var(--control-radius) var(--control-radius) 0; }
 .views button[aria-pressed="true"] { position: relative; border-color: var(--brand); background: var(--brand); color: #fff; }
 
 /* Week and day: a time grid. */

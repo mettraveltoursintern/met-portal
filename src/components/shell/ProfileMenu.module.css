@@ -16,7 +16,7 @@
 .group { display: grid; gap: 2px; margin-top: 10px; }
 .who + .group { position: relative; margin-top: 19px; }
 .who + .group::before { content: ""; position: absolute; inset: -10px 0 auto; height: 1px; background: var(--border); }
-.item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; font-size: 14px; font-weight: 500; color: var(--text); text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--motion-fast) ease; }
+.item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--control-radius); background: none; font-size: 14px; font-weight: 500; color: var(--text); text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--motion-fast) ease; }
 .item svg { flex: none; color: var(--text-secondary); }
 .item:hover, .item:focus-visible { background: var(--surface-muted); }
 
@@ -28,7 +28,7 @@
 .divider { height: 1px; margin: 10px 0 8px; background: var(--border); }
 .signOut, .signOut svg { color: var(--danger); }
 :global(:root[data-theme="dark"]) .signOut, :global(:root[data-theme="dark"]) .signOut svg { color: #ff8f8f; }
-.signOut { min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--danger-soft); }
+.signOut { min-height: 44px; padding: 0 12px; border-radius: var(--control-radius); background: var(--danger-soft); }
 .signOut:hover, .signOut:focus-visible { background: rgba(242, 109, 109, 0.24); }
 
 @media (max-width: 650px) {

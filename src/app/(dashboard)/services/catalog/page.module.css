@@ -27,7 +27,7 @@
   display: inline-flex;
   margin-left: auto;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   overflow: hidden;
 }
 
@@ -192,4 +192,4 @@
 .rates h2 { margin: 0; font-size: 20px; color: var(--text); }
 .rates p { max-width: 46ch; margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
 .ratesIcon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); }
-.ratesLink { display: inline-flex; align-items: center; min-height: var(--control-h); padding: 0 18px; border-radius: var(--radius-sm); background: var(--brand-action); font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; }
+.ratesLink { display: inline-flex; align-items: center; min-height: var(--control-h); padding: 0 18px; border-radius: var(--control-radius); background: var(--brand-action); font-size: 13px; font-weight: 700; color: #fff; text-decoration: none; }
