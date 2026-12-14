@@ -29,8 +29,8 @@ export function ReportHistoryPanel({projects,departments,onView,onNew}:Props){
    <label className={styles.historySearch}>Search reports<div className={styles.searchWrap}><Search size={15}/><input placeholder="Name, scope or date…" value={filters.query} onChange={e=>patch({query:e.target.value})}/></div></label>
    <label>Project scope<select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">Any project scope</option><option value="__all__">All-project reports</option>{options(projects,"project",0).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
    <label>Department scope<select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">Any department scope</option><option value="__all__">All-department reports</option>{options(departments,"department",1).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-   <label>Generated from<input type="date" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
-   <label>Generated to<input type="date" min={filters.from||undefined} value={filters.to} onChange={e=>patch({to:e.target.value})}/></label>
+   <label>Generated from<input type="date" data-range="start" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
+   <label>Generated to<input type="date" min={filters.from||undefined} data-range="end" value={filters.to} onChange={e=>patch({to:e.target.value})}/></label>
    <label>Sort by<select value={filters.sort} onChange={e=>patch({sort:e.target.value as HistoryFilters["sort"]})}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
    <button onClick={()=>{setFilters({...emptyHistoryFilters});setPage(1);}}>Reset</button>
   </div>

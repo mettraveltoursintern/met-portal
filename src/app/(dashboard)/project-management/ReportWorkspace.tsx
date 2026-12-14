@@ -87,8 +87,8 @@ export function ReportWorkspace({data,employees,departments,initialProject,initi
     <label>Project<select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">All projects</option>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <label>Department<select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">All departments</option>{departments.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <label>Assigned person<select value={filters.employee} onChange={e=>patch({employee:e.target.value})}><option value="">All employees</option>{employees.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-    <label>Period start<input type="date" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
-    <label>Period end<input type="date" value={filters.to} min={filters.from||undefined} onChange={e=>patch({to:e.target.value})}/></label>
+    <label>Period start<input type="date" data-range="start" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
+    <label>Period end<input type="date" data-range="end" value={filters.to} min={filters.from||undefined} onChange={e=>patch({to:e.target.value})}/></label>
     <div className={styles.actions}><button type="button" onClick={()=>setFilters({...emptyFilters})}>Reset</button><button type="submit" className={styles.primary} disabled={!!error}><RefreshCw size={14}/> Generate report</button></div>
    </form><p className={styles.foot}>{reportBasis} Gantt status/search filters are not applied to reports.</p>
    {message&&<p role="status" className={styles.reportMessage}>{message}</p>}{historyError&&<p role="alert" className={styles.error}>{historyError}</p>}
