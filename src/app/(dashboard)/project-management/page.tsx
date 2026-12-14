@@ -4,14 +4,14 @@ import {ListChecks,CircleCheck,Clock,AlertCircle,Plus,FileText,Download,Maximize
 import {Modal} from "@/components/ui/Modal";
 import {useEmployees} from "@/lib/demo/hr";
 import {useDepartments} from "@/lib/demo/master";
-import {logRecordView,recordActivity} from "@/lib/activity-log";
+import {logRecordView} from "@/lib/activity-log";
 import {useProjectWorkspace} from "@/lib/project-management/storage";
-import {businessDate,canReschedule,scheduleWarnings,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,unfinished,type Task,type Project,type Workflow,type ScheduleDates} from "@/lib/project-management/model";
+import {businessDate,canReschedule,scheduleWarnings,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,type Task,type Project,type Workflow,type ScheduleDates} from "@/lib/project-management/model";
 import styles from "./page.module.css";
 import {GanttWorkspace} from "./GanttWorkspace";
+import {ReportWorkspace} from "./ReportWorkspace";
 const tabs=["Gantt Chart","Master Task List","Progress Reports"] as const;
 type Tab=typeof tabs[number];
-type Report={generated:string;today:string;scope:string;stats:ReturnType<typeof metrics>;rows:{title:string;owner:string;status:string;progress:number;end:string;daysLate:number;next:string}[]};
 function download(name:string,body:string,mime:string){const url=URL.createObjectURL(new Blob([body],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export default function ProjectManagementPage(){
  const {data,error,save}=useProjectWorkspace();
@@ -21,7 +21,7 @@ export default function ProjectManagementPage(){
  const [expanded,setExpanded]=useState(false),[filtersOpen,setFiltersOpen]=useState(false);
  const expandRef=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(!expanded)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";expandRef.current?.focus();const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!document.querySelector("[data-modal]:not(.motion-leaving)")){e.preventDefault();setExpanded(false);}};document.addEventListener("keydown",escape);return()=>{document.body.style.overflow=previous;document.removeEventListener("keydown",escape);};},[expanded]);
- const [draft,setDraft]=useState<Task|null>(null),[projectDraft,setProjectDraft]=useState<Project|null>(null),[message,setMessage]=useState(""),[report,setReport]=useState<Report|null>(null);
+ const [draft,setDraft]=useState<Task|null>(null),[projectDraft,setProjectDraft]=useState<Project|null>(null),[message,setMessage]=useState(""),[reportRequest,setReportRequest]=useState(0);
  const [editRevision,setEditRevision]=useState(0);
  const [schedule,setSchedule]=useState<{task:Task;dates:ScheduleDates;revision:number}|null>(null),[scheduleError,setScheduleError]=useState("");
  function requestSchedule(task:Task,dates:ScheduleDates){
@@ -66,18 +66,8 @@ export default function ProjectManagementPage(){
   const issue=save({...data,projects:old?data.projects.map(x=>x.id===p.id?p:x):[...data.projects,p]},old?"Updated":"Created",p.id);
   if(issue)setMessage(issue);else{setProjectDraft(null);setProject(p.id);setMessage("");}
  }
- function generate(){
-  if(error)return;
-  const rows=visible.map(t=>{const s=status(t,data.tasks),late=overdue(t,today),deps=unfinished(t,data.tasks).map(id=>data.tasks.find(p=>p.id===id)?.title||id);
-   const next=[late?"Review missed deadline with assignee; "+(t.blocker||"confirm reason for delay."):"",deps.length?"Complete or resolve prerequisites: "+deps.join(", "):"",s==="Blocked"&&t.blocker?"Resolve recorded blocker: "+t.blocker:"",s==="Pending"?"Confirm start and ownership.":"",s==="On-going"?"Review progress and target date.":""].filter(Boolean).join(" ");
-   return {title:t.title,owner:owner(t.assigneeId),status:s,progress:t.progress,end:t.end,daysLate:late?dayDiff(today,t.end):0,next};
-  });
-  const generated=new Date().toISOString();
-  setReport({generated,today,scope:[project?projectName(project):"All projects",assignee?owner(assignee):"All assignees",filter||"All statuses",query.trim()?"Search: "+query.trim():""].filter(Boolean).join(" · "),stats:metrics(visible,data.tasks,today),rows});setExpanded(false);setTab("Progress Reports");
-  recordActivity({action:"Created",module:"Project report (demo)",recordId:generated});
- }
+ function generate(){if(error)return;setExpanded(false);setReportRequest(n=>n+1);setTab("Progress Reports");}
  function exportTasks(){download("MET-demo-tasks.csv","\ufeff"+[["ID","Task","Project","Assignee","Start","Target","Progress %","Status","Dependencies"],...visible.map(t=>[t.code,t.title,projectName(t.projectId),owner(t.assigneeId),t.start,t.end,t.progress,status(t,data.tasks),t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join("; ")])].map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");}
- function exportReport(){if(!report)return;const r=report;download("MET-demo-progress-report.txt",["MET Travels and Tours — DEMO progress report",r.scope,"Generated: "+r.generated+" | As of: "+r.today,"Tasks: "+r.stats.total+" | Completed: "+r.stats.done+" | Mean progress: "+(r.stats.progress===null?"N/A":r.stats.progress+"%"),...r.rows.map(x=>x.title+" | "+x.owner+" | "+x.status+" | "+x.progress+"% | Target "+x.end+(x.daysLate?" | "+x.daysLate+" days overdue":"")+(x.next?" | Next: "+x.next:""))].join("\n"),"text/plain;charset=utf-8");}
  const patch=(changes:Partial<Task>)=>setDraft(t=>t?{...t,...changes}:null);
  return <div className={styles.root}>
   <div className={styles.heading}><div><h1>Projects &amp; Assignments</h1><p>Plan, assign and monitor project deliverables.</p></div><div className={styles.actions}><button onClick={()=>editProject()} disabled={!!error}><Plus size={15}/> Project</button><button onClick={()=>edit()} disabled={!!error||!data.projects.length}><Plus size={15}/> Task</button><button className={styles.primary} onClick={generate} disabled={!!error}><FileText size={15}/> Generate Progress Report</button></div></div>
@@ -112,7 +102,7 @@ export default function ProjectManagementPage(){
     })}</tbody></table>{!visible.length&&<p className={styles.empty}>No matching tasks. Adjust filters or add an assignment.</p>}</div>}
    </div>
    <p className={styles.foot}>Overall progress is the equal-weight mean of active and on-hold tasks in the selected project scope. Status filters affect rows, not the toolbar. Overdue can overlap other statuses.</p>
-  </>:<section className={styles.panel+" "+styles.report}>{report?<><div className={styles.heading}><div><h2>Progress report</h2><p>{report.scope} · As of {report.today}</p><p>Generated {report.generated} · Demo snapshot</p></div><button onClick={exportReport}><Download size={15}/> Export text</button></div><p><strong>{report.stats.total}</strong> tasks · {report.stats.done} completed · {report.stats.ongoing} ongoing · {report.stats.overdue} overdue · {report.stats.progress===null?"N/A":report.stats.progress+"%"} mean progress</p>{["Completed","On-going","Pending","Blocked","On hold","Closed","Cancelled","Delays","Next steps"].map(section=>{const rows=report.rows.filter(r=>section==="Delays"?r.daysLate>0:section==="Next steps"?!!r.next:r.status===section);return <div key={section}><h3>{section} ({rows.length})</h3>{rows.length?<ul>{rows.map((r,i)=><li key={i}>{r.title} · {r.owner} · {section==="Next steps"?r.next:r.progress+"% · Target "+r.end+(r.daysLate?" · "+r.daysLate+" days overdue":"")}</li>)}</ul>:<p>None in this scope.</p>}</div>;})}<p className={styles.foot}>This preview is a session snapshot, not saved report history. Generate again after editing tasks.</p></>:<p>No report generated. Use Generate Progress Report to preview the current filtered tasks.</p>}</section>}
+  </>:<ReportWorkspace key={reportRequest} data={data} employees={employees} departments={departments} initialProject={project} initialEmployee={assignee} error={error} autoGenerate={reportRequest}/> }
   {schedule&&<Modal title="Confirm schedule change" size="md" onClose={()=>setSchedule(null)}>
    <div className={styles.scheduleConfirm}><strong>{schedule.task.title}</strong>
     <div className={styles.scheduleCompare}><div><span>Current dates</span><strong>{schedule.task.start} – {schedule.task.end}</strong></div><div><span>Proposed dates</span><strong>{schedule.dates.start} – {schedule.dates.end}</strong></div></div>
