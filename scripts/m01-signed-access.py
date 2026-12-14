@@ -3,9 +3,17 @@ from m01_ci_common import ROOT, sql
 # Keys are temporary local-only test credentials. Never print them or response bodies.
 subprocess.run(["supabase","status","--help"],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
 status=json.loads(subprocess.check_output(["supabase","status","-o","json"],cwd=ROOT,text=True,stderr=subprocess.PIPE))
-base=status["API_URL"].rstrip("/")
+if not isinstance(status,dict): raise AssertionError("Unexpected CLI status shape")
+# Print field names only, never status values or credentials.
+print("Local CLI status fields:", ", ".join(sorted(status.keys())))
+base=(status.get("API_URL") or status.get("SUPABASE_URL") or "").rstrip("/")
 assert base=="http://127.0.0.1:54321" or base=="http://localhost:54321", "Nonlocal API rejected"
-anon=status["ANON_KEY"]; admin=status["SERVICE_ROLE_KEY"]
+anon=status.get("ANON_KEY") or status.get("PUBLISHABLE_KEY")
+admin=status.get("SERVICE_ROLE_KEY") or status.get("SECRET_KEY")
+assert isinstance(anon,str) and anon and isinstance(admin,str) and admin, "Missing local API credentials"
+# Local runner only, never on linked/remote databases. PostgreSQL configuration
+# overrides PostgREST environment schemas; prove the effective API boundary below.
+sql("alter role authenticator in database postgres set pgrst.db_schemas = 'met_api'; notify pgrst, 'reload config'; notify pgrst, 'reload schema';")
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
 opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
@@ -57,7 +65,9 @@ check(code==200 and rows==[],"Verified nonmember")
 code,_=call(path)
 check(code in (401,403),"Anonymous API denied")
 code,_=call("/rest/v1/employees?select=id",token=at,schema="core")
-check(code in (400,401,403,404,406),"Raw core schema not exposed")
+check(code==406,"Raw core schema not exposed")
+code,_=call("/rest/v1/my_workspaces?select=organization_id",token=at,schema="public")
+check(code==406,"Default public schema no longer exposed")
 code,_=call("/rest/v1/my_workspaces","POST",at,{"organization_id":org2})
 check(code in (400,401,403,405),"Direct write denied")
 code,rows=call("/rest/v1/audit_directory?select=id",token=at)

@@ -41,25 +41,6 @@ jobs:
         run: bash scripts/validate-m01-local.sh
       - name: Verify concurrent relationship transactions
         run: python scripts/m01-concurrency.py
-      - name: Start required Auth and REST services after schema installation
-        shell: bash
-        run: |
-          set -euo pipefail
-          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD DATABASE_URL PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
-          cd "${RUNNER_TEMP}/met-m01-ci"
-          # met_api now exists. No temporary exposure of private schemas.
-          python "$GITHUB_WORKSPACE/scripts/m01-ci-api-config.py"
-          supabase start --help
-          # Keep database, GoTrue, PostgREST, gateway and local mail sink.
-          # Exclusions verified against CLI 3.6.0 help in run 49248180935.
-          if ! supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "${RUNNER_TEMP}/met-m01-api-start.log" 2>&1; then
-            python "$GITHUB_WORKSPACE/scripts/m01-ci-diagnostics.py" api
-            exit 1
-          fi
-          # Ensure required services really started; no ignored health checks.
-          docker ps --format '{{.Names}} {{.Status}}' | grep 'met-m01-ci'
-      - name: Verify real local Auth and signed-token Data API access
-        run: python scripts/m01-signed-access.py
       - name: Stop isolated local stack
         if: always()
         shell: bash
@@ -68,6 +49,50 @@ jobs:
             cd "${RUNNER_TEMP}/met-m01-ci"
             supabase stop --help
             supabase stop
+          fi
+  signed-access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 3.6.0
+      - name: Start fresh minimal Auth and REST stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD DATABASE_URL PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
+          mkdir "${RUNNER_TEMP}/met-m01-ci"
+          cd "${RUNNER_TEMP}/met-m01-ci"
+          supabase --version
+          supabase init --help
+          supabase init
+          supabase start --help
+          # Fresh stack; no db-only start first. Default local schemas are empty
+          # of MET data. Narrow exposure after installing the reviewed drafts.
+          if ! supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "${RUNNER_TEMP}/met-m01-api-start.log" 2>&1; then
+            python "$GITHUB_WORKSPACE/scripts/m01-ci-diagnostics.py" api
+            exit 1
+          fi
+          docker ps --format '{{.Names}} {{.Status}}' | grep 'met-m01-ci'
+          for service in db auth rest kong; do
+            docker ps --format '{{.Names}}' | grep -Fx "supabase_${service}_met-m01-ci"
+          done
+      - name: Install and verify reviewed schema
+        run: bash scripts/validate-m01-local.sh
+      - name: Restrict Data API to met_api and verify real signed-token access
+        run: python scripts/m01-signed-access.py
+      - name: Stop isolated local stack
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "${RUNNER_TEMP}/met-m01-ci" ]; then
+            cd "${RUNNER_TEMP}/met-m01-ci"
+            supabase stop --help
+            supabase stop --no-backup
           fi
   application:
     runs-on: ubuntu-latest
