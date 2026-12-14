@@ -5,10 +5,10 @@
   align-items: flex-start;
   gap: 4px;
   width: 100%;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 10px 12px;
-  background: #ffffff;
+  background: var(--bg);
   cursor: pointer;
   text-align: left;
   transition: var(--card-transition);
@@ -31,12 +31,12 @@
 .name {
   font-size: 13px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
 }
 
 .hex {
   font-size: 12px;
-  color: #87909f;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -50,7 +50,7 @@
   height: 24px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.85);
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 650px) {

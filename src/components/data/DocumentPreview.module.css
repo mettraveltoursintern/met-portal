@@ -2,17 +2,17 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 16px;
-  background: #ffffff;
+  background: var(--bg);
 }
 
 .thumb {
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 8px;
-  background: linear-gradient(135deg, rgba(237, 60, 130, 0.1), #e7fffe);
+  background: linear-gradient(135deg, rgba(237, 60, 130, 0.1), var(--brand-ice-aqua));
   color: #ed3c82;
   display: grid;
   place-items: center;
@@ -23,14 +23,14 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: #1a1b25;
+  color: var(--text);
   margin-top: 4px;
 }
 
 .description {
   font-size: 13.5px;
   line-height: 1.55;
-  color: #596171;
+  color: var(--text-secondary);
   flex: 1;
 }
 

@@ -21,7 +21,7 @@
 .summary td:nth-child(n+2){white-space:nowrap}
 .total{font-weight:600;background:var(--surface-muted)}
 .good,.warning{padding:9px 12px;border-left:3px solid;font-size:13px;line-height:1.5}
-.good{border-color:var(--brand-aqua-teal,#0DBAB4);background:#e7fffe;color:#0dbab4}
+.good{border-color:var(--brand-aqua-teal,#0DBAB4);background:var(--brand-ice-aqua);color:#0dbab4}
 .warning{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
 .highlight{font-weight:600;color:var(--brand-action)}
 .disclosure{border-top:1px solid var(--border);padding:10px 0}

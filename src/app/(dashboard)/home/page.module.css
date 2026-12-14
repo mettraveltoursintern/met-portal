@@ -67,7 +67,7 @@
 .heroMeshWaveAlt {
   position: absolute;
   inset: 0;
-  background: #ffffff;
+  background: var(--bg);
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -124,7 +124,7 @@
 .lead {
   font-size: clamp(14px, 1.1vw, 16px);
   line-height: 1.6;
-  color: #596171;
+  color: var(--text-secondary);
   max-width: 66ch;
   margin-bottom: 24px;
 }

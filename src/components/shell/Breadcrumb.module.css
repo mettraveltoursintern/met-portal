@@ -6,19 +6,19 @@
   padding: 6px 16px;
   margin-bottom: 8px;
   border-radius: 999px;
-  background: #f5f8fa;
+  background: var(--surface-muted);
   font-size: 13px;
 }
 
 .pillGroup {
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .pillSeparator {
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .pillPage {
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 600;
 }

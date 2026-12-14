@@ -1,0 +1,10 @@
+# PR #38 — Account redesign reconciliation
+
+Merged latest main (be212395e0294ef1e015750e46909b092d55e078) into the colleague's branch (c7673356626a0298ff49f12b057c695f45f4d212) using a two-parent commit; no main update or production database change. Preserve all non-overlapping colleague changes and all current main-only work. Resolve the ProfileMenu conflict using the redesign plus existing demo role controls/administrator audit shortcut and System Directory link. Resolve quotation conflict by adding only data-paper to current preview markup.
+
+- Account settings, avatar, calendar, preferences, themes and global popup styling retained. Browser-local data only.
+- Export now explicitly allowlists demo account/profile and local account history fields; excludes administrative audit, operational records, documents, credentials and unrelated storage keys. Scope intentionally narrower than old browser dump.
+- Account Activity History shows only local profile/preferences; schedule and statistics explicitly shared synthetic data, not permission-scoped personal data.
+- Signup preserves layout, sample employee fields and validation but clearly simulates verification and registration; clears sample password state on successful form validation, acknowledges demo rather than fake Terms/Privacy consent. Actual invitation and server identity/employee linking deferred to M01.4+.
+- Demo exit resets role to employee; not actual sign-out. No auth provider, schema, real user/role or backend change.
+- Test: node --test tests/account-redesign.test.cjs (requires installed TypeScript). Static regression and pure export tests, not browser tests. Test role switch, restricted audit link, export contents, all eight account sections, sample signup modals, appearance persistence, keyboard Ctrl+K, light/dark desktop/mobile, quotation PDF, Gantt, OCR scanner, 201 Files, activity logs and all shared popup changes on exact-commit Vercel preview. Dark mode is optional, not comprehensive visual certification. Real profile photos and sensitive personal data are not permitted in public demo.

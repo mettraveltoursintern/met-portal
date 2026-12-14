@@ -19,7 +19,7 @@
 }
 
 .description {
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .headerActions {
@@ -52,17 +52,17 @@
 }
 
 .secondaryBtn {
-  border: 1px solid #d4dbe0;
-  background: #ffffff;
-  color: #596171;
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
 }
 
 .secondaryBtn:hover {
-  background: #f5f8fa;
+  background: var(--surface-muted);
 }
 
 .pendingCard {
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -74,8 +74,8 @@
   justify-content: space-between;
   padding: 16px;
   border: 0;
-  background: #f5f8fa;
-  color: #1a1b25;
+  background: var(--surface-muted);
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -102,7 +102,7 @@
   gap: 16px;
   font-size: 13.5px;
   padding: 4px 0;
-  border-bottom: 1px solid #ebeef1;
+  border-bottom: 1px solid var(--border);
 }
 
 .pendingList li:last-child {
@@ -111,12 +111,12 @@
 
 .pendingDesc {
   flex: 1;
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 500;
 }
 
 .pendingMeta {
-  color: #87909f;
+  color: var(--text-muted);
   font-size: 12.5px;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .summaryCard {
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px;
 }
@@ -140,7 +140,7 @@
 .cardTitle {
   font-size: 13.5px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
   margin-bottom: 16px;
 }
 
@@ -175,7 +175,7 @@
 
 .recentDesc {
   font-size: 13.5px;
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -184,13 +184,13 @@
 
 .recentMeta {
   font-size: 12px;
-  color: #87909f;
+  color: var(--text-muted);
 }
 
 .amount {
   font-size: 13.5px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
   flex: none;
 }
 
@@ -226,7 +226,7 @@
 }
 
 .tableWrap {
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -249,35 +249,35 @@
   position: sticky;
   top: 60px;
   z-index: 1;
-  background: #ffffff;
+  background: var(--bg);
   text-align: left;
   font-weight: 500;
-  color: #87909f;
+  color: var(--text-muted);
   font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .table td {
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
-  color: #596171;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
 }
 
 .strong {
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 600;
 }
 
 .muted {
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .empty {
-  color: #87909f;
+  color: var(--text-muted);
   text-align: center;
   padding: 48px 0;
 }

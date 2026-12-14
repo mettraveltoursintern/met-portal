@@ -1,12 +1,12 @@
 .field { grid-column: 1 / -1; display: grid; gap: 10px; min-width: 0; }
 .label { font-family: var(--font-secondary); font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-.zone { display: grid; align-content: center; justify-items: center; gap: 6px; min-height: 320px; padding: 34px 16px; text-align: center; border: 1.5px dashed var(--border-control); border-radius: 18px; background: radial-gradient(circle at 50% 0%, rgba(237, 60, 130, .07), transparent 60%), var(--bg); transition: border-color var(--motion-fast), background var(--motion-fast); }
+.zone { display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 160px; padding: 20px 16px; text-align: center; border: 1px dashed var(--border-control); border-radius: 10px; background: var(--surface-muted); transition: border-color var(--motion-fast), background-color var(--motion-fast); }
 .zoneOver { border-color: var(--brand); background: var(--brand-soft); }
-.upload.upload { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 10px 20px; font-size: 15px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 2px 8px rgba(17, 20, 28, .08); cursor: pointer; transition: box-shadow var(--motion-fast), transform var(--motion-fast), border-color var(--motion-fast); }
-.upload.upload:hover { border-color: var(--brand); color: var(--brand-action); box-shadow: 0 6px 16px rgba(17, 20, 28, .12); transform: translateY(-1px); }
-.zoneTitle { font-family: var(--font-secondary); font-size: 15px; font-weight: 600; color: var(--text); }
-.zoneHint { font-family: var(--font-secondary); font-size: 14px; color: var(--text-secondary); }
-.file { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); }
+.upload.upload { display: inline-flex; align-items: center; gap: 8px; height: var(--control-h); margin-bottom: 10px; padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border-control); border-radius: var(--radius-sm); cursor: pointer; }
+.upload.upload:hover { background: var(--surface-muted); }
+.zoneTitle { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.zoneHint { font-size: 12.5px; color: var(--text-secondary); }
+.file { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
 .thumb { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: 10px; background: var(--surface-muted); }
 .fileInfo { flex: 1; min-width: 0; display: grid; gap: 3px; font-family: var(--font-secondary); }
 .fileName { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -15,12 +15,10 @@
 .done { display: inline-flex; align-items: center; gap: 5px; color: #0dbab4; font-weight: 500; }
 .trash.trash { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; }
 .trash.trash:hover { background: var(--surface-muted); color: #ed3c82; }
-.help { font-family: var(--font-secondary); font-size: 12px; color: var(--text-secondary); }
+.help { font-size: 12px; color: var(--text-secondary); }
 .error { font-family: var(--font-secondary); font-size: 12px; color: var(--danger); }
 
 @media (max-width: 650px) {
-  .zone { min-height: 0; padding: 18px 14px; border-radius: 14px; }
-  .upload.upload { margin-bottom: 6px; padding: 8px 16px; font-size: 14px; }
-  .zoneTitle { font-size: 13.5px; }
-  .zoneHint { font-size: 12.5px; }
+  .zone { min-height: 0; padding: 16px 14px; }
+  .upload.upload { margin-bottom: 6px; }
 }

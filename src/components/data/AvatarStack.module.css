@@ -9,10 +9,10 @@
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--bg);
   font-size: 10px;
   font-weight: 700;
-  color: #1a1b25;
+  color: var(--text);
   flex: none;
 }
 
@@ -30,15 +30,15 @@
 }
 
 .tintMint {
-  background: #c6fce8;
+  background: var(--brand-mint-green);
 }
 
 .tintIce {
-  background: #e7fffe;
+  background: var(--brand-ice-aqua);
 }
 
 .overflow {
-  background: #ebeef1;
-  color: #596171;
+  background: var(--surface-container);
+  color: var(--text-secondary);
   font-size: 9.5px;
 }

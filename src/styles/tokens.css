@@ -1,8 +1,8 @@
 /*
   MET Executive OS — design tokens.
   Adapted from the earlier Stripe-inspired dashboard-ui.css reference:
-  brand tokens replaced with MET's official palette, dark mode removed
-  (light mode is the approved target; see master brief section 4.1).
+  brand tokens replaced with MET's official palette. Light mode is the default
+  (master brief section 4.1); the optional dark theme is in theme.css.
 */
 
 :root {

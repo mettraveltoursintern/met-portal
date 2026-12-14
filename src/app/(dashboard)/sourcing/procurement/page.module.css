@@ -19,7 +19,7 @@
 }
 
 .description {
-  color: #596171;
+  color: var(--text-secondary);
   max-width: 62ch;
 }
 
@@ -53,24 +53,24 @@
 }
 
 .secondaryBtn {
-  border: 1px solid #d4dbe0;
-  background: #ffffff;
-  color: #596171;
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  color: var(--text-secondary);
 }
 
 .secondaryBtn:hover {
-  background: #f5f8fa;
+  background: var(--surface-muted);
 }
 
 .banner {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
-  background: #f5f8fa;
-  color: #596171;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -91,7 +91,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
 }
@@ -107,13 +107,13 @@
 .resourceTitle {
   font-size: 13.5px;
   font-weight: 600;
-  color: #1a1b25;
+  color: var(--text);
   margin-bottom: 2px;
 }
 
 .resourceDescription {
   font-size: 12.5px;
-  color: #596171;
+  color: var(--text-secondary);
   line-height: 1.5;
 }
 
@@ -156,7 +156,7 @@
 }
 
 .tableWrap {
-  border: 1px solid #ebeef1;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -179,22 +179,22 @@
   position: sticky;
   top: 60px;
   z-index: 1;
-  background: #ffffff;
+  background: var(--bg);
   text-align: left;
   font-weight: 500;
-  color: #87909f;
+  color: var(--text-muted);
   font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .table td {
   padding: 8px 16px;
-  border-bottom: 1px solid #ebeef1;
-  color: #596171;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
 }
 
 .row {
@@ -202,20 +202,20 @@
 }
 
 .row:hover td {
-  background: #f5f8fa;
+  background: var(--surface-muted);
 }
 
 .strong {
-  color: #1a1b25;
+  color: var(--text);
   font-weight: 600;
 }
 
 .muted {
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .chevron {
-  color: #87909f;
+  color: var(--text-muted);
   transition: transform var(--motion-fast) ease;
 }
 
@@ -225,7 +225,7 @@
 }
 
 .detailRow td {
-  background: #f5f8fa;
+  background: var(--surface-muted);
   white-space: normal;
 }
 
@@ -235,11 +235,11 @@
   gap: 6px;
   padding: 4px 0;
   font-size: 13px;
-  color: #596171;
+  color: var(--text-secondary);
 }
 
 .empty {
-  color: #87909f;
+  color: var(--text-muted);
   text-align: center;
   padding: 48px 0;
 }

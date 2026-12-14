@@ -12,7 +12,7 @@
 .row a:hover { text-decoration: underline; }
 .follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.28); }
 .socials { display: flex; gap: 10px; }
-.social { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--brand); }
+.social { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg); color: var(--brand); }
 a.social:hover { translate: 0 -2px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18); }
 .socialOff { opacity: 0.45; }
 .photo { font-size: 13px; font-weight: 600; color: #fff; text-decoration: underline; }
