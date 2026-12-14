@@ -51,7 +51,7 @@ export function updateCase(c,action,meta,reason,items,assetId="",condition=""){
  const description=note(reason), next={...c,reviews:{...c.reviews},events:[...c.events,{...meta,action,note:description,assetId:assetId||undefined}]};
  if(action==="Reopened"){if(c.status!=="cleared")throw Error("Only a cleared case can be reopened.");next.status="open";return next;}
  if(c.status!=="open")throw Error("Reopen the clearance case before making changes.");
- if(action==="Cleared"){if(items.some(i=>!i.ready))throw Error("Resolve every outstanding item before clearance.");next.status="cleared";return next;}
+ if(action==="Cleared"){if(items.some(i=>!i.ready))throw Error("Resolve every outstanding item before clearance.");next.status="cleared";next.assetIds=[...new Set([...c.assetIds,...items.map(i=>i.id)])];return next;}
  if(action==="Cancelled"){next.status="cancelled";return next;}
  const item=items.find(x=>x.id===assetId);
  if(!item||!item.row)throw Error("Asset record unavailable.");
