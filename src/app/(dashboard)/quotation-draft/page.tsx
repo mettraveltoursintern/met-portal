@@ -5,6 +5,7 @@ import {useFocusRecord} from "@/lib/focus";
 import {logRecordView,recordActivity} from "@/lib/activity-log";
 import {confirmDialog} from "@/components/ui/confirm";
 import {Select} from "@/components/ui/Select";
+import {Download} from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import {useQuotations,quoteStatuses,emptyQuoteLinks,type QuoteLinks,type SavedQuote,type QuoteStatus,type Quote,type Day,type Service} from "@/lib/demo/quotations";
 import {useAccounts,useCompanyProfile,useHq,manilaDate} from "@/lib/demo/corporate";
@@ -230,7 +231,7 @@ export default function QuotationDraftPage() {
   }
   const f=(label:string,k:Exclude<keyof Quote,"days"|"flights"|"inclusions"|"exclusions"|"extra"|"serviceData"|"referenceGallery">,type="text")=> <Field label={label} value={q[k]} type={type} onChange={v=>update(k,v)}/>;
   return <div className={styles.page}>
-    <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} disabled={tab!=="builder"||imageBusy||!imagesReady} onClick={printQuote}>Print / Save PDF</button></div>
+    <div className={styles.line}><div><p className={styles.eyebrow}>REVIEW PROTOTYPE</p><h1>Quotation builder</h1><p className={styles.muted}>Create reusable content, customize a proposal and export a draft PDF.</p></div><button className={styles.primary} disabled={tab!=="builder"||imageBusy||!imagesReady} onClick={printQuote}><Download size={16} aria-hidden="true"/>Print / Save PDF</button></div>
     
     <section className={styles.panel}><h2>Service type</h2><p className={styles.muted}>Select the service to adapt the form, content library and PDF. Fields are proposed for MET review.</p><div className={styles.serviceGrid}>{(Object.keys(services) as Service[]).map(s=><button key={s} aria-pressed={s===service} onClick={()=>changeService(s)}>{services[s].label}</button>)}</div></section>
     <CompactTabs label="Quotation sections" items={[{value:"builder",label:"Create quotation"},{value:"library",label:"Quotation library"},{value:"history",label:"Quotation history",count:history.length}]} value={tab} onChange={v=>setTab(v as typeof tab)}/>
