@@ -91,3 +91,5 @@ export function expenseError(e:ExpenseLike,expenses:ExpenseLike[],budgets:Budget
 export function snapshotsCurrent(entries:[string,unknown[]][]){
  try{return entries.every(([key,rows])=>{const raw=localStorage.getItem(key);return raw===null||JSON.stringify(JSON.parse(raw))===JSON.stringify(rows);});}catch{return false;}
 }
+
+export function decisionMessage(r:RequestLike,action:"Approved"|"Returned"|"Rejected"){const t=r.route;if(action==="Returned"||action==="Rejected")return "Sample request "+action.toLowerCase()+(t?"; budget reservation released.":".");if(t&&r.status==="Pending")return "Step "+t.completed+" of "+t.steps.length+" approved. Next reviewer: "+t.steps[t.completed]+". PR remains Pending; reservation unchanged.";if(t&&r.status==="Approved")return "All "+t.steps.length+" approval steps completed. PR approved; reservation converted to commitment. No funds released.";return "Sample approval recorded. No actual approval occurred.";}
