@@ -2,8 +2,8 @@
 export const documentTypes = ["resume","clearance","passport","identity_card","receipt"] as const;
 export type DocumentType = typeof documentTypes[number];
 export type Box = [number,number,number,number]; // normalized x, y, width, height
-export type SourceLine = {text:string;page:number;box?:Box;confidence?:number;source:"ocr"|"pdf"};
-export type Field = {key:string;label:string;value:string|null;rawValue:string|null;confidence:number|null;source:"ocr"|"pdf"|"manual";evidence:SourceLine[];warnings:string[];required:boolean;reviewed:boolean};
+export type SourceLine = {text:string;page:number;box?:Box;confidence?:number;source:"ocr"|"pdf";recognitionPass?:string};
+export type Field = {key:string;label:string;value:string|null;rawValue:string|null;confidence:number|null;source:"ocr"|"pdf"|"manual";evidence:SourceLine[];warnings:string[];required:boolean;reviewed:boolean;suggestion?:{value:string;reason:string}};
 export type ExtractionResult = {documentType:DocumentType;schemaVersion:1;fields:Field[];warnings:string[];status:"review_required"|"partially_extracted"|"failed"};
 export type ConfirmedExtraction = {documentType:DocumentType;schemaVersion:1;confirmedValues:Record<string,string|null>;warnings:string[];confirmedAt:string;mode:"synthetic_demo";sourceFingerprint:string|null};
 type Spec = [string,string,string,boolean?];
@@ -22,10 +22,34 @@ export function checkDigit(value:string):string {
 export function parseTD3(first:string,second:string) {
  const a=first.replace(/\s/g,"").toUpperCase(),b=second.replace(/\s/g,"").toUpperCase();
  if(!/^P[A-Z<][A-Z<]{3}[A-Z<]{39}$/.test(a)||!/^[A-Z0-9<]{44}$/.test(b)) return null;
+ if(!/^[0-9]{6}$/.test(b.slice(13,19))||!/^[0-9]{6}$/.test(b.slice(21,27))||!/^[A-Z<]{3}$/.test(b.slice(10,13))||!/[MFX<]/.test(b[20]))return null;
  const [surname,given=""]=a.slice(5).split("<<");
  const name=(s:string)=>s.replace(/<+/g," ").trim();
  const checks={documentNumber:checkDigit(b.slice(0,9))===b[9],birthDate:checkDigit(b.slice(13,19))===b[19],expiresOn:checkDigit(b.slice(21,27))===b[27],optionalData: b[42]==="<" ? /^<+$/.test(b.slice(28,42)):checkDigit(b.slice(28,42))===b[42],composite:checkDigit(b.slice(0,10)+b.slice(13,20)+b.slice(21,43))===b[43]};
  return {values:{surname:name(surname),givenNames:name(given),issuer:a.slice(2,5),documentNumber:b.slice(0,9).replace(/<+$/,""),nationality:b.slice(10,13),birthDate:b.slice(13,19),sex:b[20],expiresOn:b.slice(21,27)},checks};
+}
+/** Strict pair recognition; never generate missing characters or repair check digits. */
+export function mrzCandidates(lines:SourceLine[]){
+ const pairs:{first:SourceLine;second:SourceLine;parsed:NonNullable<ReturnType<typeof parseTD3>>;key:string}[]=[];
+ for(let i=0;i<lines.length;i++){
+  const first=lines[i];
+  if(!/^P[A-Z<][A-Z<]{42}$/.test(first.text.replace(/\s/g,"").toUpperCase()))continue;
+  for(let j=i+1;j<lines.length&&j<=i+3;j++){
+   const second=lines[j];if(second.page!==first.page||second.recognitionPass!==first.recognitionPass)continue;
+   const parsed=parseTD3(first.text,second.text);if(!parsed)continue;
+   const key=[first.text,second.text].map(x=>x.replace(/\s/g,"").toUpperCase()).join("\n");
+   if(!pairs.some(p=>p.key===key))pairs.push({first,second,parsed,key});
+  }
+ }
+ return pairs;
+}
+export function validEmail(value:string):boolean{
+ // Conventional email shape only; does not establish mailbox ownership/existence.
+ return value.length<=254&&/^[^\s@]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(value)&&!value.includes("..")&&!value.startsWith(".")&&!value.includes(".@");
+}
+export function emailSpacingSuggestion(raw:string):string|null{
+ const fixed=raw.trim().replace(/\s*([@.])\s*/g,"$1");
+ return fixed!==raw.trim()&&validEmail(fixed)?fixed:null;
 }
 export function validDate(s:string):boolean {
  if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
@@ -83,52 +107,64 @@ type Candidate={raw:string;evidence:SourceLine[]};
 export function extract(type:DocumentType,lines:SourceLine[]):ExtractionResult {
  const warnings:string[]=[];
  const specs=schemas[type];
+ const printedLines=lines.filter(l=>!l.recognitionPass);
  const labels=specs.map(spec=>new RegExp("^\\s*(?:"+spec[2]+")\\s*(?:[:#\\-]\\s*|\\s{2,}|\\s+(?=\\S)|$)(.*?)\\s*$","i"));
  const recognized=(text:string)=>labels.some(r=>r.test(text));
  const fields=specs.map((spec,index)=>{
   const regex=labels[index],candidates:Candidate[]=[];
-  for(let i=0;i<lines.length;i++){
-   const line=lines[i],m=line.text.match(regex);if(!m)continue;
+  for(let i=0;i<printedLines.length;i++){
+   const line=printedLines[i],m=line.text.match(regex);if(!m)continue;
    const evidence=[line];let raw=m[1].trim();
    if(sectionKeys.has(spec[0])&&type==="resume"){
-    for(let j=i+1;j<lines.length&&j<=i+12;j++){
-     const next=lines[j];if(recognized(next.text)||/^(?:SYNTHETIC|MET DEVELOPMENT FIXTURE)\b/i.test(next.text)||!next.text.trim())break;
+    for(let j=i+1;j<printedLines.length&&j<=i+12;j++){
+     const next=printedLines[j];if(recognized(next.text)||/^(?:SYNTHETIC|MET DEVELOPMENT FIXTURE)\b/i.test(next.text)||!next.text.trim())break;
      evidence.push(next);raw+=(raw?"\n":"")+next.text.trim();
     }
-   }else if(!raw&&lines[i+1]&&lines[i+1].page===line.page&&!recognized(lines[i+1].text)&&!/^(?:SYNTHETIC|MET DEVELOPMENT FIXTURE)\b/i.test(lines[i+1].text)){
+   }else if(!raw&&printedLines[i+1]&&printedLines[i+1].page===line.page&&!recognized(printedLines[i+1].text)&&!/^(?:SYNTHETIC|MET DEVELOPMENT FIXTURE)\b/i.test(printedLines[i+1].text)){
     // Avoid taking an unrelated column as a value when positioned evidence is available.
-    const next=lines[i+1];if(!line.box||!next.box||Math.abs(line.box[0]-next.box[0])<0.12){raw=next.text.trim();evidence.push(next);}
+    const next=printedLines[i+1];if(!line.box||!next.box||Math.abs(line.box[0]-next.box[0])<0.12){raw=next.text.trim();evidence.push(next);}
    }
    if(raw)candidates.push({raw,evidence});
   }
   if(type==="resume"&&!candidates.length&&spec[0]==="email"){
-   const line=lines.find(x=>/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(x.text));const raw=line?.text.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/)?.[0];if(line&&raw)candidates.push({raw,evidence:[line]});
+   const line=printedLines.find(x=>/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(x.text));const raw=line?.text.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/)?.[0];if(line&&raw)candidates.push({raw,evidence:[line]});
   }
   // Do not infer unknown names, issuers or totals from arbitrary page text.
   const repeat=type==="resume"&&sectionKeys.has(spec[0]);
   const f=field(spec,repeat?candidates.flatMap(c=>c.evidence):candidates[0]?.evidence??[],repeat&&candidates.length?candidates.map(c=>c.raw).join("\n"):candidates[0]?.raw);
   if(!repeat&&new Set(candidates.map(c=>normalize(spec[0],c.raw)??c.raw)).size>1){f.warnings.push("Multiple different candidates; verify against original.");f.evidence=candidates.flatMap(c=>c.evidence);}
+  if(spec[0]==="email"&&f.value&&!validEmail(f.value)){
+   f.warnings.push("Email format is unusual or incomplete. Compare every character with the source.");
+   const suggestion=emailSpacingSuggestion(f.value);if(suggestion)f.suggestion={value:suggestion,reason:"Remove OCR spacing around @ or periods only. Verify before applying."};
+  }
+  if(type==="passport"&&spec[0]==="documentNumber"&&f.value&&f.source==="ocr"&&/[O0I1B8S5Z2]/i.test(f.value))f.warnings.push("Check visually similar letters and digits (O/0, I/1, B/8, S/5, Z/2). No automatic substitution.");
   return f;
  });
  if(type==="passport"){
-  const a=lines.findIndex(x=>/^P[A-Z<][A-Z<]{42}$/.test(x.text.replace(/\s/g,"").toUpperCase()));
-  const b=a>=0?lines.findIndex((l,i)=>i>a&&i<=a+3&&l.page===lines[a].page&&/^[A-Z0-9<]{44}$/.test(l.text.replace(/\s/g,"").toUpperCase())):-1;
-  const mrz=a>=0&&b>=0?parseTD3(lines[a].text,lines[b].text):null;
-  if(!mrz)warnings.push("TD3 MRZ not recognized. Retake or enter visible fields manually.");
+  const pairs=mrzCandidates(lines);
+  const valid=pairs.filter(p=>Object.values(p.parsed.checks).every(Boolean));
+  const chosen=valid.length===1?valid[0]:pairs[0];
+  if(!chosen)warnings.push("TD3 MRZ not recognized. Retake or enter visible fields manually.");
   else{
+   const {parsed:mrz,first,second}=chosen;
+   const consistent=valid.length===1&&pairs.length===1;
+   if(pairs.length>1)warnings.push("MRZ readings conflict across recognition passes. Compare both lines against the source; no checksum-based correction.");
+   for(const p of pairs)for(const [k,ok] of Object.entries(p.parsed.checks))if(!ok){const w="MRZ "+k+" checksum failed.";if(!warnings.includes(w))warnings.push(w);const f=fields.find(x=>x.key===k);if(f&&!f.warnings.includes("MRZ checksum failed."))f.warnings.push("MRZ checksum failed.");}
    for(const [k,v] of Object.entries(mrz.values)){
     const f=fields.find(x=>x.key===k);if(!f)continue;
     const isDate=dateKeys.has(k);
-    if(f.value&& !isDate && f.value.toUpperCase().replace(/\s+/g," ")!==v.toUpperCase())f.warnings.push("Visible field differs from MRZ: "+v);
-    if(!f.value&&!isDate&&v){f.value=v;f.rawValue=v;f.source=lines[a].source;f.warnings=["MRZ-derived value; verify visual field."];const conf=[lines[a].confidence,lines[b].confidence].filter((n):n is number=>n!==undefined);f.confidence=conf.length?Math.min(...conf):null;}
+    if(f.value&&!isDate&&f.value.toUpperCase().replace(/\s+/g," ")!==v.toUpperCase()){
+     f.warnings.push("Visible field differs from MRZ: "+v);
+     if(consistent&&k==="documentNumber"&&v)f.suggestion={value:v,reason:"Checksum-consistent MRZ candidate differs from the visible value. Compare both before applying."};
+    }
+    if(!f.value&&!isDate&&v&&consistent){f.value=v;f.rawValue=v;f.source=first.source;f.warnings.push("MRZ-derived value; verify visual field.");const conf=[first.confidence,second.confidence].filter((n):n is number=>n!==undefined);f.confidence=conf.length?Math.min(...conf):null;}
     if(isDate){
      f.warnings.push("MRZ date YYMMDD: "+v+". Verify full year against visible date.");
      if(f.value&&validDate(f.value)&&f.value.slice(2).replace(/-/g,"")!==v)f.warnings.push("Visible date differs from MRZ.");
     }
-    f.evidence.push(lines[a],lines[b]);
+    f.evidence.push(...pairs.flatMap(p=>[p.first,p.second]));
    }
-   for(const [k,ok] of Object.entries(mrz.checks))if(!ok){warnings.push("MRZ "+k+" checksum failed.");fields.find(x=>x.key===k)?.warnings.push("MRZ checksum failed.");}
-   if(Object.values(mrz.checks).every(Boolean))warnings.push("MRZ checks passed (internal consistency only; not authenticity).");
+   if(consistent)warnings.push("MRZ checks passed (internal consistency only; not authenticity).");
   }
  }
  if(type==="receipt"){
@@ -143,6 +179,8 @@ export function validation(result:ExtractionResult):string[]{
  for(const f of result.fields){
   const s=f.value?.trim()||null;
   if(f.required&&!s)issues.push(f.label+" is required.");
+  if(s&&f.key==="email"&&!validEmail(s))issues.push("Email: enter a conventional valid email format or leave unavailable after review.");
+  if(s&&result.documentType==="passport"&&f.key==="documentNumber"&&!/^[A-Za-z0-9]{1,20}$/.test(s))issues.push("Passport number: verify letters and digits; unsupported formats require manual handling.");
   if(s&&dateKeys.has(f.key)&&!validDate(s))issues.push(f.label+": use YYYY-MM-DD; verify ambiguous dates.");
   if(s&&moneyKeys.has(f.key)&&cents(s)===null)issues.push(f.label+": enter a nonnegative decimal amount.");
   if(s&&f.key==="transactionTime"&&!/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(s))issues.push("Transaction time: use 24-hour HH:MM or HH:MM:SS.");

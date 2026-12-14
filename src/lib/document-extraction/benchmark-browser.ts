@@ -30,7 +30,7 @@ export async function runFixture(f:Fixture,signal:AbortSignal,progress:(s:string
  try{
   if(signal.aborted)throw new DOMException("Cancelled","AbortError");
   if(f.format!=="native_pdf")canvas=renderFixture(f);
-  const o=f.format==="image"?await scanImage(canvas!,signal,progress):await scanPdf(f.format==="native_pdf"?textPdf(f.lines):rasterPdf(canvas!),signal,progress);
+  const o=f.format==="image"?await scanImage(canvas!,signal,progress,1,f.type):await scanPdf(f.format==="native_pdf"?textPdf(f.lines):rasterPdf(canvas!),signal,progress,f.type);
   const result=extract(f.type,o.lines);return score(f,result,performance.now()-start);
  }catch(err){if(signal.aborted)throw err;return score(f,extract(f.type,[]),performance.now()-start,err instanceof Error?err.message:"Scan failed");}
  finally{if(canvas){canvas.width=0;canvas.height=0;}}

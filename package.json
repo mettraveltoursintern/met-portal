@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "scanner:assets": "node scripts/prepare-scanner-assets.mjs",
-    "test:scanner": "node --test tests/document-extraction.test.cjs tests/document-benchmark.test.cjs",
+    "test:scanner": "node --test tests/document-extraction.test.cjs tests/document-benchmark.test.cjs tests/document-ocr-quality.test.cjs",
     "predev": "npm run scanner:assets",
     "prebuild": "npm run test:scanner && npm run scanner:assets && npm run test:payables && npm run test:pr-routing && npm run test:receipt-matching",
     "test:payables": "node --test tests/supplier-payables.test.cjs",
