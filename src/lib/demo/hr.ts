@@ -38,7 +38,8 @@ export const useAssets=()=>useDemoRecords("met-demo-assets-v1",assetSeed);
 export const useAttendance=()=>useDemoRecords("met-demo-attendance-v1",attendanceSeed);
 export const useOvertime=()=>useDemoRecords("met-demo-overtime-v1",empty);
 export type RequestStatus="Pending"|"Approved"|"Returned"|"Rejected";
-export type InternalRequest={id:string;type:string;filer:string;department:string;target:string;amount:string;details:string;source:string;status:RequestStatus;events:{status:RequestStatus;at:string;note:string}[];employeeId?:string;metadata?:Record<string,string>};
+import type {Route} from "@/lib/pr-budget-routing";
+export type InternalRequest={route?:Route;id:string;type:string;filer:string;department:string;target:string;amount:string;details:string;source:string;status:RequestStatus;events:{status:RequestStatus;at:string;note:string}[];employeeId?:string;metadata?:Record<string,string>};
 const requestSeed:InternalRequest[]=[];
 export const useRequests=()=>useDemoRecords("met-demo-requests-v1",requestSeed);
 export function makeRequest(type:string,employee:DemoRow,target:string,details:string,metadata:Record<string,string>,amount="",source=""):InternalRequest{return {id:"REQ-DEMO-"+crypto.randomUUID().slice(0,8),type,filer:employee.name,employeeId:employee.id,department:employee.department,target,amount,details,source,status:"Pending",metadata,events:[{status:"Pending",at:new Date().toISOString(),note:"Submitted sample"}]};}
