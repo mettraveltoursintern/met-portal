@@ -1,6 +1,7 @@
 "use client";
 import {useDemoRecords} from "./records";
 import type {ServiceData} from "@/lib/quotation-schema";
+import type {ReferenceGallery} from "@/lib/quotation-images";
 export type Day = { route: string; activities: string; date?:string };
 export type Flight = { route: string; time: string; date?:string; origin?:string; destination?:string; etd?:string; eta?:string };
 export type Service = "tour" | "education" | "transport" | "accommodation" | "ticketing" | "insurance" | "immigration" | "voucher";
@@ -10,7 +11,7 @@ export type Quote = {
   issued: string; meeting: string; coverage: string; days: Day[];
   inclusions: string[]; exclusions: string[]; flights: Flight[];
   notes: string; terms: string; cancellation: string; validity: string;
-  extra: Record<string,string>; serviceData?:ServiceData;
+  extra: Record<string,string>; serviceData?:ServiceData; referenceGallery?:ReferenceGallery;
 };
 export type QuoteStatus = "Draft" | "Sent (demo)" | "Accepted (demo)" | "Declined (demo)";
 export type SavedQuote={id:string;service:Service;quote:Quote;status:QuoteStatus;updated:string;links?:QuoteLinks};
