@@ -182,7 +182,7 @@
   padding: 24px 40px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 22px;
   box-shadow:
     0 18px 40px rgba(17, 20, 28, 0.1),
     0 4px 12px rgba(17, 20, 28, 0.05);
@@ -200,6 +200,15 @@
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--text-secondary);
+}
+
+/* Centered, slightly larger header used on the sign-up card's greeting. */
+.cardHeaderCentered {
+  text-align: center;
+}
+
+.cardTitleLg {
+  font-size: 27px;
 }
 
 .form {
@@ -683,17 +692,22 @@
 .confetti:nth-of-type(7) { --angle: 270deg; }
 .confetti:nth-of-type(8) { --angle: 315deg; }
 
-/* Envelope: the flap lifts, the letter slides out, then it all tucks back.
-   The resting styles are the open state, which reduced-motion users see. */
+/* Envelope: the whole icon floats with a gentle tilt, the flap pops open
+   with a springy overshoot, and the letter peeks out and spins slightly
+   before it all tucks back in. The resting styles are the open state,
+   which reduced-motion users see. */
 .envelope {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   overflow: visible;
   fill: var(--surface-muted);
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transform-box: view-box;
+  transform-origin: 12px 14px;
+  animation: envelopeFloat 3.2s 0.5s ease-in-out infinite backwards;
 }
 
 .flapOpen,
@@ -705,35 +719,44 @@
 .flapClosed {
   transform: scaleY(0);
   opacity: 0;
-  animation: flapClosed 3.2s 0.5s ease-in-out infinite backwards;
+  animation: flapClosed 3.2s 0.5s cubic-bezier(0.34, 1.6, 0.64, 1) infinite backwards;
 }
 
 .flapOpen {
-  animation: flapOpen 3.2s 0.5s ease-in-out infinite backwards;
+  animation: flapOpen 3.2s 0.5s cubic-bezier(0.34, 1.6, 0.64, 1) infinite backwards;
 }
 
 .letter {
   transform: translateY(-6px);
+  transform-box: view-box;
+  transform-origin: 12px 14px;
   animation: letterRise 3.2s 0.5s ease-in-out infinite backwards;
 }
 
+@keyframes envelopeFloat {
+  0%, 25% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-3px) rotate(-4deg); }
+  60% { transform: translateY(-3px) rotate(3deg); }
+  80%, 100% { transform: translateY(0) rotate(0deg); }
+}
+
 @keyframes flapClosed {
-  0%, 15% { transform: scaleY(1); opacity: 1; }
-  25%, 85% { transform: scaleY(0); opacity: 0; }
-  95%, 100% { transform: scaleY(1); opacity: 1; }
+  0%, 15% { transform: scaleY(1) rotate(0deg); opacity: 1; }
+  25%, 85% { transform: scaleY(0) rotate(-8deg); opacity: 0; }
+  95%, 100% { transform: scaleY(1) rotate(0deg); opacity: 1; }
 }
 
 @keyframes flapOpen {
-  0%, 25% { transform: scaleY(0); opacity: 0; }
-  35%, 75% { transform: scaleY(1); opacity: 1; }
-  85%, 100% { transform: scaleY(0); opacity: 0; }
+  0%, 25% { transform: scaleY(0) rotate(-8deg); opacity: 0; }
+  35%, 75% { transform: scaleY(1) rotate(0deg); opacity: 1; }
+  85%, 100% { transform: scaleY(0) rotate(-8deg); opacity: 0; }
 }
 
 @keyframes letterRise {
-  0%, 35% { transform: translateY(0); }
-  48% { transform: translateY(-7px); }
-  54%, 65% { transform: translateY(-6px); }
-  75%, 100% { transform: translateY(0); }
+  0%, 35% { transform: translateY(0) scale(1) rotate(0deg); }
+  48% { transform: translateY(-9px) scale(1.06) rotate(-3deg); }
+  54%, 65% { transform: translateY(-8px) scale(1.06) rotate(2deg); }
+  75%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
 }
 
 @keyframes badgeIn {
@@ -762,6 +785,7 @@
   .popupBadge,
   .popupIcon,
   .popupIcon path,
+  .envelope,
   .flapOpen,
   .flapClosed,
   .letter,
