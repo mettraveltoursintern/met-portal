@@ -30,6 +30,7 @@ export const modules:Record<string,ModuleSpec>={
  "met-demo-departments-v1":{label:"Departments",path:"/settings/master-data",title:["name"],subtitle:[]},
  "met-demo-purchase-orders-v1":{label:"Purchase orders",path:"/hr/inventory",title:["reference","id"],subtitle:["status"]},
  "met-demo-petty-cash-v1":{label:"Petty cash",path:"/hr/leave-petty-cash",title:["id"],subtitle:["department","kind"]},
+ "met-demo-receipt-matches-v1":{label:"Receipt matching",path:"/hr/petty-cash",title:["id"],subtitle:["status"]},
  "met-demo-liquidations-v1":{label:"Liquidations",path:"/hr/leave-petty-cash",title:["id"],subtitle:[]},
  "met-demo-package-estimates-v1":{label:"Package estimates",path:"/sourcing/procurement",title:["name"],subtitle:["currency"]},
  "met-demo-manpower-v1":{label:"Manpower requests",path:"/hr/manpower",title:["id"],subtitle:["department","status"]},
