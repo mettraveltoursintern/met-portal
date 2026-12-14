@@ -307,25 +307,32 @@
   background: rgba(237, 60, 130, 0.1);
 }
 
-.strengthLabel {
-  font-size: 12px;
+.passwordHint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  transition: color var(--motion-fast) ease;
+}
+
+.passwordHint[data-met="true"] {
+  color: var(--brand-aqua-teal);
   font-weight: 600;
 }
 
-.strengthMeter {
-  display: flex;
-  gap: 5px;
+.passwordHint svg {
+  flex: none;
+  color: var(--brand-aqua-teal);
 }
 
-.strengthBar {
-  flex: 1;
-  height: 4px;
-  border-radius: 10px;
-  background: var(--surface-container);
-}
-
-.strengthBarFilled {
-  background: #0dbab4;
+.hintDot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-muted);
 }
 
 .checkboxRow {
