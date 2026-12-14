@@ -61,9 +61,9 @@ export default function SignupPage() {
 
   return (
     <div className={shared.card}>
-      <div>
-        <h1 className={shared.cardTitle}>Welcome to MET!</h1>
-        <p className={shared.cardSubtitle}>For testing purposes only.</p>
+      <div className={shared.cardHeaderCentered}>
+        <h1 className={`${shared.cardTitle} ${shared.cardTitleLg}`}>Welcome to MET!</h1>
+        <p className={shared.cardSubtitle}>Create your account to get started with the MET portal.</p>
       </div>
 
       <form className={shared.form} onSubmit={submit} noValidate>
