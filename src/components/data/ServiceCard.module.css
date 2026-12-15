@@ -98,7 +98,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--brand-action);
+  color: var(--brand-strong);
 }
 
 .title {
@@ -137,7 +137,7 @@
 
 .card:hover .action,
 .card:focus-visible .action {
-  background: #ed3c82;
+  background: var(--brand-hover);
 }
 
 /* Tile layout: fixed 3:2 preview on top, text below, equal heights per row. */

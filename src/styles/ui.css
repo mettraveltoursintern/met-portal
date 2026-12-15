@@ -17,11 +17,6 @@ main h1:not([data-hero]) + p {
   max-width: 720px;
 }
 
-:where(button, a, [role="button"], summary):focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-
 button:disabled,
 [aria-disabled="true"] {
   opacity: 0.55;

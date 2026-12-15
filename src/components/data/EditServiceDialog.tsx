@@ -55,11 +55,11 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
 
         <div className={styles.fields}>
           <label>
-            Service title
+            Service title *
             <input value={form.title} required maxLength={150} onChange={e => change("title", e.target.value)} />
           </label>
           <label>
-            Category
+            Category *
             <Select
               required
               value={newCategory ? NEW_CATEGORY : form.category}
@@ -78,11 +78,11 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
           </label>
           <label>
             Public profile PDF URL
-            <input value={form.profileUrl} maxLength={2048} onChange={e => change("profileUrl", e.target.value)} />
+            <input type="url" value={form.profileUrl} maxLength={2048} onChange={e => change("profileUrl", e.target.value)} />
           </label>
           <label>
             Public photo URL
-            <input value={form.photoUrl} maxLength={2048} onChange={e => change("photoUrl", e.target.value)} />
+            <input type="url" value={form.photoUrl} maxLength={2048} onChange={e => change("photoUrl", e.target.value)} />
           </label>
         </div>
         <label>

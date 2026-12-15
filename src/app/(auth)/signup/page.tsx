@@ -128,7 +128,7 @@ function DemoSignup() {
                 id="signup-first-name"
                 type="text"
                 className={shared.input}
-                placeholder="Juan"
+                placeholder="Enter first name"
                 value={firstName}
                 onChange={(e) => onFirstName(e.target.value)}
                 onAnimationStart={autofill(onFirstName)}
@@ -146,7 +146,7 @@ function DemoSignup() {
                 id="signup-last-name"
                 type="text"
                 className={shared.input}
-                placeholder="Dela Cruz"
+                placeholder="Enter last name"
                 value={lastName}
                 onChange={(e) => onLastName(e.target.value)}
                 onAnimationStart={autofill(onLastName)}
@@ -165,7 +165,7 @@ function DemoSignup() {
               id="signup-email"
               type="email"
               className={shared.input}
-              placeholder="hello@example.com"
+              placeholder="Enter email address"
               value={email}
               onChange={(e) => onEmail(e.target.value)}
               onAnimationStart={autofill(onEmail)}
@@ -183,7 +183,7 @@ function DemoSignup() {
               id="signup-phone"
               type="tel"
               className={shared.input}
-              placeholder="+63 9xx xxx xxxx"
+              placeholder="Enter contact number"
               value={phone}
               onChange={(e) => onPhone(e.target.value)}
               onAnimationStart={autofill(onPhone)}
@@ -201,7 +201,7 @@ function DemoSignup() {
               id="signup-password"
               type={showPassword ? "text" : "password"}
               className={`${shared.input} ${shared.inputWithToggle}`}
-              placeholder="••••••••••••"
+              placeholder="Enter password"
               value={password}
               onChange={(e) => onPasswordChange(e.target.value)}
               onAnimationStart={autofill(onPasswordChange)}
@@ -227,7 +227,7 @@ function DemoSignup() {
               id="signup-confirm"
               type={showConfirm ? "text" : "password"}
               className={`${shared.input} ${shared.inputWithToggle}`}
-              placeholder="••••••••••••"
+              placeholder="Re-enter password"
               value={confirmPassword}
               onChange={(e) => onConfirmChange(e.target.value)}
               onAnimationStart={autofill(onConfirmChange)}

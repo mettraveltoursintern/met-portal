@@ -67,7 +67,7 @@ svg.icon {
 }
 
 :focus-visible {
-  outline: 2px solid #ed3c82;
+  outline: 2px solid var(--brand-strong);
   outline-offset: 2px;
 }
 

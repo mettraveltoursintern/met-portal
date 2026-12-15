@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Modal} from "@/components/ui/Modal";
+import {Select} from "@/components/ui/Select";
 import {corpus,corpusVersion,parserBenchmark,summarize,type Score} from "@/lib/document-extraction/benchmark";
 import {runFixture} from "@/lib/document-extraction/benchmark-browser";
 import styles from "./DocumentScanner.module.css";
@@ -21,7 +22,7 @@ export function ScannerBenchmark({onClose}:{onClose:()=>void}){
  const percent=(a:number,b:number)=>b?(a/b*100).toFixed(1)+"%":"—";
  return <Modal title="Synthetic scanner benchmark" subtitle={corpusVersion+" · Local only"} size="xl" onClose={onClose}>
  <div className={styles.stack}><p className={styles.notice}>150 fictional documents. Parser-only tests supplied text, not OCR. Actual browser mode renders documents and uses the same OCR/PDF engine as the scanner. No human corrections count. A complete run can be computationally intensive; cancel at any time.</p>
- <div className={styles.actions}><button disabled={busy} onClick={parser}>Run parser-only benchmark</button><label>Browser test scope<select disabled={busy} value={mode} onChange={e=>setMode(e.target.value as typeof mode)}><option value="smoke">5-document smoke test</option><option value="held_out">Held-out subset</option><option value="all">All 150 documents</option></select></label><button className={styles.primary} disabled={busy} onClick={()=>void run()}>Run actual browser benchmark</button>{busy&&<button onClick={()=>controller.current?.abort()}>Cancel run</button>}</div>
+ <div className={styles.actions}><button disabled={busy} onClick={parser}>Run parser-only benchmark</button><label>Browser test scope<Select disabled={busy} value={mode} onChange={e=>setMode(e.target.value as typeof mode)}><option value="smoke">5-document smoke test</option><option value="held_out">Held-out subset</option><option value="all">All 150 documents</option></Select></label><button className={styles.primary} disabled={busy} aria-busy={busy} onClick={()=>void run()}>{busy?"Running browser benchmark…":"Run actual browser benchmark"}</button>{busy&&<button onClick={()=>controller.current?.abort()}>Cancel run</button>}</div>
  <p role="status" aria-live="polite">{status} · {scores.length}/{planned}</p>{planned>0&&<progress max={planned} value={scores.length} style={{width:"100%"}}/>}
  {scores.length>0&&<><h3>{kind==="parser_only"?"Parser-only results":"Actual browser results"} {complete?"":"(partial)"}</h3><p>Overall fields: {total.correct}/{total.tested} ({percent(total.correct,total.tested)}) · Critical fields: {total.criticalCorrect}/{total.criticalTested} ({percent(total.criticalCorrect,total.criticalTested)}) · Missing values preserved: {total.missingPreserved}/{total.missingExpected} · Failed scans: {total.failures}</p><p>Receipt total/currency: {total.receiptTotalCurrencyCorrect}/{total.receiptTotalCurrencyTested} · MRZ false passes: {total.mrzFalsePass}/{total.mrzTampered} deliberately tampered fixtures · MRZ unrecognized: {total.mrzUnrecognized}</p>
  <p>Median {Math.round(total.medianMs)} ms · p95 {Math.round(total.p95Ms)} ms · Review gate blocked {total.confirmationBlocked}/{total.documents} unreviewed results.</p>

@@ -6,6 +6,7 @@ import {reportName,reportTimestamp,filterHistory,emptyHistoryFilters,type Histor
 import {useReportHistory} from "@/lib/project-management/report-history";
 import {exportSavedReport,type ExportKind} from "./report-client-exports";
 import styles from "./page.module.css";
+import { DateInput } from "@/components/ui/DateInput";
 type Props={projects:DirectoryEntry[];departments:DirectoryEntry[];onView:(report:Report)=>void;onNew:()=>void};
 const pageSize=10;
 export function ReportHistoryPanel({projects,departments,onView,onNew}:Props){
@@ -29,8 +30,8 @@ export function ReportHistoryPanel({projects,departments,onView,onNew}:Props){
    <label className={styles.historySearch}>Search reports<div className={styles.searchWrap}><Search size={15}/><input placeholder="Name, scope or date…" value={filters.query} onChange={e=>patch({query:e.target.value})}/></div></label>
    <label>Project scope<select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">Any project scope</option><option value="__all__">All-project reports</option>{options(projects,"project",0).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
    <label>Department scope<select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">Any department scope</option><option value="__all__">All-department reports</option>{options(departments,"department",1).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-   <label>Generated from<input type="date" data-range="start" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
-   <label>Generated to<input type="date" min={filters.from||undefined} data-range="end" value={filters.to} onChange={e=>patch({to:e.target.value})}/></label>
+   <label>Generated from<DateInput data-range="start" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
+   <label>Generated to<DateInput min={filters.from||undefined} data-range="end" value={filters.to} onChange={e=>patch({to:e.target.value})}/></label>
    <label>Sort by<select value={filters.sort} onChange={e=>patch({sort:e.target.value as HistoryFilters["sort"]})}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
    <button onClick={()=>{setFilters({...emptyHistoryFilters});setPage(1);}}>Reset</button>
   </div>
@@ -47,7 +48,7 @@ export function ReportHistoryPanel({projects,departments,onView,onNew}:Props){
   {action&&<Modal title={action.kind==="rename"?"Rename report":action.kind==="delete"?"Delete saved report?":"Export saved report"} onClose={()=>setAction(null)} variant={action.kind==="delete"?"confirm":undefined}>
    <form className={styles.historyDialogBody} onSubmit={apply}>
     <p>{action.report.scope} · {reportTimestamp(action.report.generated)}</p>
-    {action.kind==="rename"?<><label>Report name<input required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label><p className={styles.foot}>This changes the name in History only, not the report contents or exported document.</p></>:action.kind==="delete"?<p>Delete <strong>{reportName(action.report)}</strong> from this browser? This cannot be undone. Project tasks and previously exported files will not be affected.</p>:<div className={styles.historyActions}><button type="button" onClick={()=>exportFile("pdf")}><Printer size={15}/> Print / Save PDF</button><button type="button" onClick={()=>exportFile("word")}><Download size={15}/> Word</button><button type="button" onClick={()=>exportFile("excel")}><Download size={15}/> Excel</button></div>}
+    {action.kind==="rename"?<><label>Report name *<input required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label><p className={styles.foot}>This changes the name in History only, not the report contents or exported document.</p></>:action.kind==="delete"?<p>Delete <strong>{reportName(action.report)}</strong> from this browser? This cannot be undone. Project tasks and previously exported files will not be affected.</p>:<div className={styles.historyActions}><button type="button" onClick={()=>exportFile("pdf")}><Printer size={15}/> Print / Save PDF</button><button type="button" onClick={()=>exportFile("word")}><Download size={15}/> Word</button><button type="button" onClick={()=>exportFile("excel")}><Download size={15}/> Excel</button></div>}
     {actionError&&<p role="alert" className={styles.error}>{actionError}</p>}
     <div className={styles.actions}><button type="button" onClick={()=>setAction(null)}>Cancel</button>{action.kind!=="export"&&<button type="submit" className={action.kind==="delete"?styles.dangerButton:styles.primary}>{action.kind==="rename"?"Save name":"Delete report"}</button>}</div>
    </form>

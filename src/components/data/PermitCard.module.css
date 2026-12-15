@@ -106,7 +106,6 @@
 }
 .ghost.ghost:hover, .ghostLink.ghostLink:hover { background: var(--surface-muted); }
 .primaryBtn.primaryBtn { background: var(--brand-action); border-color: var(--brand-action); color: #fff; }
-.primaryBtn.primaryBtn:hover { background: #ed3c82; }
 
 @media (max-width: 640px) {
   .modalGrid { grid-template-columns: 1fr; gap: 18px; }

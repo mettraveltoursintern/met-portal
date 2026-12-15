@@ -22,7 +22,7 @@
   min-height: var(--control-h);
   padding: 0 var(--control-pad-x);
   background-color: var(--bg);
-  border: 1px solid var(--border-control);
+  border: 1px solid var(--control-boundary);
   border-radius: var(--control-radius);
   transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, background-color var(--motion-fast) ease;
 }
@@ -44,9 +44,9 @@
 }
 
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select, textarea):focus {
-  outline: none;
-  border-color: var(--brand);
-  box-shadow: var(--control-ring);
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+  border-color: var(--brand-strong);
 }
 
 :where(input, select, textarea)[aria-invalid="true"] {
@@ -138,7 +138,7 @@
   margin: 0;
   padding: 0;
   background-color: var(--bg);
-  border: 1.5px solid var(--border-control);
+  border: 1.5px solid var(--control-boundary);
   cursor: pointer;
   transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
@@ -156,9 +156,9 @@
 }
 
 :where(input[type="checkbox"], input[type="radio"]):focus-visible {
-  outline: none;
-  border-color: var(--brand);
-  box-shadow: var(--control-ring);
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+  border-color: var(--brand-strong);
 }
 
 :where(input[type="checkbox"]:checked, input[type="checkbox"]:indeterminate) {
@@ -225,7 +225,7 @@
   font-weight: 600;
   color: var(--text);
   background: var(--bg);
-  border: 1px solid var(--border-control);
+  border: 1px solid var(--control-boundary);
   border-radius: var(--control-radius);
   cursor: pointer;
 }
@@ -260,3 +260,35 @@ button[role="combobox"], [role="listbox"], [role="listbox"] * {
   font-family: var(--font-field) !important;
 }
 label small, label span { font-family: var(--font-field) !important; }
+
+/* ---- Details every field shares ------------------------------------- */
+::selection { background: rgba(237, 60, 130, 0.22); color: inherit; }
+:where(input, textarea) { caret-color: var(--brand); }
+
+/* The browser's autofill colours would otherwise tint a field yellow or blue. */
+:where(input, textarea, select):-webkit-autofill,
+:where(input, textarea, select):-webkit-autofill:hover,
+:where(input, textarea, select):-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  box-shadow: 0 0 0 1000px var(--bg) inset;
+  transition: background-color 600000s ease-in-out 0s;
+}
+
+/* Number fields: no spinner arrows, so every field looks the same; the arrow keys still step. */
+:where(input[type="number"]) { -moz-appearance: textfield; appearance: textfield; font-variant-numeric: lining-nums tabular-nums; }
+:where(input[type="number"])::-webkit-outer-spin-button,
+:where(input[type="number"])::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Amount and percentage fields carry their unit inside the field. */
+input[data-adorn="php"] {
+  padding-left: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='40'%3E%3Ctext x='11' y='25' font-size='14' fill='%2387909f' font-family='sans-serif'%3E%E2%82%B1%3C/text%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left center;
+}
+input[data-adorn="percent"] {
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='40'%3E%3Ctext x='8' y='25' font-size='14' fill='%2387909f' font-family='sans-serif'%3E%25%3C/text%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right center;
+}

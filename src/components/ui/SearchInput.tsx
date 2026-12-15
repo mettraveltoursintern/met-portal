@@ -1,4 +1,5 @@
-import { Search } from "lucide-react";
+"use client";
+import { Search, X } from "lucide-react";
 import styles from "./SearchInput.module.css";
 
 interface SearchInputProps {
@@ -9,14 +10,13 @@ interface SearchInputProps {
 }
 
 /**
- * Pill-shaped search field shared by directory/table toolbars. Visual
- * language only (rounded-full, icon, bordered) — each page still owns
- * its own filtering logic.
+ * The search field shared by directory and table toolbars. Each page still owns
+ * its own filtering logic; this is the field, its icon and a button to clear it.
  */
 export function SearchInput({ value, onChange, placeholder, className = "" }: SearchInputProps) {
   return (
     <div className={`${styles.search} ${className}`}>
-      <Search size={15} aria-hidden="true" />
+      <Search size={16} aria-hidden="true" />
       <input
         type="text"
         className={styles.field}
@@ -24,6 +24,11 @@ export function SearchInput({ value, onChange, placeholder, className = "" }: Se
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
+      {value && (
+        <button type="button" className={styles.clear} aria-label="Clear search" onClick={() => onChange("")}>
+          <X size={14} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

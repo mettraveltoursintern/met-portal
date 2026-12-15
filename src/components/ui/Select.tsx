@@ -1,12 +1,16 @@
 "use client";
 import { Children, Fragment, isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import styles from "./Select.module.css";
 import { useDismissable } from "@/lib/popups";
 import { useExitAnimation } from "@/lib/motion";
+import { selectPlaceholder } from "@/lib/placeholders";
 
 interface Opt { value: string; label: string; disabled: boolean }
+
+/** A dropdown with more options than this offers a search box. */
+const SEARCH_FROM = 12;
 
 function text(node: ReactNode): string {
   if (node === null || node === undefined || typeof node === "boolean") return "";
@@ -65,7 +69,23 @@ export function Select({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [pos, setPos] = useState<{ left: number; top: number; width: number; up: boolean } | null>(null);
+  const [query, setQuery] = useState("");
+  /* Long lists get a search box; short ones stay as quick to use as before. */
+  const searchable = options.length > SEARCH_FROM;
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
+  }, [options, query]);
   const trigger = useRef<HTMLButtonElement>(null);
+  /* The words of the field label, to name the field in a bare "Select…". */
+  const [fieldLabel, setFieldLabel] = useState("");
+  useEffect(() => {
+    const box = trigger.current?.closest("label");
+    if (!box) return;
+    const copy = box.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll("button, select, small, svg, ul, p").forEach((n) => n.remove());
+    setFieldLabel(copy.textContent?.trim() ?? "");
+  }, []);
   const menu = useRef<HTMLUListElement>(null);
   const listId = useId();
 
@@ -82,6 +102,7 @@ export function Select({
   function show() {
     if (disabled) return;
     const i = options.findIndex((o) => o.value === current);
+    setQuery("");
     setActive(i >= 0 ? i : 0);
     place();
     setOpen(true);
@@ -125,16 +146,18 @@ export function Select({
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); show(); }
       return;
     }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); }
+    /* In the search box, letters and spaces are typed; the other keys still steer the list. */
+    const typing = (e.target as HTMLElement).tagName === "INPUT";
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); trigger.current?.focus(); }
     else if (e.key === "Tab") setOpen(false);
-    else if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(options.length - 1, i + 1)); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(shown.length - 1, i + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(0, i - 1)); }
-    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
-    else if (e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const o = options[active]; if (o) pick(o); }
-    else if (e.key.length === 1) {
-      const i = options.findIndex((o, n) => n > active && o.label.toLowerCase().startsWith(e.key.toLowerCase()));
-      const j = i >= 0 ? i : options.findIndex((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
+    else if (e.key === "Home" && !typing) { e.preventDefault(); setActive(0); }
+    else if (e.key === "End" && !typing) { e.preventDefault(); setActive(shown.length - 1); }
+    else if (e.key === "Enter" || (e.key === " " && !typing)) { e.preventDefault(); const o = shown[active]; if (o) pick(o); }
+    else if (e.key.length === 1 && !typing) {
+      const i = shown.findIndex((o, n) => n > active && o.label.toLowerCase().startsWith(e.key.toLowerCase()));
+      const j = i >= 0 ? i : shown.findIndex((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
       if (j >= 0) setActive(j);
     }
   }
@@ -162,7 +185,7 @@ export function Select({
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKey}
       >
-        <span className={`${styles.value} ${placeholder ? styles.placeholder : ""}`}>{selected ? selected.label : current}</span>
+        <span className={`${styles.value} ${placeholder ? styles.placeholder : ""}`}>{selected ? (placeholder ? selectPlaceholder(selected.label, fieldLabel) : selected.label) : current}</span>
         <ChevronDown size={14} aria-hidden="true" className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} />
       </button>
       {/* Keeps native required-validation and form semantics. */}
@@ -177,8 +200,16 @@ export function Select({
           role="listbox"
           className={styles.menu}
           style={{ left: pos.left, width: pos.width, ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }) }}
+          onKeyDown={searchable ? onKey : undefined}
         >
-          {options.map((o, i) => (
+          {searchable && (
+            <li role="presentation" className={styles.searchRow}>
+              <input type="search" autoFocus autoComplete="off" aria-label="Search options" aria-controls={listId} placeholder="Search…" value={query}
+                onChange={(e) => { setQuery(e.target.value); setActive(0); }} />
+            </li>
+          )}
+          {searchable && shown.length === 0 && <li role="presentation" className={styles.noMatch}>No matches</li>}
+          {shown.map((o, i) => (
             <li
               key={o.value + i}
               role="option"
@@ -189,6 +220,7 @@ export function Select({
               onPointerEnter={() => setActive(i)}
               onClick={() => pick(o)}
             >
+              <span className={styles.itemText}>
               {(() => {
                 // "Name · detail · detail" → bold name over a quiet detail line.
                 const [head, ...rest] = o.label.split(" · ");
@@ -205,6 +237,8 @@ export function Select({
                   </>
                 );
               })()}
+              </span>
+              {o.value === current && <Check size={16} aria-hidden="true" className={styles.tick} />}
             </li>
           ))}
         </ul>,

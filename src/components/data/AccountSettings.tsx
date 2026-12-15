@@ -114,7 +114,7 @@ function ProfileDetails() {
         <Modal title="Edit profile" subtitle="Fictional demo details only. These do not change employee records or access permissions." size="sm" onClose={() => setDraft(null)}>
           <form className={styles.form} onSubmit={submit}>
             <label>Full name<input value={draft.name} maxLength={80} autoComplete="name" placeholder="Demo user" autoFocus onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
-            <label>Email address<input type="email" value={draft.email} maxLength={120} autoComplete="email" placeholder="you@metholiday.ph" onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
+            <label>Email address<input type="email" value={draft.email} maxLength={120} autoComplete="email" placeholder="Enter email address" onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
             <label>Department
               <Select value={draft.department} onChange={(e) => setDraft({ ...draft, department: e.target.value })}>
                 <option value="">Select department</option>

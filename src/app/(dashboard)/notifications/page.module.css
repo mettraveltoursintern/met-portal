@@ -4,7 +4,7 @@
 .intro p { margin: 0; }
 .page button { min-height: 0; cursor: pointer; }
 
-.intro .markAll { display: inline-flex; align-items: center; gap: 6px; height: var(--control-h); padding: 0 14px; border: 0; border-radius: var(--control-radius); background: var(--brand-soft); color: var(--brand); font: inherit; font-size: 13px; font-weight: 600; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
+.intro .markAll { display: inline-flex; align-items: center; gap: 6px; height: var(--control-h); padding: 0 14px; border: 0; border-radius: var(--control-radius); background: var(--brand-soft); color: var(--brand-strong); font: inherit; font-size: 13px; font-weight: 600; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
 .intro .markAll:hover:not(:disabled) { background: var(--brand-action); color: var(--brand-contrast); }
 .intro .markAll:disabled { background: var(--surface-muted); color: var(--text-muted); cursor: default; }
 
@@ -12,7 +12,7 @@
 .tabs { display: flex; gap: 4px; max-width: 100%; margin-right: auto; padding: 4px; overflow-x: auto; border-radius: var(--radius-lg); background: var(--surface-muted); }
 .tabs button { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--control-radius); background: none; color: var(--text-secondary); font: inherit; font-size: 12.5px; font-weight: 600; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
 .tabs button:hover { color: var(--text); }
-.tabs button[aria-pressed="true"] { background: var(--bg); color: var(--brand); box-shadow: 0 1px 4px rgba(17, 20, 28, 0.08); }
+.tabs button[aria-pressed="true"] { background: var(--bg); color: var(--brand-strong); box-shadow: 0 1px 4px rgba(17, 20, 28, 0.08); }
 .tabs span { font-size: 11px; opacity: 0.75; }
 .search { display: flex; flex: 1 1 200px; align-items: center; gap: 8px; max-width: 280px; height: 40px; padding: 0 12px; border-radius: var(--control-radius); background: var(--surface-muted); color: var(--text-muted); transition: box-shadow var(--motion-fast) ease; }
 .search:focus-within { box-shadow: var(--control-ring); }
