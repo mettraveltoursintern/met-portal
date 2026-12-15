@@ -5,7 +5,8 @@
 .today, .arrow { height: var(--control-h); border: 1px solid var(--border-control); border-radius: var(--control-radius); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
 .today { padding: 0 16px; }
 .arrow { width: var(--control-h); display: grid; place-items: center; padding: 0; }
-.today:hover, .arrow:hover { background: var(--surface-muted); }
+.today, .arrow { transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
+.today:hover, .arrow:hover { border-color: var(--brand-action); background: var(--brand-soft); color: var(--brand-action); }
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .weekday { padding: 6px 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }

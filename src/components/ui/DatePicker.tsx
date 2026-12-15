@@ -6,9 +6,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import "./DatePicker.css";
 
 type Role = "start" | "end";
+type View = "days" | "months" | "years";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+/* Years are shown twelve at a time. */
+const pageOf = (year: number) => year - (year % 12);
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -23,7 +26,7 @@ const addDays = (v: string, n: number) => {
 };
 
 const dateInput = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement && t.type === "date" && !t.disabled && !t.readOnly ? t : null;
+  t instanceof HTMLInputElement && (t.type === "date" || t.type === "month") && !t.disabled && !t.readOnly ? t : null;
 
 /** The other end of a range: the closest field carrying the opposite data-range. */
 function partnerOf(input: HTMLInputElement) {
@@ -58,13 +61,16 @@ export function DatePicker() {
   const [month, setMonth] = useState("");
   const [hover, setHover] = useState("");
   const [focusDay, setFocusDay] = useState("");
+  const [view, setView] = useState<View>("days");
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const panel = useRef<HTMLDivElement>(null);
   const keyboard = useRef(false);
 
   const show = useCallback((input: HTMLInputElement, byKeyboard = false) => {
     const pair = partnerOf(input);
-    const base = input.value || pair?.value || iso(new Date());
+    const monthly = input.type === "month";
+    const base = input.value ? (monthly ? `${input.value}-01` : input.value) : pair?.value || iso(new Date());
+    setView(monthly ? "months" : "days");
     keyboard.current = byKeyboard;
     setField(input);
     setPartner(pair);
@@ -133,7 +139,10 @@ export function DatePicker() {
     const typed = () => {
       setOwn(field.value);
       setOther(partner?.value ?? "");
-      if (field.value) setMonth(field.value.slice(0, 7));
+      if (field.value) {
+        setMonth(field.value.slice(0, 7));
+        setFocusDay(field.value.length === 7 ? `${field.value}-01` : field.value);
+      }
     };
     const gone = new MutationObserver(() => { if (!field.isConnected) close(); });
     gone.observe(document.body, { childList: true, subtree: true });
@@ -169,11 +178,11 @@ export function DatePicker() {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [field, month]);
+  }, [field, month, view]);
 
   useEffect(() => {
-    if (field && keyboard.current) panel.current?.querySelector<HTMLElement>(`[data-day="${focusDay}"]`)?.focus();
-  }, [field, focusDay, month]);
+    if (field && keyboard.current) panel.current?.querySelector<HTMLElement>("[data-cursor]")?.focus({ preventScroll: true });
+  }, [field, focusDay, month, view]);
 
   if (!field) return null;
 
@@ -185,8 +194,10 @@ export function DatePicker() {
   const from = preview && role === "start" ? hover : start;
   const to = preview && role === "end" ? hover : end;
 
-  const disabled = (day: string) =>
-    Boolean((field.min && day < field.min && role !== "start") || (field.max && day > field.max));
+  const monthly = field.type === "month";
+  /* Works for a day, a month or a year: each is compared with the same length of the limit. */
+  const disabled = (key: string) =>
+    Boolean((field.min && key < field.min.slice(0, key.length) && role !== "start") || (field.max && key > field.max.slice(0, key.length)));
 
   const pick = (day: string) => {
     if (!role || !partner) {
@@ -212,45 +223,70 @@ export function DatePicker() {
     setFocusDay(day);
   };
 
-  const shiftMonth = (n: number) => {
-    const d = parse(`${month}-01`);
-    d.setMonth(d.getMonth() + n);
-    setMonth(iso(d).slice(0, 7));
-    setFocusDay(iso(d));
-  };
-
-  const onGridKey = (e: KeyboardEvent) => {
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    keyboard.current = true;
-    const day = addDays(focusDay, step);
-    setFocusDay(day);
-    setMonth(day.slice(0, 7));
-  };
-
   const [year, mm] = month.split("-").map(Number);
   const offset = new Date(year, mm - 1, 1).getDay();
   const count = new Date(year, mm, 0).getDate();
   const today = iso(new Date());
   const tabDay = focusDay.startsWith(month) ? focusDay : `${month}-01`;
-  const years = Array.from({ length: 121 }, (_, i) => new Date().getFullYear() - 80 + i);
+  const page = pageOf(year);
+
+  const goTo = (y: number, m: number) => {
+    const d = new Date(y, m - 1, 1);
+    setMonth(iso(d).slice(0, 7));
+    setFocusDay(iso(d));
+  };
+
+  const step = (n: number) => goTo(view === "years" ? year + n * 12 : view === "months" ? year + n : year, view === "days" ? mm + n : mm);
+
+  const openView = (next: View) => {
+    /* The clicked control goes away, so focus moves into the new grid. */
+    keyboard.current = true;
+    setView(next);
+  };
+
+  const pickMonth = (m: number) => {
+    if (!monthly) {
+      goTo(year, m);
+      openView("days");
+      return;
+    }
+    setValue(field, `${year}-${pad(m)}`);
+    close(true);
+  };
+
+  const onGridKey = (e: KeyboardEvent) => {
+    const columns = view === "days" ? 7 : 3;
+    const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    keyboard.current = true;
+    if (view === "days") {
+      const day = addDays(focusDay, move);
+      setFocusDay(day);
+      setMonth(day.slice(0, 7));
+    } else if (view === "months") goTo(year, mm + move);
+    else goTo(year + move, mm);
+  };
+
+  const unit = view === "days" ? "month" : view === "months" ? "year" : "12 years";
+  const chosen = value.slice(0, 7);
 
   return createPortal(
-    <div ref={panel} className="metdp" role="dialog" aria-label="Choose date" data-datepicker="" style={pos}
+    <div ref={panel} className="metdp" role="dialog" aria-label={monthly ? "Choose month" : "Choose date"} data-datepicker="" style={pos}
       onClick={(e) => e.stopPropagation()}>
       <div className="metdp-head">
-        <button type="button" className="metdp-nav" aria-label="Previous month" onClick={() => shiftMonth(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
-        <select aria-label="Month" value={mm} onChange={(e) => setMonth(`${year}-${pad(Number(e.target.value))}`)}>
-          {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-        </select>
-        <select aria-label="Year" value={year} onChange={(e) => setMonth(`${e.target.value}-${pad(mm)}`)}>
-          {(years.includes(year) ? years : [year, ...years]).map((y) => <option key={y} value={y}>{y}</option>)}
-        </select>
-        <button type="button" className="metdp-nav" aria-label="Next month" onClick={() => shiftMonth(1)}><ChevronRight size={16} aria-hidden="true" /></button>
+        <button type="button" className="metdp-nav" aria-label={`Previous ${unit}`} onClick={() => step(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+        <div className="metdp-title" aria-live="polite">
+          {view === "days" && <button type="button" aria-label={`Choose month, ${MONTHS[mm - 1]}`} onClick={() => openView("months")}>{MONTHS[mm - 1]}</button>}
+          {view !== "years" && <button type="button" aria-label={`Choose year, ${year}`} onClick={() => openView("years")}>{year}</button>}
+          {view === "years" && <strong>{page}–{page + 11}</strong>}
+        </div>
+        <button type="button" className="metdp-nav" aria-label={`Next ${unit}`} onClick={() => step(1)}><ChevronRight size={16} aria-hidden="true" /></button>
       </div>
       {role && <p className="metdp-step">Select {role} date</p>}
-      <div className="metdp-grid" onKeyDown={onGridKey} onMouseLeave={() => setHover("")}>
+      <div key={view} className="metdp-body" onKeyDown={onGridKey}>
+        {view === "days" ? (
+          <div className="metdp-grid" onMouseLeave={() => setHover("")}>
         {WEEKDAYS.map((d) => <span key={d} className="metdp-weekday">{d}</span>)}
         {Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}
         {Array.from({ length: count }, (_, i) => {
@@ -265,7 +301,7 @@ export function DatePicker() {
           const ghost = preview && (role === "end" ? isEnd : isStart);
           return (
             <span key={day} className={cell}>
-              <button type="button" data-day={day} disabled={disabled(day)} tabIndex={day === tabDay ? 0 : -1}
+              <button type="button" data-day={day} data-cursor={day === tabDay ? "" : undefined} disabled={disabled(day)} tabIndex={day === tabDay ? 0 : -1}
                 className={["metdp-day", (isStart || isEnd) && (ghost ? "ghost" : "selected"), day === today && "today"].filter(Boolean).join(" ")}
                 aria-pressed={isStart || isEnd}
                 aria-label={`${parse(day).toLocaleDateString("en-PH", { dateStyle: "long" })}${isStart && role ? ", start date" : isEnd ? ", end date" : ""}`}
@@ -278,9 +314,38 @@ export function DatePicker() {
           );
         })}
       </div>
+        ) : (
+          <div className="metdp-options">
+            {(view === "months" ? MONTHS : Array.from({ length: 12 }, (_, i) => String(page + i))).map((name, i) => {
+              const key = view === "months" ? `${year}-${pad(i + 1)}` : name;
+              const current = view === "months" ? i + 1 === mm : Number(name) === year;
+              const selected = monthly ? chosen.startsWith(key) : current;
+              return (
+                <button key={key} type="button" data-cursor={current ? "" : undefined} tabIndex={current ? 0 : -1} disabled={disabled(key)}
+                  className={["metdp-option", selected && "selected", today.startsWith(key) && "today"].filter(Boolean).join(" ")}
+                  aria-pressed={selected} aria-label={view === "months" ? `${name} ${year}` : name}
+                  onClick={() => {
+                    if (view === "months") pickMonth(i + 1);
+                    else {
+                      goTo(Number(name), mm);
+                      openView("months");
+                    }
+                  }}>
+                  {view === "months" ? name.slice(0, 3) : name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
       <div className="metdp-foot">
         {field.required ? <span /> : <button type="button" onClick={() => { setValue(field, ""); close(true); }}>Clear</button>}
-        <button type="button" disabled={disabled(today)} onClick={() => pick(today)}>Today</button>
+        <button type="button" disabled={disabled(monthly ? today.slice(0, 7) : today)}
+          onClick={() => {
+            if (!monthly) return pick(today);
+            setValue(field, today.slice(0, 7));
+            close(true);
+          }}>{monthly ? "This month" : "Today"}</button>
       </div>
     </div>,
     field.closest<HTMLElement>("[role=dialog]") ?? document.body,
