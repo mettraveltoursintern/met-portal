@@ -41,7 +41,7 @@
 
 .metdp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -12px; padding: 0 12px 10px; border-bottom: 1px solid var(--border); }
 .metdp.metdp .metdp-nav { flex: none; width: 34px; height: 34px; border-color: var(--control-boundary); background: var(--bg); color: var(--text-secondary); }
-.metdp.metdp .metdp-nav:hover:not(:disabled) { border-color: var(--brand-action); background: var(--brand-soft); color: var(--brand-strong); }
+.metdp.metdp .metdp-nav:hover:not(:disabled) { background: var(--brand-soft); }
 .metdp-title { display: flex; justify-content: center; gap: 2px; min-width: 0; font-size: 14px; }
 .metdp.metdp .metdp-title button { height: 34px; padding: 0 7px; font-size: 14px; font-weight: 700; }
 .metdp-title strong { line-height: 34px; }
