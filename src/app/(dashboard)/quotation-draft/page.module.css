@@ -40,7 +40,7 @@
 
 .serviceGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .serviceGrid button{min-height:48px;text-align:left}
-.serviceGrid button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand-strong);color:var(--brand-strong)}
+.serviceGrid button[aria-pressed=true]{background:rgba(237, 60, 130, 0.1);border-color:#ed3c82;color:#ed3c82}
 .identity{display:grid;gap:5px;padding:12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-muted);font-size:13px;overflow-wrap:anywhere}
 .identity small{color:var(--text-secondary)}
 .paper :global(.quote-columns){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}

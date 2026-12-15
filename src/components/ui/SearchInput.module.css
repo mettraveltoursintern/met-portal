@@ -6,15 +6,16 @@
   gap: 8px;
   height: var(--control-h);
   padding: 0 14px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--control-radius);
   color: var(--text-muted);
-  background: var(--field-bg);
-  transition: background-color var(--motion-fast) ease;
+  background: var(--surface-muted);
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
 
-.search:hover { background: var(--field-hover); }
-.search:has(.field:focus) { background: var(--field-focus); }
+.search:focus-within {
+  border-color: var(--brand);
+}
 
 .search .field {
   flex: 1;
@@ -33,4 +34,4 @@
 .search .field:focus { box-shadow: none; }
 
 .search .clear { flex: none; display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
-.search .clear:hover { background: var(--brand-soft); color: var(--brand-strong); }
+.search .clear:hover { background: var(--brand-soft); color: var(--brand); }

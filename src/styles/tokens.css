@@ -10,14 +10,14 @@
 
   /* Brand */
   --brand: #ed3c82;
-  --brand-action: #c32b68;
+  /* Exact MET pink everywhere a primary/active/selected fill is drawn. */
+  --brand-action: var(--brand);
   --brand-soft: rgba(237, 60, 130, 0.1);
   --brand-contrast: #ffffff;
 
   /* Official secondary palette (MET Brand Guidelines 2025) */
   --brand-aqua-teal: #0dbab4;
   --brand-teal-contrast: #142a2a;
-  --brand-teal-strong: #076c6c;
   --brand-ice-aqua: #e7fffe;
   --brand-mint-green: #c6fce8;
   --brand-blush-pink: #faaab5;
@@ -70,16 +70,12 @@
 
   /* Form controls */
   --control-h: 40px;
-  --field-bg: var(--surface-container);
-  --field-hover: var(--brand-ice-aqua);
-  --field-active: var(--brand-soft);
-  --field-focus: var(--field-active);
   /* Darker brand pink: readable on the light pink hover fill. */
   --brand-strong: #a21e54;
-  /* MET pink shades for filled controls with white labels. */
-  --brand-hover: #b6245f;
-  --brand-active: #a51f55;
-  --control-boundary: #818896;
+  /* Subtle tints of the one official pink, not separate shades, for filled-control feedback. */
+  --brand-hover: color-mix(in srgb, var(--brand) 90%, black);
+  --brand-active: color-mix(in srgb, var(--brand) 80%, black);
+  --control-boundary: var(--border-control);
   --control-pad-x: 10px;
   --control-radius: var(--radius-md);
   --check-size: 18px;

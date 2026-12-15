@@ -98,7 +98,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--brand-strong);
+  color: var(--brand);
 }
 
 .title {
@@ -127,7 +127,7 @@
   height: 42px;
   margin-top: 8px;
   border-radius: var(--control-radius);
-  background: var(--brand-action);
+  background: var(--brand);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
