@@ -43,7 +43,6 @@
 .chips li[data-tone="teal"]::before { background: var(--brand-aqua-teal); }
 .heroActions { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .hero .secondary { background: var(--bg); border-color: transparent; }
-.hero .secondary:hover { border-color: var(--border-control); }
 .hero .feedback { flex-basis: 100%; }
 
 /* ---- Sections --------------------------------------------------------- */

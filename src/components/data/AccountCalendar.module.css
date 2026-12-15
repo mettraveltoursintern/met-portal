@@ -6,12 +6,12 @@
 .today { padding: 0 16px; }
 .arrow { width: var(--control-h); display: grid; place-items: center; padding: 0; }
 .today, .arrow { transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
-.today:hover, .arrow:hover { border-color: var(--brand-strong); background: var(--brand-soft); color: var(--brand-strong); }
+.today:hover, .arrow:hover { background: var(--brand-soft); }
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .weekday { padding: 6px 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
 .day { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; min-height: 84px; padding: 6px; border: 1px solid transparent; border-radius: 14px; background: var(--surface-muted); color: var(--text); text-align: left; cursor: pointer; transition: border-color var(--motion-fast) ease; }
-.day:hover { border-color: var(--border-control); }
+.day:hover { background: var(--brand-soft); }
 .day[data-outside="true"] { background: none; color: var(--text-muted); }
 .day[aria-pressed="true"] { border-color: var(--brand); }
 .number { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 12.5px; font-weight: 600; }

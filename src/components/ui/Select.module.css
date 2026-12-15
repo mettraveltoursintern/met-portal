@@ -23,7 +23,7 @@
   transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
 
-.trigger.trigger:hover:not(:disabled, :focus-visible, [aria-expanded="true"]) { border-color: var(--text-muted); }
+.trigger.trigger:hover:not(:disabled, :focus-visible, [aria-expanded="true"]) { background: var(--brand-soft); }
 .trigger.trigger[aria-expanded="true"] { border-color: var(--brand-strong); }
 .trigger.trigger:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
 .trigger.trigger[aria-invalid="true"] { border-color: var(--danger); box-shadow: var(--danger-ring); }
