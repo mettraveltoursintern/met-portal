@@ -297,3 +297,31 @@
     flex-direction: column;
   }
 }
+
+/* Form directory only: request names fill the row; actions stay at the right. */
+.directoryTable table th:first-child,
+.directoryTable table td:first-child {
+  width: auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.directoryTable table th:last-child,
+.directoryTable table td:last-child {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.directoryTable table tbody td {
+  vertical-align: middle;
+}
+
+.directoryTable table td:last-child button {
+  white-space: nowrap;
+}
+
+.directoryTable table tbody tr:last-child td {
+  border-bottom: 0;
+}
