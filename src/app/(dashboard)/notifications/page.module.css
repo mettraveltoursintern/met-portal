@@ -4,7 +4,7 @@
 .intro p { margin: 0; }
 .page button { min-height: 0; cursor: pointer; }
 
-.intro .markAll { display: inline-flex; align-items: center; gap: 6px; height: var(--control-h); padding: 0 14px; border: 0; border-radius: var(--control-radius); background: var(--brand-soft); color: var(--brand); font: inherit; font-size: 13px; font-weight: 600; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
+.intro .markAll { display: inline-flex; align-items: center; gap: 6px; height: var(--control-h); padding: 0 14px; border: 0; border-radius: var(--control-radius); background: var(--brand-soft); color: var(--brand-strong); font: inherit; font-size: 13px; font-weight: 600; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
 .intro .markAll:hover:not(:disabled) { background: var(--brand-action); color: var(--brand-contrast); }
 .intro .markAll:disabled { background: var(--surface-muted); color: var(--text-muted); cursor: default; }
 

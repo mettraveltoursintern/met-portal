@@ -162,7 +162,7 @@
 .list ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .list.list button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--control-radius); background: none; font: inherit; font-size: 13px; line-height: 1.35; text-align: left; color: var(--text-secondary); cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast); }
 .list.list button:hover { background: var(--surface-muted); color: var(--text); }
-.list.list button[aria-current] { border-color: var(--brand); background: var(--brand-soft); font-weight: 700; color: var(--brand-action); }
+.list.list button[aria-current] { border-color: var(--brand); background: var(--brand-soft); font-weight: 700; color: var(--brand-strong); }
 .list svg { flex: none; }
 
 @media (max-width: 650px) {

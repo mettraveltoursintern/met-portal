@@ -9,7 +9,7 @@
 .actions span { color: var(--text-muted); opacity: 0.45; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
 .outline.outline, .solid.solid { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 46px; border: 1.5px solid var(--brand); border-radius: var(--control-radius); font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
-.outline.outline { background: var(--bg); color: var(--brand); }
+.outline.outline { background: var(--bg); color: var(--brand-strong); }
 .outline.outline:hover { background: var(--brand-soft); }
 .solid.solid { background: var(--brand); color: #fff; }
 
