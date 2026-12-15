@@ -64,14 +64,14 @@
 .metdp-cell.to { border-radius: 0 var(--control-radius) var(--control-radius) 0; }
 
 .metdp.metdp .metdp-day { width: 100%; max-width: 40px; aspect-ratio: 1.08; }
-.metdp.metdp .metdp-day.today { border-color: var(--brand-action); font-weight: 700; color: var(--brand-strong); }
+.metdp.metdp .metdp-day.today { font-weight: 700; color: var(--brand-action); }
 .metdp.metdp .metdp-day.selected { background: var(--brand-action); color: var(--brand-contrast); font-weight: 700; }
 .metdp.metdp :is(.metdp-option, .metdp-day).selected:hover:not(:disabled) { border-color: var(--brand-hover); background: var(--brand-hover); color: var(--brand-contrast); }
 .metdp.metdp :is(.metdp-option, .metdp-day).selected:active:not(:disabled) { border-color: var(--brand-active); background: var(--brand-active); }
-.metdp.metdp .metdp-day.ghost { border-color: var(--brand-action); background: var(--bg); color: var(--brand-strong); font-weight: 700; }
+.metdp.metdp .metdp-day.ghost { border-color: var(--brand-action); background: var(--bg); color: var(--brand-action); font-weight: 700; }
 
 .metdp-foot { display: flex; justify-content: space-between; margin: 8px -12px -4px; padding: 8px 12px 0; border-top: 1px solid var(--border); }
-.metdp.metdp .metdp-foot button { height: 30px; padding: 0 10px; font-weight: 600; color: var(--brand-strong); }
+.metdp.metdp .metdp-foot button { height: 30px; padding: 0 10px; font-weight: 600; color: var(--brand-action); }
 
 /* Date fields: the calendar icon sits inside the field like every other field icon. */
 input[data-datefield] {

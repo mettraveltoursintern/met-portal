@@ -54,7 +54,7 @@
   place-items: center;
   border-radius: var(--radius-md);
   background: var(--brand-soft);
-  color: var(--brand-strong);
+  color: var(--brand-action);
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -174,7 +174,7 @@
 }
 
 .details dd a {
-  color: var(--brand-strong);
+  color: var(--brand-action);
   text-decoration: none;
   border-bottom: 1px solid var(--brand);
 }
@@ -199,7 +199,7 @@
 }
 
 .status.active {
-  color: var(--brand-strong);
+  color: var(--brand-action);
 }
 
 .status.active::before {
