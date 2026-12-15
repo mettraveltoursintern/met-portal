@@ -52,7 +52,7 @@
 .table tbody tr:hover { background: var(--surface-muted); }
 .table th:first-child, .table td:first-child { min-width: 0; width: auto; }
 .nameBtn.nameBtn { font-weight: 700; color: var(--text) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nameBtn.nameBtn:hover { color: var(--brand-action) !important; }
+.nameBtn.nameBtn:hover { color: var(--brand-strong) !important; }
 .actionsCol { text-align: right !important; }
 .rowEdit.rowEdit { height: 32px; padding: 0 14px; border: 1px solid var(--border-control); border-radius: var(--control-radius); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
 .rowEdit.rowEdit:hover { background: var(--surface-muted); }

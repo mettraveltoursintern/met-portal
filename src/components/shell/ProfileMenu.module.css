@@ -30,6 +30,8 @@
 :global(:root[data-theme="dark"]) .signOut, :global(:root[data-theme="dark"]) .signOut svg { color: #ff8f8f; }
 .signOut { min-height: 44px; padding: 0 12px; border-radius: var(--control-radius); background: var(--danger-soft); }
 .signOut:hover, .signOut:focus-visible { background: rgba(242, 109, 109, 0.24); }
+.signOut:hover, .signOut:hover svg, .signOut:focus-visible, .signOut:focus-visible svg { color: var(--status-red-fg); }
+:global(:root[data-theme="dark"]) .signOut:hover, :global(:root[data-theme="dark"]) .signOut:hover svg { color: var(--status-red-fg); }
 
 @media (max-width: 650px) {
   .item[role="menuitemcheckbox"] { min-height: 48px; }

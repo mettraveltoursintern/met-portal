@@ -1,0 +1,21 @@
+/* One set of hover states for buttons, whichever module draws them. Matched on the
+   module class name, so text and icons never end up light on a light background. */
+/* Filled buttons: the official pink at rest, one step darker on hover. A general button
+   rule inside popups and tables must never turn a primary button white. */
+html body :is(button, a):is([class*="__primary"], [class*="__btnPrimary"], [class*="__solid"]):not(:disabled) {
+  border-color: var(--brand-action);
+  background: var(--brand-action);
+  color: var(--brand-contrast);
+}
+html body :is(button, a):is([class*="__primary"], [class*="__btnPrimary"], [class*="__solid"]):hover:not(:disabled) {
+  border-color: var(--brand-hover) !important;
+  background: var(--brand-hover) !important;
+  color: var(--brand-contrast) !important;
+}
+html body :is(button, a):is([class*="__secondary"], [class*="__ghost"], [class*="__outline"], [class$="__btn"]):hover:not(:disabled) {
+  border-color: var(--brand-action) !important;
+  background: var(--brand-soft) !important;
+  color: var(--brand-strong) !important;
+}
+:is(button, a):is([class*="__primary"], [class*="__secondary"], [class*="__ghost"]) > svg { width: 16px; height: 16px; flex: none; }
+:is(button, a):is([class*="__primary"], [class*="__secondary"]):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

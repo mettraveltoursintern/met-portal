@@ -338,8 +338,8 @@
 }
 
 .label {
-  color: var(--text);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -354,7 +354,7 @@
 }
 
 .inlineLink:hover {
-  color: #ed3c82;
+  color: var(--brand-strong);
   text-decoration: underline;
 }
 
@@ -407,7 +407,7 @@
 }
 
 .toggleBtn:hover {
-  color: #ed3c82;
+  color: var(--brand-strong);
   background: rgba(237, 60, 130, 0.1);
 }
 

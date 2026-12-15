@@ -42,7 +42,7 @@
 
 .imports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;align-items:end}
 .lines td .deleteItem{padding:7px;min-width:32px;color:var(--text-secondary);border-color:transparent}
-.lines td .deleteItem:hover{color:var(--brand-action);background:var(--surface-muted)}
+.lines td .deleteItem:hover{color:var(--brand-strong);background:var(--surface-muted)}
 @media(max-width:650px){.imports{grid-template-columns:1fr}}
 
 .libraryGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
@@ -96,7 +96,7 @@
 .compactTable td small{display:block;font-size:11px;color:var(--text-secondary);line-height:1.4;margin-top:4px}
 .itemName{display:flex;align-items:center;gap:5px;min-width:0}.itemName label{flex:1;min-width:0}
 .compactTable .iconButton{width:28px;min-width:28px;height:30px;padding:4px;border:0;color:var(--text-secondary);background:transparent}
-.compactTable .iconButton:hover{color:var(--brand-action);background:var(--surface-muted)}
+.compactTable .iconButton:hover{color:var(--brand-strong);background:var(--surface-muted)}
 .compactTable .sellingCell{font-weight:600;font-variant-numeric:tabular-nums;padding-top:30px}
 .compactTable td .fieldError,.compactTable td .advisory{color:var(--danger);white-space:normal}
 .expandedRow td{background:var(--surface-muted);padding:14px 18px}
