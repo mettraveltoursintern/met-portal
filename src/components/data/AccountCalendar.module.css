@@ -6,7 +6,7 @@
 .today { padding: 0 16px; }
 .arrow { width: var(--control-h); display: grid; place-items: center; padding: 0; }
 .today, .arrow { transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
-.today:hover, .arrow:hover { border-color: var(--brand-action); background: var(--brand-soft); color: var(--brand-action); }
+.today:hover, .arrow:hover { border-color: var(--brand-strong); background: var(--brand-soft); color: var(--brand-strong); }
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .weekday { padding: 6px 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
@@ -15,7 +15,7 @@
 .day[data-outside="true"] { background: none; color: var(--text-muted); }
 .day[aria-pressed="true"] { border-color: var(--brand); }
 .number { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 12.5px; font-weight: 600; }
-.day[data-today="true"] .number { background: var(--brand); color: #fff; }
+.day[data-today="true"] .number { background: var(--brand-action); color: var(--brand-contrast); }
 .chip { overflow: hidden; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--tone) 20%, var(--bg)); font-size: 11px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
 .more { padding-left: 7px; font-size: 11px; color: var(--text-secondary); }
 .dots { display: none; }
@@ -46,7 +46,7 @@
 .views button + button { margin-left: -1px; }
 .views button:first-child { border-radius: var(--control-radius) 0 0 var(--control-radius); }
 .views button:last-child { border-radius: 0 var(--control-radius) var(--control-radius) 0; }
-.views button[aria-pressed="true"] { position: relative; border-color: var(--brand); background: var(--brand); color: #fff; }
+.views button[aria-pressed="true"] { position: relative; border-color: var(--brand); background: var(--brand-action); color: var(--brand-contrast); }
 
 /* Week and day: a time grid. */
 .scroller { overflow-x: auto; }

@@ -25,7 +25,7 @@ function ActionDialog({pending,onClose,onConfirm}:{pending:Pending;onClose:()=>v
  const inspection=["Return","Verified return"].includes(pending.action);
  function submit(e:FormEvent){e.preventDefault();if(!confirmed)return;const err=onConfirm(reason,condition);if(err)setError(err);else onClose();}
  return <Modal title={describe[pending.action]} onClose={onClose} size="md"><form className={styles.stack} onSubmit={submit}>
- {inspection&&<><p>Confirm that the physical equipment was received and inspected. A code scan or a changed holder alone does not establish a return.</p><label>Condition at return<select required value={condition} onChange={e=>setCondition(e.target.value)}><option value="">Select observed condition</option>{CONDITIONS.map(c=><option key={c}>{c}</option>)}</select></label></>}
+ {inspection&&<><p>Confirm that the physical equipment was received and inspected. A code scan or a changed holder alone does not establish a return.</p><label>Condition at return *<select required value={condition} onChange={e=>setCondition(e.target.value)}><option value="">Select observed condition</option>{CONDITIONS.map(c=><option key={c}>{c}</option>)}</select></label></>}
  {pending.action==="Resolved condition"&&<p>Record the authorized resolution of the damage or repair concern. This does not approve a deduction, write-off or payment.</p>}
  {pending.action==="Cleared"&&<p>This records inventory clearance only. It does not terminate employment, revoke accounts or approve final pay.</p>}
  {pending.action==="Reported missing"&&<p>The equipment stays assigned and blocks clearance until recovered and verified.</p>}

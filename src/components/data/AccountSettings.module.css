@@ -15,8 +15,8 @@
 .link { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--control-radius); font-size: 14px; font-weight: 500; color: var(--text-secondary); transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
 .link:hover { background: var(--bg); color: var(--text); }
 .link[aria-current="page"] { background: var(--bg); color: var(--text); font-weight: 700; }
-.link[aria-current="page"] svg { color: var(--brand); }
-.signOut:hover, .signOut:focus-visible { background: #f26d6d; color: #fff; }
+.link[aria-current="page"] svg { color: var(--brand-strong); }
+.signOut:hover, .signOut:focus-visible { background: var(--status-red-bg); color: var(--status-red-fg); }
 /* The extra space below keeps the temporary font switch off these actions. */
 .bottom { padding: 10px 0 52px; border-top: 1px solid var(--border-strong); }
 
@@ -79,7 +79,7 @@ label.row { cursor: pointer; }
 .formActions { margin-top: 4px; }
 .actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .primary, .secondary { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control-h); padding: 0 16px; border: 1px solid var(--border-control); border-radius: var(--control-radius); background: var(--bg); font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
-.primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+.primary { border-color: var(--brand-strong); background: var(--brand); color: #fff; }
 .secondary:hover:not(:disabled) { background: var(--surface-muted); }
 .secondary:disabled { opacity: 0.55; cursor: not-allowed; }
 .feedback { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; color: var(--danger); }
@@ -107,7 +107,7 @@ label.row { cursor: pointer; }
 .faq summary { padding: 13px 2px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .faq p { margin: 0 0 14px; padding: 0 2px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
 .contact { display: grid; gap: 10px; padding-top: 6px; font-size: 14px; }
-.contact a { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--brand); overflow-wrap: anywhere; }
+.contact a { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--brand-strong); overflow-wrap: anywhere; }
 
 /* ---- Below 1100px: the sidebar is a drawer and the page centres -------- */
 .scrim, .brand .iconButton { display: none; }

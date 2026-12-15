@@ -13,7 +13,6 @@
 .page button,.button{border:1px solid var(--border-control);background:var(--bg);border-radius:var(--control-radius);min-height:var(--control-h);padding:0 14px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.4;width:fit-content}
 .page button:hover,.button:hover{background:var(--surface-muted)}
 .page .primary{background:var(--brand-action);border-color:var(--brand-action);color:white}
-.page .primary:hover{background:#ed3c82}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .formStack{display:grid;gap:16px;min-width:0}
 .formActions{justify-content:flex-end !important;border-top:1px solid var(--border);padding-top:14px}

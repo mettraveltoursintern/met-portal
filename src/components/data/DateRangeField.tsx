@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import styles from "./OperationalDraft.module.css";
+import { DateInput } from "@/components/ui/DateInput";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad = (n: string | number) => String(n).padStart(2, "0");
@@ -57,8 +58,8 @@ export function DateRangeField({ label, required, value, onChange, className }: 
     <div className={`${styles.period} ${className || ""}`} role="group" aria-label={label}>
       <span>{label}{required ? " *" : ""}</span>
       <div>
-        <label>Start date<input type="date" data-range="start" required={needed} value={start} onChange={(e) => set(0, e.target.value)} /></label>
-        <label>End date<input type="date" data-range="end" required={needed} min={start || undefined} value={end} onChange={(e) => set(1, e.target.value)} /></label>
+        <label>Start date<DateInput data-range="start" required={needed} value={start} onChange={(e) => set(0, e.target.value)} /></label>
+        <label>End date<DateInput data-range="end" required={needed} min={start || undefined} value={end} onChange={(e) => set(1, e.target.value)} /></label>
       </div>
       {unread && <small className={styles.muted}>Currently “{value}”. Pick both dates to replace it.</small>}
     </div>

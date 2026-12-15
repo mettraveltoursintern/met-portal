@@ -43,7 +43,7 @@ function DemoLogin() {
               id="login-email"
               type="email"
               className={shared.input}
-              placeholder="you@metholiday.ph"
+              placeholder="Enter work email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
@@ -65,7 +65,7 @@ function DemoLogin() {
               id="login-password"
               type={showPassword ? "text" : "password"}
               className={`${shared.input} ${shared.inputWithToggle}`}
-              placeholder="••••••••••••"
+              placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"

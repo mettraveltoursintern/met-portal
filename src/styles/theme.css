@@ -15,9 +15,10 @@
     --border: #2a2d39;
     --border-strong: #383c4a;
     --border-control: #454a5a;
+    --control-boundary: #81899b;
     --text: #eef0f5;
     --text-secondary: #b4bac7;
-    --text-muted: #8a91a1;
+    --text-muted: #a1a9ba;
     --status-green-bg: #143524;  --status-green-fg: #86efac;
     --status-yellow-bg: #3a300f; --status-yellow-fg: #fde047;
     --status-red-bg: #3f1b1d;    --status-red-fg: #fca5a5;
@@ -26,6 +27,8 @@
   /* Document previews are paper, so they keep the light colours. */
   :root[data-theme="dark"] [data-paper] {
     color-scheme: light;
+    --brand-strong: #a21e54;
+    --control-boundary: #818896;
     --brand-soft: rgba(237, 60, 130, 0.1);
     --bg: #ffffff;
     --surface-muted: #f5f8fa;
@@ -34,7 +37,7 @@
     --border-strong: #d8dee3;
     --text: #1a1b25;
     --text-secondary: #596171;
-    --text-muted: #87909f;
+    --text-muted: #626d7c;
     color: var(--text);
   }
   :root[data-theme="dark"] select:not([multiple]) {

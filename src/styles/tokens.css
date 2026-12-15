@@ -10,12 +10,13 @@
 
   /* Brand */
   --brand: #ed3c82;
-  --brand-action: #ed3c82;
+  --brand-action: #c32b68;
   --brand-soft: rgba(237, 60, 130, 0.1);
   --brand-contrast: #ffffff;
 
   /* Official secondary palette (MET Brand Guidelines 2025) */
   --brand-aqua-teal: #0dbab4;
+  --brand-teal-contrast: #142a2a;
   --brand-ice-aqua: #e7fffe;
   --brand-mint-green: #c6fce8;
   --brand-blush-pink: #faaab5;
@@ -33,7 +34,7 @@
   /* Text */
   --text: #1a1b25;
   --text-secondary: #596171;
-  --text-muted: #87909f;
+  --text-muted: #626d7c;
 
   /* Status */
   --success-soft: #c6fce8;
@@ -70,8 +71,10 @@
   --control-h: 40px;
   /* Darker brand pink: readable on the light pink hover fill. */
   --brand-strong: #a21e54;
-  /* Official pink darkened one step, so white labels stay readable when a pink button is hovered. */
-  --brand-hover: #d62f72;
+  /* MET pink shades for filled controls with white labels. */
+  --brand-hover: #b6245f;
+  --brand-active: #a51f55;
+  --control-boundary: #818896;
   --control-pad-x: 10px;
   --control-radius: var(--radius-md);
   --check-size: 18px;

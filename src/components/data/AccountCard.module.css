@@ -54,7 +54,7 @@
   place-items: center;
   border-radius: var(--radius-md);
   background: var(--brand-soft);
-  color: var(--brand-action);
+  color: var(--brand-strong);
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -100,7 +100,7 @@
 
 .card:hover .chevron {
   transform: translateX(2px);
-  color: var(--brand-action);
+  color: var(--brand-strong);
 }
 
 .card:focus-visible {
@@ -174,7 +174,7 @@
 }
 
 .details dd a {
-  color: var(--brand-action);
+  color: var(--brand-strong);
   text-decoration: none;
   border-bottom: 1px solid var(--brand);
 }
@@ -199,7 +199,7 @@
 }
 
 .status.active {
-  color: var(--brand-action);
+  color: var(--brand-strong);
 }
 
 .status.active::before {
@@ -236,7 +236,7 @@
 }
 
 .editBtn.editBtn:hover {
-  background: #ed3c82;
+  background: var(--brand-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {

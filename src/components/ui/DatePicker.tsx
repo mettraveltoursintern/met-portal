@@ -26,13 +26,16 @@ const addDays = (v: string, n: number) => {
 };
 
 const dateInput = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement && (t.type === "date" || t.type === "month") && !t.disabled && !t.readOnly ? t : null;
+  t instanceof HTMLInputElement && (t.type === "date" || t.type === "month" || t.dataset.datefield) && !t.disabled && !t.readOnly ? t : null;
+/* A date field keeps its stored date beside the text it shows; native fields keep it in the value. */
+const isoOf = (el: HTMLInputElement) => el.dataset.iso ?? el.value;
+const isMonth = (el: HTMLInputElement) => el.type === "month" || el.dataset.datefield === "month";
 
 /** The other end of a range: the closest field carrying the opposite data-range. */
 function partnerOf(input: HTMLInputElement) {
   const role = input.dataset.range as Role | undefined;
   if (!role) return null;
-  const selector = `input[type="date"][data-range="${role === "start" ? "end" : "start"}"]`;
+  const selector = `input[data-range="${role === "start" ? "end" : "start"}"]`;
   for (let el = input.parentElement; el && el !== document.body; el = el.parentElement) {
     const found = el.querySelector<HTMLInputElement>(selector);
     if (found) return found;
@@ -68,14 +71,15 @@ export function DatePicker() {
 
   const show = useCallback((input: HTMLInputElement, byKeyboard = false) => {
     const pair = partnerOf(input);
-    const monthly = input.type === "month";
-    const base = input.value ? (monthly ? `${input.value}-01` : input.value) : pair?.value || iso(new Date());
+    const monthly = isMonth(input);
+    const own = isoOf(input);
+    const base = own ? (monthly ? `${own}-01` : own) : (pair && isoOf(pair)) || iso(new Date());
     setView(monthly ? "months" : "days");
     keyboard.current = byKeyboard;
     setField(input);
     setPartner(pair);
-    setOwn(input.value);
-    setOther(pair?.value ?? "");
+    setOwn(own);
+    setOther(pair ? isoOf(pair) : "");
     setMonth(base.slice(0, 7));
     setFocusDay(base);
     setHover("");
@@ -108,7 +112,7 @@ export function DatePicker() {
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
       const input = dateInput(e.target);
-      if (!input || !(e.key === " " || e.key === "F4" || (e.altKey && e.key === "ArrowDown"))) return;
+      if (!input || !((e.key === " " && !input.dataset.datefield) || e.key === "F4" || (e.altKey && e.key === "ArrowDown"))) return;
       e.preventDefault();
       show(input, true);
     };
@@ -137,11 +141,13 @@ export function DatePicker() {
       close(true);
     };
     const typed = () => {
-      setOwn(field.value);
-      setOther(partner?.value ?? "");
-      if (field.value) {
-        setMonth(field.value.slice(0, 7));
-        setFocusDay(field.value.length === 7 ? `${field.value}-01` : field.value);
+      /* Text being typed is not a date yet; the stored form is what the calendar follows. */
+      const own = /^\d{4}-\d{2}(-\d{2})?$/.test(field.value) ? field.value : isoOf(field);
+      setOwn(own);
+      setOther(partner ? isoOf(partner) : "");
+      if (own) {
+        setMonth(own.slice(0, 7));
+        setFocusDay(own.length === 7 ? `${own}-01` : own);
       }
     };
     const gone = new MutationObserver(() => { if (!field.isConnected) close(); });
@@ -194,7 +200,7 @@ export function DatePicker() {
   const from = preview && role === "start" ? hover : start;
   const to = preview && role === "end" ? hover : end;
 
-  const monthly = field.type === "month";
+  const monthly = isMonth(field);
   /* Works for a day, a month or a year: each is compared with the same length of the limit. */
   const disabled = (key: string) =>
     Boolean((field.min && key < field.min.slice(0, key.length) && role !== "start") || (field.max && key > field.max.slice(0, key.length)));
@@ -211,9 +217,9 @@ export function DatePicker() {
     const restarts = role === "end" && start && day < start;
     const target = restarts ? first : field;
     setValue(target, day);
-    if (target === first && last.value && last.value < day) setValue(last, "");
+    if (target === first && isoOf(last) && isoOf(last) < day) setValue(last, "");
     const next = target === first ? last : first;
-    if (next.value || next.readOnly || next.disabled) {
+    if (isoOf(next) || next.readOnly || next.disabled) {
       close(true);
       return;
     }

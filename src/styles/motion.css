@@ -38,7 +38,7 @@ details[open] > :not(summary) { animation: rise-in var(--motion) var(--ease-out)
   transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, opacity var(--motion-fast) ease, filter 0.18s ease;
 }
 /* Press feedback dims instead of shrinking: scaling wide buttons made text jump. */
-:where(button, a[class], [role="button"]):active:not(:disabled) { filter: brightness(0.96); }
+:where(button, a[class], [role="button"]):active:not(:disabled, [aria-disabled="true"]) { filter: var(--control-press-filter, brightness(0.96)); }
 :where(button, a) svg { transition: translate var(--motion-fast) ease, rotate var(--motion-fast) ease; }
 :where(a, button):hover svg:is(.lucide-arrow-right, .lucide-chevron-right) { translate: 2px 0; }
 :where(a, button):hover svg.lucide-arrow-left { translate: -2px 0; }

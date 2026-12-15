@@ -1,21 +1,67 @@
-/* One set of hover states for buttons, whichever module draws them. Matched on the
-   module class name, so text and icons never end up light on a light background. */
-/* Filled buttons: the official pink at rest, one step darker on hover. A general button
-   rule inside popups and tables must never turn a primary button white. */
-html body :is(button, a):is([class*="__primary"], [class*="__btnPrimary"], [class*="__solid"]):not(:disabled) {
-  border-color: var(--brand-action);
-  background: var(--brand-action);
-  color: var(--brand-contrast);
+/* Legacy CSS modules use these variant names for the shared filled action.
+   Match complete class suffixes so sub-elements and unrelated variants keep their own styles. */
+html body :is(button, a):is(
+  [class$="__primary"], [class*="__primary "],
+  [class$="__primaryBtn"], [class*="__primaryBtn "],
+  [class$="__btnPrimary"], [class*="__btnPrimary "],
+  [class$="__solid"], [class*="__solid "],
+  [class$="__submitBtn"], [class*="__submitBtn "],
+  [class$="__modalPrimaryBtn"], [class*="__modalPrimaryBtn "]
+) {
+  --button-fill: var(--brand-action);
+  --button-label: var(--brand-contrast);
+  --control-press-filter: none;
+
+  border-color: var(--button-fill) !important;
+  background-color: var(--button-fill) !important;
+  color: var(--button-label) !important;
+
+  &:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+    --button-fill: var(--brand-hover);
+  }
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    --button-fill: var(--brand-active);
+  }
+
+  &:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) {
+    --button-fill: var(--surface-container);
+    --button-label: var(--text-secondary);
+    opacity: 1;
+  }
+
+  &[aria-busy="true"] {
+    cursor: progress !important;
+    opacity: 1;
+  }
+
+  & > svg {
+    color: inherit;
+  }
 }
-html body :is(button, a):is([class*="__primary"], [class*="__btnPrimary"], [class*="__solid"]):hover:not(:disabled) {
-  border-color: var(--brand-hover) !important;
-  background: var(--brand-hover) !important;
-  color: var(--brand-contrast) !important;
+
+body :is(button, a):is(
+  [class$="__secondary"], [class*="__secondary "],
+  [class$="__outline"], [class*="__outline "]
+):not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--control-boundary) !important;
 }
-html body :is(button, a):is([class*="__secondary"], [class*="__ghost"], [class*="__outline"], [class$="__btn"]):hover:not(:disabled) {
-  border-color: var(--brand-action) !important;
-  background: var(--brand-soft) !important;
-  color: var(--brand-strong) !important;
+
+body :is(button, a):is(
+  [class$="__secondary"], [class*="__secondary "],
+  [class$="__ghost"], [class*="__ghost "],
+  [class$="__outline"], [class*="__outline "]
+):not(:disabled, [aria-disabled="true"]) {
+  &:hover {
+    border-color: var(--brand-strong) !important;
+    background-color: var(--brand-soft) !important;
+    color: var(--brand-strong) !important;
+  }
+
+  & > svg {
+    color: inherit;
+  }
 }
+
 :is(button, a):is([class*="__primary"], [class*="__secondary"], [class*="__ghost"]) > svg { width: 16px; height: 16px; flex: none; }
 :is(button, a):is([class*="__primary"], [class*="__secondary"]):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

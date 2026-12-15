@@ -6,6 +6,7 @@ import { usePermits, manilaDate } from "@/lib/demo/corporate";
 import { useRequests, useAssets, legacyLeave } from "@/lib/demo/hr";
 import { useRates, useVendors, useBookings } from "@/lib/demo/sourcing";
 import { useOrders, receivedQty } from "@/lib/demo/workflows";
+import { formatDate } from "@/lib/ui-format";
 
 const noSubscribe = () => () => {};
 const daysLeft = (date: string, today: string) => (Date.parse(date + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86400000;
@@ -16,7 +17,7 @@ export interface Notice { id: string; record: string; icon: LucideIcon; tone: To
 const noRead: { id: string }[] = [];
 const plural = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 const ago = (d: number) => (d === 0 ? "today" : d < 0 ? `${plural(-d)} ago` : `in ${plural(d)}`);
-export const formatDate = (iso: string) => (iso ? new Date(iso + "T00:00:00Z").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
+export { formatDate };
 
 /** One source for the bell dropdown and the notifications page, so both always agree. */
 export function useNotices() {
@@ -47,7 +48,7 @@ export function useNotices() {
 
     const leave = (id: string, who: string, kind: string, start: string, end: string, href: string) => {
       const days = daysLeft(start, today);
-      notices.push({ id: "leave-" + id, record: id, date: start, icon: CalendarDays, tone: "pink", title: "Leave request", text: `${who} requested ${kind.toLowerCase()} leave, ${start}${end && end !== start ? " to " + end : ""}.`, when: `${days < 0 ? "Started" : "Starts"} ${ago(days)}`, days, href });
+      notices.push({ id: "leave-" + id, record: id, date: start, icon: CalendarDays, tone: "pink", title: "Leave request", text: `${who} requested ${kind.toLowerCase()} leave, ${formatDate(start)}${end && end !== start ? " to " + formatDate(end) : ""}.`, when: `${days < 0 ? "Started" : "Starts"} ${ago(days)}`, days, href });
     };
     requests.filter((r) => r.status === "Pending" && r.type === "Leave request").forEach((r) => leave(r.id, r.filer, r.metadata?.leaveType || "", r.target, r.metadata?.end || "", "/forms"));
     legacyLeave.filter((l) => l.status === "pending").forEach((l) => leave(l.id, l.employee, l.type, l.startDate, l.endDate, "/hr/leave-petty-cash"));

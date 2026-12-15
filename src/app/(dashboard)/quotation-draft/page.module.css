@@ -10,8 +10,8 @@
 .page button{background:var(--bg);border:1px solid var(--border-control);min-height:var(--control-h);padding:4px 14px;border-radius:var(--control-radius);font-size:13px;cursor:pointer;font-weight:600;line-height:1.4}
 .page button:hover:not(:disabled){background:var(--surface-muted)}
 .page button:disabled{opacity:.45;cursor:not-allowed}
-.page button.primary,.tabs button[aria-pressed=true]{background:#ed3c82;color:white;border-color:#ed3c82}
-.page button.primary:hover:not(:disabled),.tabs button[aria-pressed=true]:hover{background:#ed3c82}
+.page button.primary,.tabs button[aria-pressed=true]{background:var(--brand-action);color:var(--brand-contrast);border-color:var(--brand-action)}
+.tabs button[aria-pressed=true]:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
 .columns{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:18px;align-items:start}
 .stack{display:grid;gap:12px;min-width:0}
 .panel{display:grid;gap:14px;border:1px solid var(--border-strong);border-radius:10px;padding:18px;background:var(--bg);min-width:0}
