@@ -12,12 +12,12 @@ import styles from "./Notifications.module.css";
 /** The bell and its dropdown. */
 export function Notifications() {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"all" | "unread">("all");
+  const [tab, setTab] = useState<"all" | "unread" | "archived">("all");
   const wrap = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useDismissable(open, () => setOpen(false), wrap);
   useExitAnimation(panel, open);
-  const { notices, unread, isRead, markRead } = useNotices();
+  const { notices, archived, unread, isRead, markRead, archive, restore } = useNotices();
 
   const openNotice = (n: Notice) => {
     markRead([n.id]);
@@ -35,21 +35,25 @@ export function Notifications() {
         <div ref={panel} className={styles.panel} role="dialog" aria-label="Notifications">
           <div className={styles.head}>
             <strong>Notifications</strong>
-            <button type="button" disabled={!unread} onClick={() => markRead(notices.map((n) => n.id))}>Mark all as read</button>
+            {unread > 0 && <span className={styles.newCount}>{unread} new</span>}
+            <button type="button" className={styles.markAll} disabled={!unread} onClick={() => markRead(notices.map((n) => n.id))}>Mark all as read</button>
             <button type="button" className={styles.close} aria-label="Close notifications" onClick={() => setOpen(false)}><X size={18} aria-hidden="true" /></button>
           </div>
           <div className={styles.tabs}>
-            {(["all", "unread"] as const).map((t) => (
-              <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>
-                {t === "all" ? "All" : "Unread"} <span>{t === "all" ? notices.length : unread}</span>
+            {([["all", "All", notices.length], ["unread", "Unread", unread], ["archived", "Archived", archived.length]] as const).map(([value, label, count]) => (
+              <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>
+                {label} <span>{count}</span>
               </button>
             ))}
           </div>
           <div className={styles.scroll}>
-            <NoticeList items={tab === "unread" ? notices.filter((n) => !isRead(n.id)) : notices} isRead={isRead} onOpen={openNotice}
-              emptyText={tab === "unread" ? "No unread notifications." : "Nothing needs attention right now."} />
+            <NoticeList items={tab === "archived" ? archived : tab === "unread" ? notices.filter((n) => !isRead(n.id)) : notices}
+              isRead={isRead} onOpen={openNotice} onRead={(id) => markRead([id])} onArchive={archive}
+              onRestore={tab === "archived" ? restore : undefined}
+              emptyTitle={tab === "archived" ? "Nothing archived" : undefined}
+              emptyText={tab === "archived" ? "Archived notifications will appear here." : tab === "unread" ? "No unread notifications." : "Nothing needs attention right now."} />
           </div>
-          <Link href="/notifications" className={styles.seeAll} onClick={() => setOpen(false)}>See all notifications</Link>
+          <Link href="/notifications" className={styles.seeAll} onClick={() => setOpen(false)}>View all notifications</Link>
         </div>
       )}
     </div>
