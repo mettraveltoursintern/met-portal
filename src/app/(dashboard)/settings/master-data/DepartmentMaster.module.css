@@ -1,0 +1,36 @@
+/* Scoped to Department Master Records; shared table and modal styles stay unchanged. */
+.tableWrap .table th,
+.tableWrap .table td {
+  vertical-align: middle;
+}
+.tableWrap .table td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.tableWrap .table .actionCell {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  padding-right: 16px;
+}
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.tableWrap .table .rowActions button {
+  width: 76px;
+  min-height: 34px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.tableWrap .table .rowActions button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .tableWrap .table .actionCell { padding-right: 10px; }
+  .tableWrap .table .rowActions button { min-height: 44px; width: 76px; }
+}
