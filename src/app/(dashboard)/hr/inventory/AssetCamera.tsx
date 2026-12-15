@@ -105,11 +105,12 @@ export function AssetCamera({onDetected}:{onDetected:(code:string)=>void}){
     }catch{/* Older browsers may not expose camera capabilities. */}
    }
   }catch{
-   await release(s);try{s.scanner?.clear();}catch{}
+   s.result=undefined;await release(s);try{s.scanner?.clear();}catch{}
    if(mounted.current&&active.current===s&&!s.dismissed)setStatus("Camera unavailable or permission denied. Allow access, choose another camera, use a photo, or enter the reference manually.");
   }finally{
    s.settled=true;
-   if(s.cancelled&&active.current===s){reset(s);if(mounted.current&&s.dismissed)setStatus("Camera stopped.");}
+   // A successful callback owns lookup and cleanup; do not race it while focus is being applied.
+   if(s.cancelled&&active.current===s&&(s.dismissed||!s.result)){await release(s);reset(s);if(mounted.current&&s.dismissed)setStatus("Camera stopped.");}
   }
  }
  async function applyZoom(){
