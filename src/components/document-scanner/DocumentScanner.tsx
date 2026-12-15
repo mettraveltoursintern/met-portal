@@ -6,6 +6,7 @@ import {dateKeys,documentTypes,extract,validation,receiptWarnings,confirm,type D
 import {sampleImage,samplePdf} from "@/lib/document-extraction/fixtures";
 import {scanImage,scanPdf,decodeImage,rotate,crop,enhance,quality,fingerprint,localOnlyUploadAllowed,type ScanOutput} from "@/lib/document-extraction/browser";
 import styles from "./DocumentScanner.module.css";
+import toolbar from "@/components/data/Toolbar.module.css";
 import {ScannerBenchmark} from "./ScannerBenchmark";
 const labels:Record<DocumentType,string>={resume:"CV / resume",clearance:"Employee clearance",passport:"Passport (TD3)",identity_card:"Identification card",receipt:"Receipt / invoice"};
 type Source={kind:"image";canvas:HTMLCanvasElement;originalHash?:string;originalCanvas?:HTMLCanvasElement}|{kind:"pdf";bytes:Uint8Array;originalHash?:string};
@@ -52,4 +53,29 @@ export function DocumentScanner({initialType="receipt",onClose,onConfirmed}:{ini
  {stage==="confirmed"&&confirmed&&<div className={styles.capture}><CheckCircle2 size={36}/><h3>Information confirmed</h3><p>{labels[confirmed.documentType]} · {Object.values(confirmed.confirmedValues).filter(Boolean).length} populated fields.</p><p>No business record was created. The confirmed result exists only in this session.</p><div className={styles.actions}><button onClick={reset}>Scan another</button><button className={styles.primary} onClick={onClose}>Done</button></div></div>}
  </div></Modal>;
 }
-export function ScannerDemoLauncher(){const [open,setOpen]=useState(false),[benchmark,setBenchmark]=useState(false);return <><div className={styles.launcher}><div><h3>Intelligent document scanning</h3><p>Try local OCR, PDF extraction and field verification using synthetic documents.</p></div><button className={styles.primary} onClick={()=>setOpen(true)}><ScanLine size={17}/> Try document scanner</button><button onClick={()=>setBenchmark(true)}>Synthetic benchmark</button></div>{benchmark&&<ScannerBenchmark onClose={()=>setBenchmark(false)}/>}{open&&<DocumentScanner onClose={()=>setOpen(false)}/>}</>;}
+export function ScannerDemoLauncher() {
+  const [open, setOpen] = useState(false);
+  const [benchmark, setBenchmark] = useState(false);
+
+  return <>
+    <div className={styles.launcher}>
+      <div className={styles.launcherIntro}>
+        <span className={styles.launcherIcon} aria-hidden="true"><ScanLine size={20} /></span>
+        <div>
+          <h2 className={styles.launcherTitle}>Document scanning</h2>
+          <p className={styles.launcherHint}>Try scanning a sample document to see what the scanner can extract.</p>
+        </div>
+      </div>
+      <div className={styles.launcherActions} role="group" aria-label="Document scanning">
+        <button type="button" className={toolbar.primary} onClick={() => setOpen(true)}>
+          Try document scanner
+        </button>
+        <button type="button" className={toolbar.subtle} onClick={() => setBenchmark(true)}>
+          Synthetic benchmark
+        </button>
+      </div>
+    </div>
+    {benchmark && <ScannerBenchmark onClose={() => setBenchmark(false)} />}
+    {open && <DocumentScanner onClose={() => setOpen(false)} />}
+  </>;
+}
