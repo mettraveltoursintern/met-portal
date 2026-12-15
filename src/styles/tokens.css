@@ -70,6 +70,10 @@
 
   /* Form controls */
   --control-h: 40px;
+  --field-bg: var(--surface-container);
+  --field-hover: var(--brand-ice-aqua);
+  --field-active: var(--brand-soft);
+  --field-focus: var(--field-active);
   /* Darker brand pink: readable on the light pink hover fill. */
   --brand-strong: #a21e54;
   /* MET pink shades for filled controls with white labels. */

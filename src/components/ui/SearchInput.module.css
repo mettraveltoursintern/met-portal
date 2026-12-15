@@ -6,17 +6,15 @@
   gap: 8px;
   height: var(--control-h);
   padding: 0 14px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--control-radius);
   color: var(--text-muted);
-  background: var(--surface-muted);
-  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+  background: var(--field-bg);
+  transition: background-color var(--motion-fast) ease;
 }
 
-.search:focus-within {
-  border-color: var(--brand-action);
-  box-shadow: 0 0 0 3px var(--brand-soft);
-}
+.search:hover { background: var(--field-hover); }
+.search:has(.field:focus) { background: var(--field-focus); }
 
 .search .field {
   flex: 1;

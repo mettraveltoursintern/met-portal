@@ -57,12 +57,12 @@
 .sourceFields{display:grid;gap:8px;min-width:0}
 .lines td .rowField input,.lines td .rowField select{margin:0}
 
-.libraryFields input[aria-invalid="true"]{border-color:var(--danger);outline:1px solid var(--danger)}.fieldError{color:var(--danger);font-size:12px;font-weight:500;line-height:1.4}.libraryFields input{scroll-margin-top:90px}
+.libraryFields input[aria-invalid="true"]{background-color:var(--danger-soft)}.fieldError{color:var(--danger);font-size:12px;font-weight:500;line-height:1.4}.libraryFields input{scroll-margin-top:90px}
 
 /* Compact costing editor, scoped to this route. */
 .detailGroup,.pricingOverview,.finalSummary{min-width:0;display:grid;gap:12px;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px}
 .detailGroup h3{font-size:14px}.detailGroup .details{align-items:start}
-.detailGroup input[aria-invalid="true"],.compactTable input[aria-invalid="true"]{border-color:var(--danger);outline:1px solid var(--danger)}
+.detailGroup input[aria-invalid="true"],.compactTable input[aria-invalid="true"]{background-color:var(--danger-soft)}
 .pricingOverview h2,.finalSummary h2{font-size:var(--text-subheading)}
 .metricGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .metricCard{display:grid;gap:5px;min-width:0;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}

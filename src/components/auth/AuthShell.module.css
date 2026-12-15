@@ -384,10 +384,6 @@
   animation-duration: 1ms;
 }
 
-.input::placeholder {
-  color: var(--text-muted);
-}
-
 .inputWithToggle {
   padding-right: 45px;
 }
