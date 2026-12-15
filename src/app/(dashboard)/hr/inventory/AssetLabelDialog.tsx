@@ -79,7 +79,7 @@ export function AssetLabelDialog({rows,initialIds,onClose}:{rows:DemoRow[];initi
     <p>Print at actual size (100%). One 95 mm label per inventory record; grouped supplies share a stock reference. Register individually accountable equipment as separate records.</p>
     <div ref={printArea} data-label-grid="" className={styles.grid}>{chosen.map(row=><AssetLabel key={row.id} row={row}/>)}</div>
     {!chosen.length&&<p>Select a record to preview its label.</p>}
-    <p>Both codes contain only the permanent reference. No employee details or temporary preview URLs are encoded. Phone-camera lookup is planned for the next phase.</p>
+    <p>Both codes contain only the permanent reference. No employee details or temporary preview URLs are encoded. Use Scan asset to look up the reference in this browser’s inventory.</p>
     {message&&<p role="status">{message}</p>}
    </section>
   </div>
