@@ -65,7 +65,13 @@ export function useNotices() {
   }
 
   const isRead = (id: string) => read.some((r) => r.id === id);
-  const unread = notices.filter((n) => !isRead(n.id)).length;
+  const [hidden, saveHidden] = useDemoRecords<{ id: string }>("met-demo-archived-notifications-v1", noRead);
+  const isArchived = (id: string) => hidden.some((r) => r.id === id);
+  const active = notices.filter((n) => !isArchived(n.id));
+  const archived = notices.filter((n) => isArchived(n.id));
+  const unread = active.filter((n) => !isRead(n.id)).length;
   const markRead = (ids: string[]) => saveRead([...read, ...ids.filter((id) => !isRead(id)).map((id) => ({ id }))]);
-  return { notices, unread, isRead, markRead };
+  const archive = (id: string) => { if (!isArchived(id)) saveHidden([...hidden, { id }]); };
+  const restore = (id: string) => saveHidden(hidden.filter((r) => r.id !== id));
+  return { notices: active, archived, unread, isRead, markRead, isArchived, archive, restore };
 }
