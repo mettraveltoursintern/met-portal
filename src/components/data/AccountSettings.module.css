@@ -15,7 +15,7 @@
 .link { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--control-radius); font-size: 14px; font-weight: 500; color: var(--text-secondary); transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
 .link:hover { background: var(--bg); color: var(--text); }
 .link[aria-current="page"] { background: var(--bg); color: var(--text); font-weight: 700; }
-.link[aria-current="page"] svg { color: var(--brand-strong); }
+.link[aria-current="page"] svg { color: var(--brand); }
 .signOut:hover, .signOut:focus-visible { background: var(--status-red-bg); color: var(--status-red-fg); }
 /* The extra space below keeps the temporary font switch off these actions. */
 .bottom { padding: 10px 0 52px; border-top: 1px solid var(--border-strong); }
@@ -107,7 +107,7 @@ label.row { cursor: pointer; }
 .faq summary { padding: 13px 2px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .faq p { margin: 0 0 14px; padding: 0 2px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
 .contact { display: grid; gap: 10px; padding-top: 6px; font-size: 14px; }
-.contact a { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--brand-strong); overflow-wrap: anywhere; }
+.contact a { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--brand); overflow-wrap: anywhere; }
 
 /* ---- Below 1100px: the sidebar is a drawer and the page centres -------- */
 .scrim, .brand .iconButton { display: none; }

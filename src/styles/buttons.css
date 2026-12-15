@@ -1,3 +1,17 @@
+/* Give pointer users a quiet cue on controls with any background or text color. */
+@media (any-hover: hover) {
+  :where(
+    button,
+    input:is([type="button"], [type="submit"], [type="reset"]),
+    [role="button"],
+    [role="tab"],
+    a:is([class*="__primary"], [class*="__btnPrimary"], [class*="__solid"], [class*="__secondary"], [class*="__ghost"], [class*="__outline"])
+  ):hover:not(:where(:focus-visible, :disabled, [aria-disabled="true"], [aria-busy="true"])) {
+    outline: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    outline-offset: -2px;
+  }
+}
+
 /* Legacy CSS modules use these variant names for the shared filled action.
    Match complete class suffixes so sub-elements and unrelated variants keep their own styles. */
 html body :is(button, a):is(

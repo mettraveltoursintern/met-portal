@@ -149,7 +149,7 @@
 }
 
 .headlineAccent {
-  color: var(--brand-strong);
+  color: #ed3c82;
 }
 
 .tagline {
@@ -240,7 +240,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--brand-strong);
+  color: #ed3c82;
 }
 
 .sectionLabel:first-child {
@@ -271,7 +271,7 @@
 }
 
 .progressHead .stepCaption:last-child {
-  color: var(--brand-strong);
+  color: #ed3c82;
 }
 
 .progressTrack {
@@ -348,7 +348,7 @@
   padding: 0;
   background: none;
   font-size: 12px;
-  color: var(--brand-strong);
+  color: #ed3c82;
   font-weight: 600;
   cursor: pointer;
 }
@@ -453,7 +453,7 @@
 }
 
 .checkboxRow a {
-  color: var(--brand-strong);
+  color: #ed3c82;
   font-weight: 600;
   cursor: pointer;
 }
@@ -494,7 +494,7 @@
 }
 
 .switchRow a {
-  color: var(--brand-strong);
+  color: #ed3c82;
   font-weight: 600;
 }
 
