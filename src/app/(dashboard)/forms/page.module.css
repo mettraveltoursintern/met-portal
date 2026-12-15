@@ -325,3 +325,62 @@
 .directoryTable table tbody tr:last-child td {
   border-bottom: 0;
 }
+
+/* Request dialog: align each field independently of adjacent help text. */
+.requestForm .requestFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 16px;
+  min-width: 0;
+}
+.requestForm .requestFields > label {
+  display: grid;
+  align-content: start;
+  align-self: start;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.4;
+}
+.requestForm .requestFields > label > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  min-height: var(--control-h);
+  max-width: 100%;
+}
+.requestForm .requestFields > label > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 92px;
+  resize: vertical;
+}
+.requestForm .requestFields > label > input::placeholder,
+.requestForm .requestFields > label > textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.requestWide {
+  grid-column: 1 / -1;
+}
+.requestForm .requestHelp {
+  margin: -8px 0 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.requestHelp a {
+  color: var(--brand-action);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .requestForm .requestFields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
