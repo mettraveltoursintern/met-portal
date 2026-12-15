@@ -88,7 +88,7 @@
 }
 
 .tab.isActive {
-  color: var(--brand-strong);
+  color: var(--brand);
   border-bottom-color: var(--brand);
   font-weight: 600;
 }

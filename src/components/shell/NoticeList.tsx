@@ -34,7 +34,7 @@ export function NoticeList({ items, isRead, onOpen, onRead, onArchive, onRestore
         return (
           <li key={n.id} className={unread ? styles.unread : styles.read}>
             <Link href={n.href} className={styles.row} onClick={() => onOpen(n)}>
-              <span className={styles.icon} data-tone={n.tone} aria-hidden="true"><n.icon size={17} /></span>
+              <span className={styles.icon} data-tone={n.tone} aria-hidden="true"><n.icon size={16} /></span>
               <span className={styles.text}>
                 <strong>{n.title}{unread && <span className={styles.srOnly}> (unread)</span>}</strong>
                 <span>{n.text}</span>
