@@ -35,8 +35,3 @@
 @media (max-height: 520px) and (max-width: 1100px) {
   .sortWrap .sortMenu { position: fixed; top: calc(var(--topbar-h) + 8px); right: 24px; max-height: calc(100dvh - var(--topbar-h) - 16px); overflow-y: auto; }
 }
-
-/* Dropdown filters match the search field. */
-.toolbar.toolbar button[role="combobox"]{height:var(--control-h);border-color:var(--control-boundary);background:var(--surface-muted)}
-.toolbar.toolbar button[role="combobox"]:hover:not(:disabled){background:var(--brand-soft)}
-.toolbar.toolbar button[role="combobox"]:focus-visible{border-color:var(--brand-strong)}

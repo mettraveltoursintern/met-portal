@@ -16,17 +16,18 @@
   font-weight: 400;
   text-align: left;
   color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--control-boundary);
+  background: var(--field-bg);
+  border: 0;
   border-radius: var(--control-radius);
   cursor: pointer;
-  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+  transition: background-color var(--motion-fast) ease;
 }
 
-.trigger.trigger:hover:not(:disabled, :focus-visible, [aria-expanded="true"]) { background: var(--brand-soft); }
-.trigger.trigger[aria-expanded="true"] { border-color: var(--brand-strong); }
-.trigger.trigger:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
-.trigger.trigger[aria-invalid="true"] { border-color: var(--danger); box-shadow: var(--danger-ring); }
+.trigger.trigger:hover:not(:disabled, :focus-visible, [aria-expanded="true"]) { background: var(--field-hover); }
+.trigger.trigger[aria-expanded="true"] { background: var(--field-active); }
+.trigger.trigger:focus-visible { outline: none; background: var(--field-focus); }
+.trigger.trigger[aria-invalid="true"],
+.trigger.trigger[aria-invalid="true"]:is(:focus-visible, [aria-expanded="true"]) { background: var(--danger-soft); }
 
 .value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: var(--text-secondary); }
@@ -96,13 +97,13 @@
   overflow-wrap: anywhere;
 }
 
-.itemActive:not([aria-disabled="true"]) { background: var(--surface-muted); box-shadow: inset 0 0 0 1px var(--control-boundary); }
+.itemActive:not([aria-disabled="true"]) { background: var(--field-hover); }
 .itemText { display: grid; gap: 2px; min-width: 0; }
 .tick { flex: none; color: var(--brand-strong); }
-.itemSelected,
-.itemSelected.itemActive:not([aria-disabled="true"]) { background: var(--brand-soft); color: var(--brand-strong); }
+.itemSelected { background: var(--brand-soft); color: var(--brand-strong); }
+.itemSelected.itemActive:not([aria-disabled="true"]) { background: var(--field-focus); color: var(--text); }
 .itemSelected .itemTitle { font-weight: 700; }
-.itemSelected .itemSub { color: var(--brand); opacity: 0.8; }
+.itemSelected .itemSub { color: var(--text-secondary); }
 
 @keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .menu { animation: none; } .chevron { transition: none; } }

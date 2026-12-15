@@ -6,7 +6,7 @@
 .head { display: flex; align-items: center; gap: 8px; flex: none; padding: 14px 16px 6px; }
 .head strong { font-size: 16px; }
 .newCount { padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-family: var(--font-field); font-size: 11px; font-weight: 700; }
-.head .markAll { min-height: 0; margin-left: auto; padding: 4px 8px; margin-right: -8px; border: 0; border-radius: var(--control-radius); background: none; font-family: var(--font-field); font-size: 12px; font-weight: 600; color: var(--brand); cursor: pointer; transition: background-color var(--motion-fast) ease; }
+.head .markAll { min-height: 0; margin-left: auto; padding: 4px 8px; margin-right: -8px; border: 0; border-radius: var(--control-radius); background: none; font-family: var(--font-field); font-size: 12px; font-weight: 600; color: var(--brand-strong); cursor: pointer; transition: background-color var(--motion-fast) ease; }
 .head .markAll:hover:not(:disabled) { background: var(--brand-soft); color: var(--brand-strong); }
 .head .markAll:disabled { color: var(--text-muted); cursor: default; }
 .tabs { display: flex; gap: 20px; flex: none; padding: 0 16px; border-bottom: 1px solid var(--border); }
