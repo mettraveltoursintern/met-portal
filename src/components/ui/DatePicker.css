@@ -1,6 +1,6 @@
 /* Global on purpose: .metdp.metdp outranks page-level "button" rules around popups. */
-input[type="date"]::-webkit-calendar-picker-indicator { pointer-events: none; }
-input[type="date"]:not(:disabled, :read-only) { cursor: pointer; }
+:is(input[type="date"], input[type="month"])::-webkit-calendar-picker-indicator { pointer-events: none; }
+:is(input[type="date"], input[type="month"]):not(:disabled, :read-only) { cursor: pointer; }
 
 .metdp {
   position: fixed;
@@ -40,15 +40,23 @@ input[type="date"]:not(:disabled, :read-only) { cursor: pointer; }
 .metdp.metdp button:hover:not(:disabled) { background: var(--brand-soft); }
 .metdp.metdp button:disabled { opacity: 0.3; cursor: not-allowed; }
 
-.metdp-head { display: flex; align-items: center; gap: 6px; }
-.metdp.metdp .metdp-head select { height: 32px; min-height: 32px; padding: 0 6px; font-size: 13px; font-weight: 600; }
-.metdp.metdp .metdp-head select:first-of-type { flex: 1.4; }
-.metdp.metdp .metdp-head select:last-of-type { flex: 1; }
-.metdp.metdp .metdp-nav { flex: none; width: 32px; height: 32px; }
+.metdp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -12px; padding: 0 12px 10px; border-bottom: 1px solid var(--border); }
+.metdp.metdp .metdp-nav { flex: none; width: 34px; height: 34px; border-color: var(--border-control); background: var(--bg); color: var(--text-secondary); }
+.metdp.metdp .metdp-nav:hover:not(:disabled) { border-color: var(--brand-action); background: var(--brand-soft); color: var(--brand-action); }
+.metdp-title { display: flex; justify-content: center; gap: 2px; min-width: 0; font-size: 14px; }
+.metdp.metdp .metdp-title button { height: 34px; padding: 0 7px; font-size: 14px; font-weight: 700; }
+.metdp-title strong { line-height: 34px; }
 
-.metdp .metdp-step { margin: 10px 0 0; font-family: var(--font-sans); font-size: 12px; color: var(--text-secondary); text-align: center; }
+.metdp .metdp-step { margin: 8px 0 0; font-family: var(--font-sans); font-size: 12px; color: var(--text-secondary); text-align: center; }
 
-.metdp-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; margin-top: 8px; }
+/* One height for all three views, so the arrows and footer stay put. */
+.metdp-body { display: flex; flex-direction: column; min-height: 254px; margin-top: 8px; animation: metdp-in var(--motion-fast) var(--ease-out); }
+.metdp-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+.metdp-options { display: grid; flex: 1; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; align-items: center; justify-items: center; }
+.metdp.metdp .metdp-option { width: 100%; height: 40px; font-weight: 500; }
+.metdp.metdp .metdp-option.today { border-color: var(--brand-action); color: var(--brand-action); font-weight: 700; }
+.metdp.metdp .metdp-option.selected,
+.metdp.metdp .metdp-option.selected:hover:not(:disabled) { border-color: var(--brand-action); background: var(--brand-action); color: var(--brand-contrast); font-weight: 700; }
 .metdp-weekday { padding: 4px 0; font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: center; }
 
 .metdp-cell { display: flex; justify-content: center; transition: background-color var(--motion-fast) ease; }
@@ -58,10 +66,10 @@ input[type="date"]:not(:disabled, :read-only) { cursor: pointer; }
 .metdp-cell.to { border-radius: 0 var(--control-radius) var(--control-radius) 0; }
 
 .metdp.metdp .metdp-day { width: 100%; max-width: 40px; aspect-ratio: 1.08; }
-.metdp.metdp .metdp-day.today { font-weight: 700; color: var(--brand-action); }
+.metdp.metdp .metdp-day.today { border-color: var(--brand-action); font-weight: 700; color: var(--brand-action); }
 .metdp.metdp .metdp-day.selected,
 .metdp.metdp .metdp-day.selected:hover:not(:disabled) { background: var(--brand-action); color: var(--brand-contrast); font-weight: 700; }
 .metdp.metdp .metdp-day.ghost { border-color: var(--brand-action); background: var(--bg); color: var(--brand-action); font-weight: 700; }
 
-.metdp-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.metdp-foot { display: flex; justify-content: space-between; margin: 8px -12px -4px; padding: 8px 12px 0; border-top: 1px solid var(--border); }
 .metdp.metdp .metdp-foot button { height: 30px; padding: 0 10px; font-weight: 600; color: var(--brand-action); }
