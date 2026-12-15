@@ -4,6 +4,7 @@
     color-scheme: dark;
     --brand-soft: rgba(237, 60, 130, 0.2);
     --brand-strong: #ff9ec0;
+    --brand-teal-strong: var(--brand-aqua-teal);
     --brand-ice-aqua: rgba(13, 186, 180, 0.14);
     --brand-mint-green: rgba(13, 186, 180, 0.2);
     --success-soft: rgba(13, 186, 180, 0.2);
@@ -28,6 +29,7 @@
   :root[data-theme="dark"] [data-paper] {
     color-scheme: light;
     --brand-strong: #a21e54;
+    --brand-teal-strong: #076c6c;
     --control-boundary: #818896;
     --brand-soft: rgba(237, 60, 130, 0.1);
     --bg: #ffffff;

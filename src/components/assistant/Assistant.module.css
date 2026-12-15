@@ -9,7 +9,7 @@
 .header button,.feedback button{display:grid;place-items:center;border:0;background:transparent;color:var(--text-secondary);cursor:pointer;border-radius:var(--control-radius);padding:7px;flex-shrink:0}
 .header button:hover,.feedback button:hover,.feedback button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-strong)}
 .context{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 14px;background:var(--surface-muted);border-bottom:1px solid var(--border)}
-.context strong{color:#a21e54}.context span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.context strong{color:var(--brand-strong)}.context span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .messages{flex:1;overflow:auto;min-height:0;padding:16px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
 .welcome h2{font-size:18px;margin:0 0 6px;font-family:var(--font-display)}.welcome p,.answer p,.flow p{line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .welcome p{color:var(--text-secondary)}.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}

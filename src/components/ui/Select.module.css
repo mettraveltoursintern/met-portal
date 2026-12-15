@@ -27,7 +27,6 @@
 .trigger.trigger[aria-expanded="true"] { border-color: var(--brand-strong); }
 .trigger.trigger:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
 .trigger.trigger[aria-invalid="true"] { border-color: var(--danger); box-shadow: var(--danger-ring); }
-.trigger.trigger:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: var(--text-secondary); }
@@ -104,7 +103,6 @@
 .itemSelected.itemActive:not([aria-disabled="true"]) { background: var(--brand-soft); color: var(--brand-strong); }
 .itemSelected .itemTitle { font-weight: 700; }
 .itemSelected .itemSub { color: var(--brand-strong); }
-.item[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 
 @keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .menu { animation: none; } .chevron { transition: none; } }
