@@ -6,6 +6,7 @@
 @import "../styles/status.css";
 @import "../styles/responsive.css";
 @import "../styles/popups.css";
+@import "../styles/buttons.css";
 
 html {
   height: 100%;

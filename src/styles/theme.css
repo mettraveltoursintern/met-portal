@@ -3,6 +3,7 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
     --brand-soft: rgba(237, 60, 130, 0.2);
+    --brand-strong: #ff9ec0;
     --brand-ice-aqua: rgba(13, 186, 180, 0.14);
     --brand-mint-green: rgba(13, 186, 180, 0.2);
     --success-soft: rgba(13, 186, 180, 0.2);

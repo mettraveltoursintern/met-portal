@@ -67,7 +67,11 @@
   --card-focus-ring: 0 0 0 3px var(--brand-soft);
 
   /* Form controls */
-  --control-h: 38px;
+  --control-h: 40px;
+  /* Darker brand pink: readable on the light pink hover fill. */
+  --brand-strong: #a21e54;
+  /* Official pink darkened one step, so white labels stay readable when a pink button is hovered. */
+  --brand-hover: #d62f72;
   --control-pad-x: 10px;
   --control-radius: var(--radius-md);
   --check-size: 18px;

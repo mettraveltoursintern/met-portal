@@ -60,7 +60,7 @@ export function validDate(s:string):boolean {
  if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
  const d=new Date(s+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;
 }
-const dateKeys=new Set(["birthDate","issuedOn","expiresOn","transactionDate"]);
+export const dateKeys=new Set(["birthDate","issuedOn","expiresOn","transactionDate"]);
 const moneyKeys=new Set(["subtotal","discount","tax","total","cash","change"]);
 export function cents(s:string|null):number|null {
  if(s===null||!/^\d{1,10}(?:\.\d{1,2})?$/.test(s))return null;

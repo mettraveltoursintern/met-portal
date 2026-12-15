@@ -5,6 +5,15 @@
   --font-field: var(--font-sans);
 }
 
+/* Lora: Playfair Display for headings, Lora for everything else. */
+:global(:root[data-font="brand"]) {
+  --font-sans: var(--font-lora), "Lora", Georgia, serif;
+  --font-field: var(--font-sans);
+  --font-secondary: var(--font-sans);
+  --font-accent: var(--font-sans);
+}
+:global(:root[data-font="brand"] :is(h1, h2, h3)) { font-family: var(--font-display) !important; }
+
 .switch { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--control-radius); background: var(--bg); box-shadow: 0 8px 24px rgba(17, 20, 28, 0.18); font-size: 12px; font-weight: 600; }
 .switch span { padding: 0 8px; color: var(--text-secondary); }
 .switch button { min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--control-radius); background: none; font: inherit; color: var(--text); cursor: pointer; }
