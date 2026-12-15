@@ -67,14 +67,8 @@ svg.icon {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--brand-strong);
   outline-offset: 2px;
-}
-
-/* Form controls show focus as a single border-color change (see forms.css);
-   the generic outline above would otherwise double it up. */
-:where(input, select, textarea, button[role="combobox"]):focus-visible {
-  outline: none;
 }
 
 figcaption,

@@ -35,6 +35,7 @@ export function Notifications() {
         <div ref={panel} className={styles.panel} role="dialog" aria-label="Notifications">
           <div className={styles.head}>
             <strong>Notifications</strong>
+            {unread > 0 && <span className={styles.newCount}>{unread} new</span>}
             <button type="button" className={styles.markAll} disabled={!unread} onClick={() => markRead(notices.map((n) => n.id))}>Mark all as read</button>
             <button type="button" className={styles.close} aria-label="Close notifications" onClick={() => setOpen(false)}><X size={18} aria-hidden="true" /></button>
           </div>

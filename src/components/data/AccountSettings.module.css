@@ -43,7 +43,6 @@
 .chips li[data-tone="teal"]::before { background: var(--brand-aqua-teal); }
 .heroActions { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .hero .secondary { background: var(--bg); border-color: transparent; }
-.hero .secondary:hover { border-color: var(--border-control); }
 .hero .feedback { flex-basis: 100%; }
 
 /* ---- Sections --------------------------------------------------------- */
@@ -79,7 +78,7 @@ label.row { cursor: pointer; }
 .formActions { margin-top: 4px; }
 .actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .primary, .secondary { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control-h); padding: 0 16px; border: 1px solid var(--border-control); border-radius: var(--control-radius); background: var(--bg); font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
-.primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+.primary { border-color: var(--brand-strong); background: var(--brand); color: #fff; }
 .secondary:hover:not(:disabled) { background: var(--surface-muted); }
 .secondary:disabled { opacity: 0.55; cursor: not-allowed; }
 .feedback { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; color: var(--danger); }
@@ -107,8 +106,7 @@ label.row { cursor: pointer; }
 .faq summary { padding: 13px 2px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .faq p { margin: 0 0 14px; padding: 0 2px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
 .contact { display: grid; gap: 10px; padding-top: 6px; font-size: 14px; }
-.contact a { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--text); overflow-wrap: anywhere; }
-.contact a:hover { color: var(--brand); }
+.contact a { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--brand); overflow-wrap: anywhere; }
 
 /* ---- Below 1100px: the sidebar is a drawer and the page centres -------- */
 .scrim, .brand .iconButton { display: none; }

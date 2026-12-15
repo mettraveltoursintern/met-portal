@@ -96,8 +96,7 @@
 .modalTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .wide { grid-column: 1 / -1; }
 .notesText { font-weight: 400; line-height: 1.6; color: var(--text-secondary); }
-.details a { color: var(--text); }
-.details a:hover { color: var(--brand); }
+.details a { color: var(--brand-action); text-decoration: underline; }
 
 .ghost.ghost, .ghostLink.ghostLink, .primaryBtn.primaryBtn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -105,7 +104,8 @@
   font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
   border: 1px solid var(--border-control); background: var(--bg); color: var(--text);
 }
-.ghost.ghost:hover, .ghostLink.ghostLink:hover, .primaryBtn.primaryBtn:hover { background: var(--surface-muted); }
+.ghost.ghost:hover, .ghostLink.ghostLink:hover { background: var(--surface-muted); }
+.primaryBtn.primaryBtn { background: var(--brand-action); border-color: var(--brand-action); color: #fff; }
 
 @media (max-width: 640px) {
   .modalGrid { grid-template-columns: 1fr; gap: 18px; }

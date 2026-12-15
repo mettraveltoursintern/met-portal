@@ -346,7 +346,7 @@
 }
 
 .nameCell:hover {
-  color: var(--brand);
+  color: var(--brand-strong);
   text-decoration: underline;
 }
 
@@ -425,7 +425,7 @@
 }
 
 .cardName:hover {
-  color: var(--brand);
+  color: var(--brand-strong);
   text-decoration: underline;
 }
 

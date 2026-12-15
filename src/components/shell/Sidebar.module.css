@@ -101,7 +101,7 @@
 }
 
 .groupButton.isOpen .groupIcon {
-  color: var(--brand);
+  color: #ed3c82;
 }
 
 .chevron {
@@ -114,7 +114,7 @@
 
 .chevron.isOpen {
   transform: rotate(90deg);
-  color: var(--brand);
+  color: #ed3c82;
 }
 
 .childList {
@@ -146,7 +146,7 @@
 }
 
 .childLink.isActive {
-  color: var(--brand);
+  color: #ed3c82;
   font-weight: 600;
 }
 
@@ -155,7 +155,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--brand);
+  background: #ed3c82;
   flex: none;
   margin-left: -17px;
 }

@@ -374,10 +374,9 @@
   overflow-wrap: anywhere;
 }
 .requestHelp a {
-  color: var(--text);
-}
-.requestHelp a:hover {
-  color: var(--brand);
+  color: var(--brand-action);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 @media (max-width: 650px) {
   .requestForm .requestFields {

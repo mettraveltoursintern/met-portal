@@ -16,15 +16,39 @@
 }
 
 /* ---- Text-like fields ------------------------------------------------ */
-:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"]), select, textarea) {
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+  select,
+  textarea
+) {
+  --field-fill: var(--field-bg);
   width: 100%;
   min-width: 0;
   min-height: var(--control-h);
   padding: 0 var(--control-pad-x);
-  background-color: var(--bg);
-  border: 1px solid var(--control-boundary);
+  background-color: var(--field-fill);
+  border: 0;
   border-radius: var(--control-radius);
-  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, background-color var(--motion-fast) ease;
+  transition: background-color var(--motion-fast) ease;
+
+  &:hover:not(:disabled, :focus) {
+    --field-fill: var(--field-hover);
+  }
+
+  &:focus {
+    --field-fill: var(--field-active);
+    outline: none;
+  }
+
+  &:focus:focus-visible {
+    --field-fill: var(--field-focus);
+    outline: none;
+  }
+
+  &[aria-invalid="true"],
+  &[aria-invalid="true"]:focus {
+    --field-fill: var(--danger-soft);
+  }
 }
 
 :where(textarea) {
@@ -32,25 +56,6 @@
   padding: 10px var(--control-pad-x);
   line-height: 1.5;
   resize: vertical;
-}
-
-:where(input::placeholder, textarea::placeholder) {
-  color: var(--text-muted);
-  opacity: 1;
-}
-
-:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select, textarea):focus {
-  border-color: var(--brand);
-}
-
-:where(input, select, textarea)[aria-invalid="true"] {
-  border-color: var(--danger);
-  box-shadow: var(--danger-ring);
-}
-
-:where(input, select, textarea)[aria-invalid="true"]:focus {
-  border-color: var(--danger);
-  box-shadow: var(--danger-ring);
 }
 
 :where(input, select, textarea):disabled {
@@ -78,10 +83,6 @@
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 14px;
-}
-
-:where(select):hover:not(:disabled, :focus) {
-  border-color: var(--text-muted);
 }
 
 :where(select):disabled {
@@ -150,7 +151,9 @@
 }
 
 :where(input[type="checkbox"], input[type="radio"]):focus-visible {
-  border-color: var(--brand);
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+  border-color: var(--brand-strong);
 }
 
 :where(input[type="checkbox"]:checked, input[type="checkbox"]:indeterminate) {
@@ -216,14 +219,14 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--control-boundary);
+  background: var(--field-bg);
+  border: 0;
   border-radius: var(--control-radius);
   cursor: pointer;
 }
 
 :where(input[type="file"])::file-selector-button:hover {
-  background: var(--surface-muted);
+  background: var(--field-hover);
 }
 
 /* Labels that wrap a checkbox / radio: whole row is the hit target. */
@@ -241,7 +244,7 @@
 /* ---- Empty vs filled -------------------------------------------------
    Placeholders and empty pickers read grey; entered values use full text
    colour. Date/time inputs are tagged data-empty by <FieldStateSync />. */
-:where(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+:where(input, textarea)::placeholder { color: var(--text-secondary); opacity: 1; }
 :where(input, textarea):not(:placeholder-shown, [type="date"], [type="time"], [type="month"], [type="datetime-local"]) { color: var(--text); }
 :where(input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"])[data-empty="true"] { color: var(--text-muted); }
 :where(input[type="date"], input[type="time"], input[type="month"], input[type="datetime-local"])[data-empty="false"] { color: var(--text); }
@@ -262,7 +265,7 @@ label small, label span { font-family: var(--font-field) !important; }
 :where(input, textarea, select):-webkit-autofill:hover,
 :where(input, textarea, select):-webkit-autofill:focus {
   -webkit-text-fill-color: var(--text);
-  box-shadow: 0 0 0 1000px var(--bg) inset;
+  box-shadow: 0 0 0 1000px var(--field-fill, var(--field-bg)) inset;
   transition: background-color 600000s ease-in-out 0s;
 }
 
