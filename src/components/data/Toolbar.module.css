@@ -37,6 +37,6 @@
 }
 
 /* Dropdown filters match the search field. */
-.toolbar.toolbar button[role="combobox"]{height:var(--control-h);border-color:transparent;background:var(--surface-muted)}
-.toolbar.toolbar button[role="combobox"]:hover:not(:disabled){border-color:var(--brand-action);background:var(--brand-soft)}
-.toolbar.toolbar button[role="combobox"]:focus-visible{border-color:var(--brand-action);box-shadow:var(--control-ring)}
+.toolbar.toolbar button[role="combobox"]{height:var(--control-h);border-color:var(--control-boundary);background:var(--surface-muted)}
+.toolbar.toolbar button[role="combobox"]:hover:not(:disabled){border-color:var(--brand-strong);background:var(--brand-soft)}
+.toolbar.toolbar button[role="combobox"]:focus-visible{border-color:var(--brand-strong)}
