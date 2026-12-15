@@ -1,154 +1,295 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { Maximize2 } from "lucide-react";
+import { ChevronRight, Maximize2, Pencil, UserPlus } from "lucide-react";
 import metLogo from "@/assets/met-logo-transparent.png";
+import { confirmDialog } from "@/components/ui/confirm";
 import { Modal } from "@/components/ui/Modal";
-import { useEmployees } from "@/lib/demo/hr";
+import { Select } from "@/components/ui/Select";
+import { ids, useEmployees, useJobs } from "@/lib/demo/hr";
+import { useDemoRecords } from "@/lib/demo/records";
+import type { DemoRow } from "./DemoRegister";
+import { StatusBadge } from "./StatusBadge";
 import styles from "./OrgChart.module.css";
 import details from "./RecordDetails.module.css";
+import forms from "./OperationalDraft.module.css";
 
-/** One position. `role` is split into the lines shown on the chart. "MRF" marks a position still to be filled. */
-type Seat = { name: string; role: string[]; x: number; y: number; department: string; employee?: string };
-/** A group beside the chart that is not a single position. */
-type Bar = { label: string[]; tone: "brand" | "teal"; x: number; y: number; h: number };
-type Team = { lead: Seat; officers: Seat[]; then?: Seat; bars: Bar[] };
+/** One position. A name of "MRF" marks a position still to be filled; `parent` is who it reports to. */
+type Person = { id: string; name: string; position: string; department: string; parent: string; employee?: string };
+/** A saved change. An empty department keeps following the employee record. */
+type Edit = Omit<Person, "employee">;
+/** A group beside a team that is not a single position. */
+type Group = { label: string; tone: "brand" | "teal" };
 
-const W = 142;
-const BAR = 38;
-const COL = { ceo: 4, coo: 158, head: 340, lead: 522, officer: 704, last: 874, bar: 1040, partner: 1090 };
+const seat = (id: string, parent: string, name: string, position: string, department: string, employee?: string): Person => ({ id, parent, name, position, department, employee });
 
-const ceo: Seat = { name: "Amirhossein Moghaddasi", role: ["CEO"], x: COL.ceo, y: 283, department: "Executive Management" };
-const coo: Seat = { name: "Fatemeh Moghaddasi", role: ["COO"], x: COL.coo, y: 283, department: "Executive Management" };
-const operations: Seat = { name: "Rizza Grace Narra", role: ["MET Travel and", "Tours Corp."], x: COL.head, y: 314, department: "MET Travel and Tours Corp." };
-const heads: Seat[] = [
-  { name: "Evangeline Garcia", role: ["Head of HR and Admin"], x: COL.head, y: 190, department: "HR & Admin", employee: "garcia-e" },
-  { name: "Bobby Decena", role: ["Finance"], x: COL.head, y: 252, department: "Finance", employee: "decena-b" },
-  operations,
-  { name: "Alvin Fadul", role: ["Quality and Compliance"], x: COL.head, y: 380, department: "Quality and Compliance" },
-];
-const teams: Team[] = [
-  {
-    lead: { name: "MRF", role: ["Booking & Ticketing", "Supervisor"], x: COL.lead, y: 72, department: "Booking & Ticketing" },
-    officers: [
-      { name: "MRF", role: ["Airline Reservations &", "Ticketing Officer"], x: COL.officer, y: 8, department: "Booking & Ticketing" },
-      { name: "MRF", role: ["Hotel & Travel", "Reservations Officer"], x: COL.officer, y: 72, department: "Booking & Ticketing" },
-      { name: "MRF", role: ["Visa & Travel", "Documentation Officer"], x: COL.officer, y: 136, department: "Booking & Ticketing" },
-    ],
-    bars: [{ label: ["Interns"], tone: "teal", x: COL.last, y: 8, h: 180 }],
-  },
-  {
-    lead: { name: "MRF", role: ["Tours & Events", "Operations Supervisor"], x: COL.lead, y: 255, department: "Tours & Events" },
-    officers: [
-      { name: "MRF", role: ["Educational Tour", "Operations Officer"], x: COL.officer, y: 222, department: "Tours & Events" },
-      { name: "MRF", role: ["Corporate & Leisure Tour", "Operations Officer"], x: COL.officer, y: 288, department: "Tours & Events" },
-    ],
-    then: { name: "MRF", role: ["Tour Coordinators"], x: COL.last, y: 255, department: "Tours & Events" },
-    bars: [
-      { label: ["Interns"], tone: "brand", x: COL.bar, y: 196, h: 152 },
-      { label: ["External Service Partners"], tone: "teal", x: COL.partner, y: 196, h: 152 },
-    ],
-  },
-  {
-    lead: { name: "MRF", role: ["Ground Transport &", "Logistics Coordinator"], x: COL.lead, y: 384, department: "Ground Transport & Logistics" },
-    officers: [{ name: "MRF", role: ["Dispatch and Drivers"], x: COL.officer, y: 384, department: "Ground Transport & Logistics" }],
-    bars: [
-      { label: ["Interns"], tone: "brand", x: COL.last, y: 361, h: 80 },
-      { label: ["External", "Transport", "Providers"], tone: "teal", x: COL.last + 50, y: 361, h: 80 },
-    ],
-  },
-  {
-    lead: { name: "MRF", role: ["Operations Support", "Coordinator"], x: COL.lead, y: 493, department: "Operations Support" },
-    officers: [
-      { name: "MRF", role: ["Travel Assistance Officer"], x: COL.officer, y: 462, department: "Operations Support" },
-      { name: "MRF", role: ["Trip Documentation &", "Reports Assistant"], x: COL.officer, y: 524, department: "Operations Support" },
-    ],
-    bars: [{ label: ["Interns"], tone: "brand", x: COL.last, y: 456, h: 122 }],
-  },
-  {
-    lead: { name: "Sales and Marketing Department", role: ["Separate Division"], x: COL.lead, y: 602, department: "Sales and Marketing" },
-    officers: [],
-    bars: [],
-  },
+const SEED: Person[] = [
+  seat("ceo", "", "Amirhossein Moghaddasi", "CEO", "Executive Management"),
+  seat("coo", "ceo", "Fatemeh Moghaddasi", "COO", "Executive Management"),
+  seat("hr", "coo", "Evangeline Garcia", "Head of HR and Admin", "HR & Admin", "garcia-e"),
+  seat("finance", "coo", "Bobby Decena", "Finance", "Finance", "decena-b"),
+  seat("operations", "coo", "Rizza Grace Narra", "MET Travel and Tours Corp.", "MET Travel and Tours Corp."),
+  seat("quality", "coo", "Alvin Fadul", "Quality and Compliance", "Quality and Compliance"),
+  seat("booking", "operations", "MRF", "Booking & Ticketing Supervisor", "Booking & Ticketing"),
+  seat("airline", "booking", "MRF", "Airline Reservations & Ticketing Officer", "Booking & Ticketing"),
+  seat("hotel", "booking", "MRF", "Hotel & Travel Reservations Officer", "Booking & Ticketing"),
+  seat("visa", "booking", "MRF", "Visa & Travel Documentation Officer", "Booking & Ticketing"),
+  seat("tours", "operations", "MRF", "Tours & Events Operations Supervisor", "Tours & Events"),
+  seat("educational", "tours", "MRF", "Educational Tour Operations Officer", "Tours & Events"),
+  seat("leisure", "tours", "MRF", "Corporate & Leisure Tour Operations Officer", "Tours & Events"),
+  seat("coordinators", "tours", "MRF", "Tour Coordinators", "Tours & Events"),
+  seat("transport", "operations", "MRF", "Ground Transport & Logistics Coordinator", "Ground Transport & Logistics"),
+  seat("drivers", "transport", "MRF", "Dispatch and Drivers", "Ground Transport & Logistics"),
+  seat("support", "operations", "MRF", "Operations Support Coordinator", "Operations Support"),
+  seat("assistance", "support", "MRF", "Travel Assistance Officer", "Operations Support"),
+  seat("documentation", "support", "MRF", "Trip Documentation & Reports Assistant", "Operations Support"),
+  seat("sales", "operations", "Sales and Marketing Department", "Separate Division", "Sales and Marketing"),
 ];
 
-/** Connectors meet a seat at the middle of its name block. */
-const mid = (seat: Seat) => seat.y + 17;
+const interns: Group = { label: "Interns", tone: "brand" };
+const GROUPS: Record<string, Group[]> = {
+  booking: [{ label: "Interns", tone: "teal" }],
+  tours: [interns, { label: "External Service Partners", tone: "teal" }],
+  transport: [interns, { label: "External Transport Providers", tone: "teal" }],
+  support: [interns],
+};
 
-/** One line in, a rounded bracket, one line out to each seat. */
-function bracket(fromX: number, fromY: number, trunk: number, seats: Seat[]) {
-  const ys = seats.map(mid);
-  const toX = seats[0].x;
-  if (ys.length === 1 && ys[0] === fromY) return `M${fromX} ${fromY}H${toX}`;
-  const top = ys[0], bottom = ys[ys.length - 1];
-  const inner = ys.slice(1, -1).map((y) => `M${trunk} ${y}H${toX}`).join("");
-  return `M${fromX} ${fromY}H${trunk}M${toX} ${top}H${trunk + 12}Q${trunk} ${top} ${trunk} ${top + 12}V${bottom - 12}Q${trunk} ${bottom} ${trunk + 12} ${bottom}H${toX}${inner}`;
+const NO_EDITS: Edit[] = [];
+
+const vacant = (p: Person) => p.name === "MRF";
+const isDivision = (p: Person) => p.id === "sales";
+const title = (p: Person) => (vacant(p) ? p.position : p.name);
+const person = (p: Person) => (vacant(p) ? `Vacant: ${p.position}` : `${p.name}, ${p.position}`);
+const initials = (name: string) => name.split(" ").filter(Boolean).map((part) => part[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join("");
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** The saved changes laid over the original chart, with employee record departments. */
+function useChart() {
+  const [edits, saveEdits] = useDemoRecords<Edit>("met-demo-org-chart-v1", NO_EDITS);
+  const [records] = useEmployees();
+  const people: Person[] = SEED.map((base) => {
+    const edit = edits.find((e) => e.id === base.id);
+    const record = records.find((r) => r.id === base.employee);
+    return { ...base, ...edit, department: edit?.department || record?.department || base.department };
+  });
+  const reportsOf = (id: string) => people.filter((p) => p.parent === id);
+  const managerOf = (p: Person) => people.find((m) => m.id === p.parent);
+  /** From the top of the chart down to the position itself. */
+  const chainOf = (p: Person) => {
+    const chain = [p];
+    for (let next = managerOf(p); next && !chain.includes(next); next = managerOf(next)) chain.unshift(next);
+    return chain;
+  };
+  return { people, records, edits, saveEdits, reportsOf, managerOf, chainOf };
 }
+type Chart = ReturnType<typeof useChart>;
+type Open = (id: string) => void;
 
-const links = [
-  bracket(COL.coo + W, mid(coo), 320, heads),
-  bracket(COL.head + W, mid(operations), 502, teams.map((t) => t.lead)),
-  ...teams.flatMap(({ lead, officers, then, bars }) => {
-    if (!officers.length) return [];
-    const y = mid(lead);
-    const end = bars[bars.length - 1] ?? then;
-    return [bracket(lead.x + W, y, 684, officers), `M${officers.length > 1 ? 684 : COL.officer + W} ${y}H${end.x}`];
-  }),
-];
-
-const holders = [ceo, coo, ...heads];
-/** Who each position reports to, following the lines on the chart. */
-const reportsTo = new Map<Seat, Seat>([
-  [coo, ceo],
-  ...heads.map((head): [Seat, Seat] => [head, coo]),
-  ...teams.flatMap(({ lead, officers, then }): [Seat, Seat][] => [
-    [lead, operations],
-    ...[...officers, ...(then ? [then] : [])].map((seat): [Seat, Seat] => [seat, lead]),
-  ]),
-]);
-const seats = [...holders, ...teams.flatMap((t) => [t.lead, ...t.officers, ...(t.then ? [t.then] : [])])];
-
-const vacant = (seat: Seat) => seat.name === "MRF";
-const isDivision = (seat: Seat) => seat.name === "Sales and Marketing Department";
-const position = (seat: Seat) => seat.role.join(" ");
-const title = (seat: Seat) => (vacant(seat) ? position(seat) : seat.name);
-const person = (seat: Seat) => (vacant(seat) ? `Vacant: ${position(seat)}` : `${seat.name}, ${position(seat)}`);
-
-/** Geometry is drawn on a 1132 × 650 canvas; CSS scales it with `--u`. */
-const at = (x: number, y: number, width: number, height?: number) => ({
-  left: `calc(var(--u) * ${x})`,
-  top: `calc(var(--u) * ${y})`,
-  width: `calc(var(--u) * ${width})`,
-  ...(height ? { height: `calc(var(--u) * ${height})` } : {}),
-});
-
-type Open = (seat: Seat) => void;
-
-function Card({ seat, department, onOpen }: { seat: Seat; department: string; onOpen: Open }) {
+function Card({ p, chart, editing, onOpen }: { p: Person; chart: Chart; editing: boolean; onOpen: Open }) {
+  const manager = chart.managerOf(p);
+  const count = chart.reportsOf(p.id).length;
+  /* The preview opens below when there is no room above inside the scrolling chart. */
+  const place = (el: HTMLElement) => {
+    const box = el.closest(`.${styles.scroll}`)?.getBoundingClientRect();
+    el.dataset.below = String(Boolean(box) && el.getBoundingClientRect().top - box!.top < 180);
+  };
   return (
-    <button type="button" className={`${styles.card} ${seat.y < 80 ? styles.tipBelow : ""}`} style={at(seat.x, seat.y, W)} aria-label={`${person(seat)}, ${department}. View details`} onClick={() => onOpen(seat)}>
-      <span className={`${styles.cardName} ${seat.name.length > 24 ? styles.long : ""}`}>{seat.name}</span>
-      <span className={styles.cardRole}>{seat.role.map((line) => <span key={line}>{line}</span>)}</span>
+    <button type="button" className={`${styles.card} ${editing ? styles.editable : ""}`} aria-label={`${person(p)}, ${p.department}. ${editing ? "Edit" : "View details"}`}
+      onClick={() => onOpen(p.id)} onMouseEnter={(e) => place(e.currentTarget)} onFocus={(e) => place(e.currentTarget)}>
+      <span className={styles.cardName}>{p.name}</span>
+      <span className={styles.cardRole}>{p.position}</span>
+      {editing && <span className={styles.pencil} aria-hidden="true"><Pencil size={12} /></span>}
       <span className={styles.tip} aria-hidden="true">
-        <strong>{vacant(seat) ? "Vacant position" : seat.name}</strong>
-        <span>{position(seat)}</span>
-        <span>{department}</span>
+        <span className={styles.tipHead}>
+          <span className={styles.avatar}>{vacant(p) ? <UserPlus size={15} /> : initials(p.name)}</span>
+          <span className={styles.tipName}><strong>{vacant(p) ? "Vacant position" : p.name}</strong><span>{p.position}</span></span>
+        </span>
+        <span className={styles.tipFacts}>
+          <span>{p.department}</span>
+          {manager && <span>Reports to {title(manager)}</span>}
+          {count > 0 && <span>{plural(count, "direct report")}</span>}
+        </span>
+        <span className={styles.tipMore}>{editing ? "Click to edit" : "Click for full details"}</span>
       </span>
     </button>
   );
 }
 
-/** The chart as drawn: left to right, scales with its container. */
-function Diagram({ departmentOf, onOpen }: { departmentOf: (seat: Seat) => string; onOpen: Open }) {
+/* Chart geometry, in unscaled pixels. */
+const CARD = 150;
+const COLUMN = CARD + 34;
+const BAR = 40;
+/** A team with side bars is at least this tall, so their labels fit. */
+const BAR_MIN = 104;
+
+type Spot = { x: number; y: number };
+/** A box: its full height, and the middle of its name plate, where lines attach. */
+type Size = { h: number; a: number };
+const UNMEASURED: Size = { h: 44, a: 12 };
+type Side = { key: string; group: Group; x: number; y: number; h: number };
+/** A placed branch. `at` holds name plate middles; `top` and `bottom` bound everything in it. */
+type Block = { at: Map<string, Spot>; bars: Side[]; top: number; bottom: number };
+
+const shift = (block: Block, by: number): Block => ({
+  at: new Map([...block.at].map(([id, spot]) => [id, { x: spot.x, y: spot.y + by }])),
+  bars: block.bars.map((bar) => ({ ...bar, y: bar.y + by })),
+  top: block.top + by,
+  bottom: block.bottom + by,
+});
+
+/** One line out of the parent, a rounded bracket, one line into each report. */
+function bracket(from: Spot, to: Spot[]) {
+  const x = from.x + CARD;
+  const trunk = x + 16;
+  const ys = to.map((spot) => spot.y);
+  const top = Math.min(from.y, ...ys);
+  const bottom = Math.max(from.y, ...ys);
+  const stubs = to.map((spot) => {
+    const bend = Math.min(8, Math.abs(spot.y - from.y));
+    const toward = spot.y < from.y ? bend : -bend;
+    const end = spot.y === top || spot.y === bottom;
+    return end && bend ? `M${trunk} ${spot.y + toward}Q${trunk} ${spot.y} ${trunk + 8} ${spot.y}H${spot.x}` : `M${trunk} ${spot.y}H${spot.x}`;
+  }).join("");
+  const low = top === from.y ? top : top + 8;
+  const high = bottom === from.y ? bottom : bottom - 8;
+  return `M${x} ${from.y}H${trunk}M${trunk} ${low}V${high}${stubs}`;
+}
+
+/**
+ * Columns follow the reporting depth. Where only one of several reports leads a team, the
+ * others sit tightly around it, so that team's size does not push them apart.
+ */
+function arrange(chart: Chart, person: Person, depth: number, size: (id: string) => Size, seen: Set<string>): Block {
+  seen.add(person.id);
+  const x = depth * COLUMN;
+  const { h, a } = size(person.id);
+  const reports = chart.reportsOf(person.id).filter((report) => !seen.has(report.id));
+  const groups = GROUPS[person.id] ?? [];
+  const leads = (id: string) => chart.reportsOf(id).length > 0 || Boolean(GROUPS[id]);
+  const kids = reports.map((report) => arrange(chart, report, depth + 1, size, seen));
+  const hubs = reports.map((report, i) => (leads(report.id) ? i : -1)).filter((i) => i >= 0);
+  const placed: Block[] = [];
+
+  if (hubs.length === 1 && reports.length > 1) {
+    const hub = hubs[0];
+    const centre = kids[hub].at.get(reports[hub].id)!.y;
+    const own = size(reports[hub].id);
+    placed[hub] = kids[hub];
+    let edge = centre - own.a - 6;
+    for (let i = hub - 1; i >= 0; i--) {
+      placed[i] = shift(kids[i], edge - kids[i].bottom);
+      edge = placed[i].top - 6;
+    }
+    edge = centre - own.a + own.h + 6;
+    for (let i = hub + 1; i < kids.length; i++) {
+      placed[i] = shift(kids[i], edge - kids[i].top);
+      edge = placed[i].bottom + 6;
+    }
+  } else {
+    let edge = 0;
+    kids.forEach((kid, i) => {
+      placed[i] = shift(kid, edge - kid.top);
+      edge = placed[i].bottom + (leads(reports[i].id) ? 12 : 6);
+    });
+  }
+
+  let top = placed.length ? Math.min(...placed.map((block) => block.top)) : 0;
+  let bottom = placed.length ? Math.max(...placed.map((block) => block.bottom)) : h;
+  if (groups.length && bottom - top < BAR_MIN) {
+    const pad = (BAR_MIN - (bottom - top)) / 2;
+    top -= pad;
+    bottom += pad;
+  }
+  const spots = placed.map((block, i) => block.at.get(reports[i].id)!);
+  const y = spots.length ? (spots[0].y + spots[spots.length - 1].y) / 2 : (top + bottom) / 2 - h / 2 + a;
+  const at = new Map<string, Spot>([[person.id, { x, y }]]);
+  placed.forEach((block) => block.at.forEach((spot, id) => at.set(id, spot)));
+  const barsFrom = x + COLUMN + (reports.length ? CARD + 14 : 0);
+  const bars = groups.map((group, i) => ({ key: `${person.id}-${group.label}`, group, x: barsFrom + i * (BAR + 8), y: top, h: bottom - top }));
+
+  return {
+    at,
+    bars: [...placed.flatMap((block) => block.bars), ...bars],
+    top: Math.min(top, y - a),
+    bottom: Math.max(bottom, y - a + h),
+  };
+}
+
+/** Left to right chart. Boxes size to their text; they are measured, then placed and joined. */
+function Diagram({ chart, editing, onOpen, fit }: { chart: Chart; editing: boolean; onOpen: Open; fit: boolean }) {
+  const scroll = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [heights, setHeights] = useState<Record<string, Size>>({});
+  const [zoom, setZoom] = useState(1);
+
+  const seen = new Set<string>();
+  /* Each top position gets its own tree, stacked below the one before. */
+  const trees = chart.people.filter((p) => !p.parent).reduce<Block[]>((done, root) => {
+    const block = arrange(chart, root, 0, (id) => heights[id] ?? UNMEASURED, seen);
+    const last = done[done.length - 1];
+    const by = (last ? last.bottom + 16 : 0) - block.top;
+    return [...done, shift(block, by)];
+  }, []);
+  const spots = new Map(trees.flatMap((tree) => [...tree.at]));
+  const bars = trees.flatMap((tree) => tree.bars);
+  const width = Math.max(...[...spots.values()].map((spot) => spot.x + CARD), ...bars.map((bar) => bar.x + BAR)) + 8;
+  const tall = trees.length ? trees[trees.length - 1].bottom : 0;
+  /* Connectors are drawn from the final positions, so they always meet their boxes. */
+  const lines = chart.people.flatMap((p) => {
+    const from = spots.get(p.id);
+    if (!from) return [];
+    const to = chart.reportsOf(p.id).flatMap((report) => spots.get(report.id) ?? []).sort((a, b) => a.y - b.y);
+    const side = bars.filter((bar) => GROUPS[p.id]?.some((group) => bar.key === `${p.id}-${group.label}`));
+    /* Side bars are joined from the last box on each row, so no line runs across a box. */
+    const ends = side.length ? (to.length ? to : [from]) : [];
+    return [
+      to.length ? bracket(from, to) : "",
+      ...ends.map((spot) => `M${spot.x + CARD} ${spot.y}H${side[0].x}`),
+      ...side.slice(1).map((bar) => `M${bar.x - 8} ${from.y}H${bar.x}`),
+    ];
+  }).join("");
+
+  useEffect(() => {
+    const box = scroll.current;
+    const content = stage.current;
+    if (!box || !content) return;
+    const measure = () => {
+      const next: Record<string, Size> = {};
+      content.querySelectorAll<HTMLElement>("[data-node]").forEach((el) => {
+        const plate = el.querySelector<HTMLElement>(`.${styles.cardName}`);
+        next[el.dataset.node!] = { h: el.offsetHeight, a: plate ? plate.offsetTop + plate.offsetHeight / 2 : el.offsetHeight / 2 };
+      });
+      setHeights((old) => (Object.keys(next).every((id) => old[id]?.h === next[id].h && old[id]?.a === next[id].a) ? old : next));
+      /* The page view shrinks to its width; the enlarged view grows to fill it. Past the limits it scrolls. */
+      if (box.clientWidth) {
+        const ratio = (box.clientWidth - 8) / width;
+        setZoom(fit ? Math.max(0.8, Math.min(1, ratio)) : Math.max(1, Math.min(1.5, ratio)));
+      }
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    content.querySelectorAll("[data-node]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [fit, width, chart.edits]);
+
   return (
-    <div className={styles.canvas}>
-      <div className={styles.stage} role="group" aria-label="MET Travel & Tours organizational chart">
-        <svg className={styles.lines} viewBox="0 0 1132 650" aria-hidden="true"><path d={links.join("")} /></svg>
-        <span className={styles.stageLogo} style={at(4, 70, 240, 150)}><Image src={metLogo} alt="" /></span>
-        {seats.map((seat) => <Card key={`${seat.x}-${seat.y}`} seat={seat} department={departmentOf(seat)} onOpen={onOpen} />)}
-        {teams.flatMap((t) => t.bars).map((bar) => (
-          <span key={`${bar.x}-${bar.y}`} className={`${styles.bar} ${styles[`${bar.tone}Fill`]}`} style={at(bar.x, bar.y, BAR, bar.h)}>
-            <span>{bar.label.map((line) => <span key={line}>{line}</span>)}</span>
+    <div ref={scroll} className={styles.scroll}>
+      <div ref={stage} className={styles.stage} role="group" aria-label="MET Travel & Tours organizational chart" style={{ width, height: tall, zoom }}>
+        <svg className={styles.lines} width={width} height={tall} aria-hidden="true">
+          <path d={lines} />
+        </svg>
+        <Image src={metLogo} alt="" className={styles.chartLogo} />
+        {chart.people.map((p) => {
+          const spot = spots.get(p.id);
+          return spot && (
+            <div key={p.id} data-node={p.id} className={styles.place} style={{ left: spot.x, top: spot.y - (heights[p.id] ?? UNMEASURED).a, width: CARD }}>
+              <Card p={p} chart={chart} editing={editing} onOpen={onOpen} />
+            </div>
+          );
+        })}
+        {bars.map((bar) => (
+          <span key={bar.key} className={`${styles.bar} ${styles[`${bar.group.tone}Fill`]}`} style={{ left: bar.x, top: bar.y, width: BAR, height: bar.h }}>
+            <span>{bar.group.label}</span>
           </span>
         ))}
       </div>
@@ -157,39 +298,28 @@ function Diagram({ departmentOf, onOpen }: { departmentOf: (seat: Seat) => strin
 }
 
 /** The same structure for phones: top to bottom, indented by reporting line. */
-function List({ departmentOf, onOpen }: { departmentOf: (seat: Seat) => string; onOpen: Open }) {
-  const row = (seat: Seat) => (
-    <button type="button" className={styles.seat} aria-label={`${person(seat)}, ${departmentOf(seat)}. View details`} onClick={() => onOpen(seat)}>
-      <strong>{seat.name}</strong><span>{position(seat)}</span>
-    </button>
-  );
+function List({ chart, editing, onOpen }: { chart: Chart; editing: boolean; onOpen: Open }) {
+  const branch = (p: Person): ReactNode => {
+    const reports = chart.reportsOf(p.id);
+    const groups = GROUPS[p.id] ?? [];
+    return (
+      <li key={p.id}>
+        <button type="button" className={styles.seat} aria-label={`${person(p)}, ${p.department}. ${editing ? "Edit" : "View details"}`} onClick={() => onOpen(p.id)}>
+          <strong>{p.name}</strong><span>{p.position}</span>
+        </button>
+        {(reports.length > 0 || groups.length > 0) && (
+          <ul>
+            {reports.map(branch)}
+            {groups.length > 0 && <li className={styles.groups}>{groups.map((group) => <span key={group.label} className={styles[`${group.tone}Fill`]}>{group.label}</span>)}</li>}
+          </ul>
+        )}
+      </li>
+    );
+  };
   return (
     <div className={styles.list}>
       <Image src={metLogo} alt="MET Travel & Tours" className={styles.logo} />
-      {row(ceo)}
-      {row(coo)}
-      <ul>
-        {heads.map((head) => (
-          <li key={head.name}>
-            {row(head)}
-            {head === operations && (
-              <ul>
-                {teams.map(({ lead, officers, then, bars }) => (
-                  <li key={lead.role[0]}>
-                    {row(lead)}
-                    {officers.length > 0 && (
-                      <ul>
-                        {[...officers, ...(then ? [then] : [])].map((seat) => <li key={seat.role[0]}>{row(seat)}</li>)}
-                        <li className={styles.groups}>{bars.map((bar) => <span key={bar.label[0]} className={styles[`${bar.tone}Tag`]}>{bar.label.join(" ")}</span>)}</li>
-                      </ul>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
+      <ul className={styles.roots}>{chart.people.filter((p) => !p.parent).map(branch)}</ul>
     </div>
   );
 }
@@ -200,40 +330,153 @@ const Item = ({ label, value, wide }: { label: string; value: string; wide?: boo
  * Work details only. Personal information and compliance documents are never
  * rendered here: the portal has no sign-in yet, so they cannot be restricted.
  */
-function Details({ seat, department, onClose }: { seat: Seat; department: string; onClose: () => void }) {
-  const manager = reportsTo.get(seat);
-  const reports = seats.filter((other) => reportsTo.get(other) === seat);
-  const groups = teams.find((team) => team.lead === seat)?.bars.map((bar) => bar.label.join(" ")) ?? [];
+function Details({ p, chart, record, job, onOpen, onEdit, onClose }: { p: Person; chart: Chart; record?: DemoRow; job?: DemoRow; onOpen: Open; onEdit?: () => void; onClose: () => void }) {
+  const manager = chart.managerOf(p);
+  const chain = chart.chainOf(p);
+  const reports = chart.reportsOf(p.id);
+  const groups = GROUPS[p.id]?.map((group) => group.label) ?? [];
+  const duties = job?.responsibilities.split("\n").filter(Boolean) ?? [];
   return (
-    <Modal title={title(seat)} subtitle={vacant(seat) ? "Vacant position (MRF)" : position(seat)} size="sm" onClose={onClose}>
-      <dl className={details.grid}>
-        <Item label={isDivision(seat) ? "Unit" : "Name"} value={vacant(seat) ? "Not yet filled" : seat.name} />
-        <Item label="Position" value={position(seat)} />
-        <Item label="Department" value={department} />
-        <Item label="Reports to" value={manager ? title(manager) : "No reporting line shown"} />
-        {reports.length > 0 && <Item label="Direct reports" value={reports.map(title).join("\n")} wide />}
-        {groups.length > 0 && <Item label="Also in this team" value={groups.join(", ")} wide />}
-      </dl>
-      <p className={styles.restricted}>Personal information and compliance documents are restricted to authorized staff and are not shown in this chart.</p>
+    <Modal title={title(p)} subtitle={vacant(p) ? "Vacant position (MRF)" : p.position} onClose={onClose}
+      icon={vacant(p) ? <UserPlus size={18} aria-hidden="true" /> : <span className={styles.initials}>{initials(p.name)}</span>}
+      footer={onEdit && <button type="button" className={details.btnPrimary} onClick={onEdit}>Edit</button>}>
+      <div className={styles.profile}>
+        {chain.length > 1 && (
+          <nav className={styles.chain} aria-label="Reporting line">
+            {chain.map((step, i) => (
+              <span key={step.id}>
+                {i > 0 && <ChevronRight size={13} aria-hidden="true" />}
+                {step.id === p.id ? <b>{title(step)}</b> : <button type="button" onClick={() => onOpen(step.id)}>{title(step)}</button>}
+              </span>
+            ))}
+          </nav>
+        )}
+        <dl className={details.grid}>
+          <Item label={isDivision(p) ? "Unit" : "Name"} value={vacant(p) ? "Not yet filled" : p.name} />
+          <Item label="Position" value={p.position} />
+          <Item label="Department" value={p.department} />
+          <Item label="Reports to" value={manager ? title(manager) : "No reporting line shown"} />
+          {record && <>
+            <Item label="Employee ID" value={record.code || "Not recorded"} />
+            <Item label="Employment type" value={record.employment || "Not recorded"} />
+            <Item label="Date hired" value={record.hire || "Not recorded"} />
+            <Item label="Work email" value={record.email || "Not recorded"} />
+            <div className={details.item}><dt>Status</dt><dd><StatusBadge status={record.status} /></dd></div>
+          </>}
+        </dl>
+        {job && (
+          <section>
+            <h3>About the role</h3>
+            <p>{job.summary}</p>
+            {duties.length > 0 && <ul className={styles.duties}>{duties.map((duty) => <li key={duty}>{duty}</li>)}</ul>}
+          </section>
+        )}
+        {reports.length > 0 && (
+          <section>
+            <h3>Direct reports ({reports.length})</h3>
+            <div className={styles.reports}>
+              {reports.map((report) => (
+                <button key={report.id} type="button" onClick={() => onOpen(report.id)}>
+                  <span><strong>{title(report)}</strong><small>{vacant(report) ? "Vacant position" : report.position}</small></span>
+                  <ChevronRight size={15} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {groups.length > 0 && (
+          <section>
+            <h3>Also in this team</h3>
+            <div className={styles.tags}>{groups.map((group) => <span key={group}>{group}</span>)}</div>
+          </section>
+        )}
+        <p className={styles.restricted}>Personal information and compliance documents are restricted to authorized staff and are not shown in this chart.</p>
+      </div>
     </Modal>
   );
 }
 
-export function OrgChart({ enlarged, onCloseEnlarged }: { enlarged: boolean; onCloseEnlarged: () => void }) {
-  const [records] = useEmployees();
-  const [selected, setSelected] = useState<Seat | null>(null);
-  /* People with an employee record show the department saved on it. */
-  const departmentOf = (seat: Seat) => records.find((record) => record.id === seat.employee)?.department || seat.department;
+function Editor({ p, chart, onClose }: { p: Person; chart: Chart; onClose: () => void }) {
+  const [name, setName] = useState(vacant(p) ? "" : p.name);
+  const [position, setPosition] = useState(p.position);
+  const [department, setDepartment] = useState(p.department);
+  const [parent, setParent] = useState(p.parent);
+  const [message, setMessage] = useState("");
+  /* Nobody can report to themselves or to someone below them. */
+  const choices = chart.people.filter((other) => !chart.chainOf(other).some((step) => step.id === p.id));
+
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    if (!position.trim()) { setMessage("Enter a position."); return; }
+    const saved = chart.edits.find((edit) => edit.id === p.id);
+    const changed = department.trim() !== p.department;
+    chart.saveEdits([...chart.edits.filter((edit) => edit.id !== p.id), {
+      id: p.id,
+      name: name.trim() || "MRF",
+      position: position.trim(),
+      department: changed ? department.trim() : saved?.department ?? "",
+      parent,
+    }]);
+    onClose();
+  };
+
+  return (
+    <Modal title="Edit position" subtitle={title(p)} onClose={onClose}>
+      <form className={forms.stack} onSubmit={save}>
+        <div className={forms.fields}>
+          <label>Name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Leave blank if vacant" maxLength={80} /></label>
+          <label>Position / designation *<input required value={position} onChange={(e) => setPosition(e.target.value)} maxLength={90} /></label>
+          <label>Department<input value={department} onChange={(e) => setDepartment(e.target.value)} maxLength={80} /></label>
+          {p.parent && (
+            <label>Reports to
+              <Select value={parent} onChange={(e) => setParent(e.target.value)}>
+                {choices.map((other) => <option key={other.id} value={other.id}>{vacant(other) ? other.position : `${other.name} · ${other.position}`}</option>)}
+              </Select>
+            </label>
+          )}
+        </div>
+        <p className={forms.muted}>Changes apply to this chart only and are saved in this browser. HR records are not changed.</p>
+        {message && <p role="alert" className={forms.msgError}>{message}</p>}
+        <div className={`${forms.actions} ${forms.formActions}`}>
+          <button type="button" onClick={onClose}>Cancel</button>
+          <button className={forms.primary}>Save changes</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export function OrgChart({ enlarged, onCloseEnlarged, canEdit, editing }: { enlarged: boolean; onCloseEnlarged: () => void; canEdit: boolean; editing: boolean }) {
+  const chart = useChart();
+  const [jobs] = useJobs();
+  const [selected, setSelected] = useState("");
+  const [edited, setEdited] = useState("");
+  const current = chart.people.find((p) => p.id === selected);
+  const target = chart.people.find((p) => p.id === edited);
+  /* An employee record only applies while the box still names that person. */
+  const record = current ? chart.records.find((r) => r.id === current.employee && r.name === current.name) : undefined;
+  /* The saved position wins; otherwise a job description with the same title. Unwritten drafts are left out. */
+  const job = current ? jobs.find((row) => (record ? ids(record.positions || "").includes(row.id) : row.title === current.position) && row.summary !== "Job description pending review.") : undefined;
+  const open: Open = editing ? setEdited : setSelected;
+
+  const reset = async () => {
+    if (await confirmDialog("Restore the original chart? Every saved change to it is removed.")) chart.saveEdits([]);
+  };
+
   return (
     <>
-      <div className={`${styles.scroll} ${styles.wide}`}><Diagram departmentOf={departmentOf} onOpen={setSelected} /></div>
-      <List departmentOf={departmentOf} onOpen={setSelected} />
+      {editing && chart.edits.length > 0 && <button type="button" className={styles.reset} onClick={reset}>Restore original chart</button>}
+      <div className={styles.wide}>
+        <Diagram chart={chart} editing={editing} onOpen={open} fit />
+      </div>
+      <List chart={chart} editing={editing} onOpen={open} />
       {enlarged && (
         <Modal title="Organizational Chart" subtitle="MET Travel & Tours Corp." size="xl" icon={<Maximize2 size={18} aria-hidden="true" />} onClose={onCloseEnlarged}>
-          <div className={`${styles.scroll} ${styles.zoom}`}><Diagram departmentOf={departmentOf} onOpen={setSelected} /></div>
+          <Diagram chart={chart} editing={editing} onOpen={open} fit={false} />
         </Modal>
       )}
-      {selected && <Details seat={selected} department={departmentOf(selected)} onClose={() => setSelected(null)} />}
+      {current && !editing && <Details p={current} chart={chart} record={record} job={job} onOpen={setSelected} onEdit={canEdit ? () => { setSelected(""); setEdited(current.id); } : undefined} onClose={() => setSelected("")} />}
+      {target && canEdit && <Editor key={target.id} p={target} chart={chart} onClose={() => setEdited("")} />}
     </>
   );
 }
