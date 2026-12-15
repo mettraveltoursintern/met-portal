@@ -73,8 +73,8 @@
   /* Darker brand pink: readable on the light pink hover fill. */
   --brand-strong: #a21e54;
   /* Subtle tints of the one official pink, not separate shades, for filled-control feedback. */
-  --brand-hover: color-mix(in srgb, var(--brand) 90%, black);
-  --brand-active: color-mix(in srgb, var(--brand) 80%, black);
+  --brand-hover: color-mix(in srgb, var(--brand) 82%, black);
+  --brand-active: color-mix(in srgb, var(--brand) 70%, black);
   --control-boundary: var(--border-control);
   --control-pad-x: 10px;
   --control-radius: var(--radius-md);
