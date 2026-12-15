@@ -80,10 +80,6 @@
   background-size: 14px;
 }
 
-:where(select):hover:not(:disabled, :focus) {
-  border-color: var(--text-muted);
-}
-
 :where(select):disabled {
   opacity: 0.6;
 }
