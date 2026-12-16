@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Inter, Lora } from "next/font/google";
 import styles from "./FontSwitch.module.css";
 
@@ -28,6 +28,7 @@ const choose = (value: string) => {
 
 export function FontSwitch() {
   const font = useSyncExternalStore(watch, read, () => "new");
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add(inter.variable, lora.variable);
@@ -35,10 +36,13 @@ export function FontSwitch() {
   }, [font]);
   return (
     <div className={styles.switch} role="group" aria-label="Compare font styles">
-      <span>Font</span>
-      {(["old", "new", "brand"] as const).map((value) => (
-        <button key={value} type="button" aria-pressed={font === value} onClick={() => choose(value)}>{LABELS[value]}</button>
-      ))}
+      <button type="button" className={styles.toggle} aria-expanded={open} aria-label={open ? "Hide font options" : "Show font options"} onClick={() => setOpen((v) => !v)}>Aa</button>
+      {open && <>
+        <span>Font</span>
+        {(["old", "new", "brand"] as const).map((value) => (
+          <button key={value} type="button" aria-pressed={font === value} onClick={() => choose(value)}>{LABELS[value]}</button>
+        ))}
+      </>}
     </div>
   );
 }
