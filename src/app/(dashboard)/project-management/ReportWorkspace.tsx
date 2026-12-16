@@ -84,7 +84,7 @@ export function ReportWorkspace({data,employees,departments,initialProject,initi
  if(historyMode)return <div className={styles.reportWorkspace}><ReportHistoryPanel projects={data.projects} departments={departments} onView={openHistory} onNew={()=>onNavigate("generate")}/>{selectedHistory&&<dialog ref={dialogRef} className={styles.previewDialog} aria-labelledby="report-preview-title" onCancel={e=>{e.preventDefault();closeHistory();}}>{viewer}</dialog>}</div>;
  return <div className={styles.reportWorkspace}>
   <section className={styles.panel+" "+styles.reportSetup}><div className={styles.heading}><div><h2>Progress Reports</h2><p>Create management reports from the latest saved records.</p></div><button onClick={()=>onNavigate("history")}><History size={16}/> Report History ({history.length})</button></div>
-   <form onSubmit={generate} className={styles.reportFilters}>
+   <form onSubmit={generate} className={styles.reportFilters} noValidate>
     <label>Project<select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">All projects</option>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <label>Department<select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">All departments</option>{departments.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <label>Assigned person<select value={filters.employee} onChange={e=>patch({employee:e.target.value})}><option value="">All employees</option>{employees.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>

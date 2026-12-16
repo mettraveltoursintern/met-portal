@@ -3,6 +3,7 @@ import {Select} from "@/components/ui/Select";
 import { useState, type FormEvent } from "react";
 import { ImageUpload } from "./ImageUpload";
 import { Modal } from "@/components/ui/Modal";
+import { safeExternalUrl } from "@/lib/demo/records";
 import styles from "./EditServiceDialog.module.css";
 
 export interface ServiceFormValues {
@@ -28,6 +29,7 @@ const NEW_CATEGORY = "__new__";
 export function EditServiceDialog({ isNew, initial, categories, message, onCancel, onSave }: EditServiceDialogProps) {
   const [form, setForm] = useState(initial);
   const [newCategory, setNewCategory] = useState(false);
+  const [fieldError, setFieldError] = useState<{ key: string; text: string } | null>(null);
 
   function change<K extends keyof ServiceFormValues>(key: K, value: ServiceFormValues[K]) {
     setForm(old => ({ ...old, [key]: value }));
@@ -35,6 +37,11 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (!form.title.trim()) { setFieldError({ key: "title", text: "Service title is required." }); return; }
+    if (!form.category.trim()) { setFieldError({ key: "category", text: "Category is required." }); return; }
+    if (form.profileUrl.trim() && !safeExternalUrl(form.profileUrl.trim())) { setFieldError({ key: "profileUrl", text: "Use a public HTTPS URL for the profile PDF." }); return; }
+    if (form.photoUrl.trim() && !safeExternalUrl(form.photoUrl.trim())) { setFieldError({ key: "photoUrl", text: "Use a public HTTPS URL for the photo." }); return; }
+    setFieldError(null);
     onSave(form);
   }
 
@@ -50,13 +57,14 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
         </>
       }
     >
-      <form id="edit-service-form" className={styles.form} onSubmit={submit}>
+      <form id="edit-service-form" className={styles.form} onSubmit={submit} noValidate>
         <ImageUpload label="Service image" value={form.image} onChange={v => change("image", v)} help="Shown on the service card and in its details." />
 
         <div className={styles.fields}>
           <label>
             Service title *
             <input value={form.title} required maxLength={150} onChange={e => change("title", e.target.value)} />
+            {fieldError?.key === "title" && <p role="alert" className={styles.fieldError}>{fieldError.text}</p>}
           </label>
           <label>
             Category *
@@ -75,14 +83,17 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
             {newCategory && (
               <input value={form.category} required autoFocus maxLength={120} placeholder="Name the new category" onChange={e => change("category", e.target.value)} />
             )}
+            {fieldError?.key === "category" && <p role="alert" className={styles.fieldError}>{fieldError.text}</p>}
           </label>
           <label>
             Public profile PDF URL
             <input type="url" value={form.profileUrl} maxLength={2048} onChange={e => change("profileUrl", e.target.value)} />
+            {fieldError?.key === "profileUrl" && <p role="alert" className={styles.fieldError}>{fieldError.text}</p>}
           </label>
           <label>
             Public photo URL
             <input type="url" value={form.photoUrl} maxLength={2048} onChange={e => change("photoUrl", e.target.value)} />
+            {fieldError?.key === "photoUrl" && <p role="alert" className={styles.fieldError}>{fieldError.text}</p>}
           </label>
         </div>
         <label>
@@ -90,7 +101,7 @@ export function EditServiceDialog({ isNew, initial, categories, message, onCance
           <textarea value={form.description} maxLength={2000} onChange={e => change("description", e.target.value)} />
         </label>
 
-        {message && <p role="status" className={styles.message}>{message}</p>}
+        {message && <p role="alert" className={styles.message}>{message}</p>}
       </form>
     </Modal>
   );

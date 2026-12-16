@@ -16,6 +16,7 @@ export function FoundationLogin() {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [message, setMessage] = useState("");
+  const [fieldError, setFieldError] = useState<{ key: "email" | "password"; text: string } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
@@ -34,6 +35,9 @@ export function FoundationLogin() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy || checking) return;
+    setFieldError(null);
+    if (!email.trim()) { setFieldError({ key: "email", text: "Work email is required." }); return; }
+    if (!password) { setFieldError({ key: "password", text: "Password is required." }); return; }
     setBusy(true); setMessage("");
     try {
       const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -69,12 +73,14 @@ export function FoundationLogin() {
       <MembershipPreview workspaces={identity.workspaces} />
       <PeoplePreview workspaces={identity.workspaces} />
       <button className={styles.submitBtn} type="button" onClick={logout} disabled={busy} aria-busy={busy}>{busy ? "Signing out…" : "Sign out"}</button>
-    </> : <form className={styles.form} onSubmit={submit}>
+    </> : <form className={styles.form} onSubmit={submit} noValidate>
       <div className={styles.field}><label className={styles.label} htmlFor="staging-email">Work email</label>
-        <input className={styles.input} id="staging-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} /></div>
+        <input className={styles.input} id="staging-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
+        {fieldError?.key === "email" && <p role="alert" className={styles.errorText}>{fieldError.text}</p>}</div>
       <div className={styles.field}><label className={styles.label} htmlFor="staging-password">Password</label>
         <div className={styles.inputRow}><input className={`${styles.input} ${styles.inputWithToggle}`} id="staging-password" type={show ? "text" : "password"} autoComplete="current-password" required maxLength={1024} value={password} onChange={e => setPassword(e.target.value)} />
-          <button className={styles.toggleBtn} type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Hide password" : "Show password"}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></div>
+          <button className={styles.toggleBtn} type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Hide password" : "Show password"}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>
+        {fieldError?.key === "password" && <p role="alert" className={styles.errorText}>{fieldError.text}</p>}</div>
       <button className={styles.submitBtn} disabled={busy} aria-busy={busy} type="submit">{busy ? "Signing in…" : "Sign in"}</button>
       <p className={styles.demoNote}>Invitation-only. No public registration, remembered login, or password recovery yet. Short-lived session; sign in again when expired.</p>
     </form>}
