@@ -93,7 +93,9 @@ function DemoSignup() {
     if (!firstName.trim()) next.firstName = "Enter your first name.";
     if (!lastName.trim()) next.lastName = "Enter your last name.";
     if (!email.trim()) next.email = "Enter your email address.";
-    if (phone && !/^[\d+\-()\s]{7,}$/.test(phone)) next.phone = "Enter a valid contact number.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email address.";
+    if (!phone.trim()) next.phone = "Enter your contact number.";
+    else if (!/^[\d+\-()\s]{7,}$/.test(phone)) next.phone = "Enter a valid contact number.";
     if (!password) next.password = "Create a password.";
     else if (password.length < 8) next.password = "Use at least 8 characters.";
     if (!confirmPassword) next.confirmPassword = "Confirm your password.";
