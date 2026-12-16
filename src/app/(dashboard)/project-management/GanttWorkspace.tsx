@@ -89,7 +89,7 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
    <div className={styles.ganttCanvas+" "+styles.advancedCanvas} style={gridStyle}>
     <div className={styles.ganttHead}>
      <div className={styles.ganttFrozen+" "+styles.frozenHead} data-compact={compact}>
-      <div className={styles.taskColumns}><span>Task</span><span>Assigned person</span><span>Progress</span></div>
+      <div className={styles.taskColumns}><span>Task</span><span>Assignee</span><span>Progress</span></div>
       <div className={styles.splitHandle} role="separator" tabIndex={0} aria-orientation="vertical" aria-label="Resize task panel" aria-valuemin={Math.round(splitWidth(viewport,0)/viewport*100)} aria-valuemax={Math.round(splitWidth(viewport,100)/viewport*100)} aria-valuenow={percent} aria-valuetext={percent+" percent task panel"} title="Drag to resize task panel; arrow keys also work" onPointerDown={resizeStart} onPointerMove={resizeMove} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}} onKeyDown={e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();const next=e.key==="Home"?0:e.key==="End"?100:percent+(e.key==="ArrowRight"?2:-2);setSplit(Math.round(splitWidth(viewport,next)/viewport*100));}}><GripVertical size={15}/></div>
      </div>
      <div className={styles.ganttDates}>
