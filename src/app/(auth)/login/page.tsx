@@ -19,6 +19,7 @@ function DemoLogin() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [emailError, setEmailError] = useState("");
 
   return (
     <div className={shared.card}>
@@ -31,8 +32,16 @@ function DemoLogin() {
         className={shared.form}
         onSubmit={(e) => {
           e.preventDefault();
+          // The browser's own email-format rule, shown inline instead of as its pop-up.
+          const input = e.currentTarget.elements.namedItem("email") as HTMLInputElement;
+          if (input.validity.typeMismatch) {
+            setEmailError("Enter a valid email address.");
+            input.focus();
+            return;
+          }
           router.push("/home");
         }}
+        noValidate
       >
         <div className={shared.field}>
           <label className={shared.label} htmlFor="login-email">
@@ -41,14 +50,18 @@ function DemoLogin() {
           <div className={shared.inputRow}>
             <input
               id="login-email"
+              name="email"
               type="email"
               className={shared.input}
               placeholder="Enter work email address"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setEmailError(""); }}
               autoComplete="email"
+              aria-invalid={!!emailError}
+              aria-describedby={emailError ? "login-email-error" : undefined}
             />
           </div>
+          {emailError && <p id="login-email-error" className={shared.errorText} role="alert">{emailError}</p>}
         </div>
 
         <div className={shared.field}>
