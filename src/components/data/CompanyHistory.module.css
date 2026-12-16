@@ -1,0 +1,412 @@
+.page {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding: 12px 0 32px;
+}
+
+.page p {
+  margin: 0;
+}
+
+.page h2 {
+  font-size: var(--text-subheading);
+  letter-spacing: -0.02em;
+}
+
+.role,
+.place {
+  font-family: var(--font-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+/* Sized from the column width so the sentence holds one line. */
+.intro {
+  text-align: center;
+  font-size: clamp(16px, 1.72cqi, 20px);
+  line-height: 1.5;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.intro em {
+  font-style: normal;
+  font-weight: 700;
+  color: #ed3c82;
+}
+
+.intro::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin: 18px auto 0;
+  background: #ed3c82;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  grid-auto-flow: row dense;
+}
+
+.timeline .marker {
+  grid-row: 1;
+  width: 100%;
+  font-weight: 400;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 24px auto;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+
+.year {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color var(--motion) ease;
+}
+
+/* The rail is drawn per marker so it lines up at every width. */
+.dot {
+  position: relative;
+  justify-self: stretch;
+  margin: 0 -12px;
+}
+
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: 11px 0 auto;
+  height: 2px;
+  background: var(--border-strong);
+  transition: background-color var(--motion) ease;
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: background-color var(--motion) ease, border-color var(--motion) ease, box-shadow var(--motion) ease;
+}
+
+.marker:first-of-type .dot::before {
+  left: 50%;
+}
+
+.marker:last-of-type .dot::before {
+  right: 50%;
+}
+
+.marker[data-state="past"] .dot::before,
+.marker[data-state="past"] .dot::after {
+  border-color: #ed3c82;
+}
+
+.marker[data-state="past"] .dot::before {
+  background: #ed3c82;
+}
+
+.marker[data-state="active"] .dot::before {
+  background: linear-gradient(90deg, #ed3c82 50%, var(--border-strong) 50%);
+}
+
+.marker[data-state="active"]:first-of-type .dot::before {
+  background: var(--border-strong);
+}
+
+.marker[data-state="active"]:last-of-type .dot::before {
+  background: #ed3c82;
+}
+
+.marker[data-state="active"] .dot::after {
+  border-color: #ed3c82;
+  background: #ed3c82;
+  box-shadow: 0 0 0 5px var(--brand-soft);
+}
+
+/* Outranks the generic button hover of the surrounding page. */
+.timeline .marker.marker:hover {
+  background: none;
+}
+
+.marker:hover .year {
+  color: var(--text);
+}
+
+.marker[data-state="active"] .year {
+  color: #ed3c82;
+}
+
+.interval {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 0 12px;
+  background: var(--bg);
+  font-family: var(--font-secondary);
+  font-size: 11px;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.marker .place {
+  color: var(--text-secondary);
+}
+
+.marker[data-state="active"] .place {
+  color: #ed3c82;
+}
+
+.detail {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  margin-top: 40px;
+  padding: 8px 24px 0;
+  animation: reveal var(--motion) ease;
+}
+
+.detail[hidden] {
+  display: none;
+}
+
+.bigYear {
+  font-family: var(--font-sans);
+  font-size: clamp(72px, 11vw, 148px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: #ed3c82;
+}
+
+.story {
+  padding-left: 48px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.title {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.page .description {
+  max-width: 52ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.leadership {
+  padding-top: 40px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.leaders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 24px;
+}
+
+.leader {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.portrait {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+}
+
+.portrait img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.leader h3 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.page .role {
+  margin-top: 4px;
+}
+
+.page .experience {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.experience strong {
+  font-size: 26px;
+  color: var(--text);
+}
+
+.page .bio {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 900px) {
+  .leaders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    gap: 32px;
+  }
+
+  /* Small screens read the timeline top to bottom, each detail opening under its year. */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .timeline .marker {
+    grid-template-rows: auto auto;
+    grid-template-columns: 24px minmax(0, 1fr);
+    justify-items: start;
+    gap: 4px 16px;
+    padding: 12px 0;
+    text-align: left;
+  }
+
+  .dot {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    margin: -12px 0;
+  }
+
+  .dot::before,
+  .marker:first-of-type .dot::before,
+  .marker:last-of-type .dot::before {
+    inset: 0 auto 0 11px;
+    width: 2px;
+    height: auto;
+  }
+
+  .marker:first-of-type .dot::before {
+    top: 24px;
+  }
+
+  .marker:last-of-type .dot::before {
+    bottom: auto;
+    height: 24px;
+  }
+
+  .dot::after {
+    top: 17px;
+    left: 5px;
+  }
+
+  .marker[data-state="active"] .dot::before,
+  .marker[data-state="active"]:first-of-type .dot::before {
+    background: var(--border-strong);
+  }
+
+  .marker[data-state="active"]:last-of-type .dot::before {
+    background: #ed3c82;
+  }
+
+  .year,
+  .timeline .place {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .detail {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 0 0 12px 40px;
+  }
+
+  .bigYear,
+  .interval {
+    display: none;
+  }
+
+  .story {
+    padding: 0;
+    border: 0;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  /* Carries the rail past an open description. */
+  .detail:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset: -12px auto 0 11px;
+    width: 2px;
+    background: var(--border-strong);
+  }
+
+  .page .description {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .leader {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail {
+    animation: none;
+  }
+}
