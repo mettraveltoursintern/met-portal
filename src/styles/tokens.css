@@ -40,7 +40,10 @@
   /* Status */
   --success-soft: #c6fce8;
   --success: #0dbab4;
-  --info: #0dbab4;
+  --warning: #b54708;
+  --warning-soft: #fffaeb;
+  --info: #175cd3;
+  --info-soft: #eff6ff;
   --danger: #d92d20;
   --danger-soft: #fef3f2;
   --danger-ring: 0 0 0 3px rgba(217, 45, 32, 0.16);

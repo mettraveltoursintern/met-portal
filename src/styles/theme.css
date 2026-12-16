@@ -9,6 +9,10 @@
     --success-soft: rgba(13, 186, 180, 0.2);
     --attention-soft: rgba(250, 170, 181, 0.22);
     --danger-soft: rgba(217, 45, 32, 0.18);
+    --warning: #fdb022;
+    --warning-soft: rgba(181, 71, 8, 0.2);
+    --info: #6ca3f5;
+    --info-soft: rgba(23, 92, 211, 0.2);
     --bg: #15161d;
     --surface-muted: #1d1f29;
     --surface-container: #272a36;

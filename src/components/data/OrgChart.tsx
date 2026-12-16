@@ -407,7 +407,7 @@ function Editor({ p, chart, onClose }: { p: Person; chart: Chart; onClose: () =>
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    if (!position.trim()) { setMessage("Enter a position."); return; }
+    if (!position.trim()) { setMessage("Position / designation is required."); return; }
     const saved = chart.edits.find((edit) => edit.id === p.id);
     const changed = department.trim() !== p.department;
     chart.saveEdits([...chart.edits.filter((edit) => edit.id !== p.id), {
@@ -422,10 +422,10 @@ function Editor({ p, chart, onClose }: { p: Person; chart: Chart; onClose: () =>
 
   return (
     <Modal title="Edit position" subtitle={title(p)} onClose={onClose}>
-      <form className={forms.stack} onSubmit={save}>
+      <form className={forms.stack} onSubmit={save} noValidate>
         <div className={forms.fields}>
           <label>Name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Leave blank if vacant" maxLength={80} /></label>
-          <label>Position / designation *<input required value={position} onChange={(e) => setPosition(e.target.value)} maxLength={90} /></label>
+          <label>Position / designation *<input required value={position} onChange={(e) => setPosition(e.target.value)} maxLength={90} />{message && <p role="alert" className={forms.fieldError}>{message}</p>}</label>
           <label>Department<input value={department} onChange={(e) => setDepartment(e.target.value)} maxLength={80} /></label>
           {p.parent && (
             <label>Reports to
@@ -436,7 +436,6 @@ function Editor({ p, chart, onClose }: { p: Person; chart: Chart; onClose: () =>
           )}
         </div>
         <p className={forms.muted}>Changes apply to this chart only and are saved in this browser. HR records are not changed.</p>
-        {message && <p role="alert" className={forms.msgError}>{message}</p>}
         <div className={`${forms.actions} ${forms.formActions}`}>
           <button type="button" onClick={onClose}>Cancel</button>
           <button className={forms.primary}>Save changes</button>
