@@ -1,12 +1,14 @@
 "use client";
 import {useState,type FormEvent} from "react";
-import {Search,FileText,Plus,ChevronLeft,ChevronRight,Eye,Download,Pencil,Trash2,Printer} from "lucide-react";
+import {FileText,Plus,ChevronLeft,ChevronRight,Eye,Download,Pencil,Trash2,Printer} from "lucide-react";
 import {Modal} from "@/components/ui/Modal";
+import {SearchInput} from "@/components/ui/SearchInput";
 import {reportName,reportTimestamp,filterHistory,emptyHistoryFilters,type HistoryFilters,type Report,type DirectoryEntry} from "@/lib/project-management/reports";
 import {useReportHistory} from "@/lib/project-management/report-history";
 import {exportSavedReport,type ExportKind} from "./report-client-exports";
 import styles from "./page.module.css";
 import { DateInput } from "@/components/ui/DateInput";
+import {Select} from "@/components/ui/Select";
 type Props={projects:DirectoryEntry[];departments:DirectoryEntry[];onView:(report:Report)=>void;onNew:()=>void};
 const pageSize=10;
 export function ReportHistoryPanel({projects,departments,onView,onNew}:Props){
@@ -27,12 +29,12 @@ export function ReportHistoryPanel({projects,departments,onView,onNew}:Props){
  return <section className={styles.panel+" "+styles.historyPanel} aria-label="Report History">
   <div className={styles.heading}><div><h2>Report History</h2><p>Search, manage and access previously generated reports.</p></div><button className={styles.primary} onClick={onNew}><Plus size={15}/> New report</button></div>
   <div className={styles.historyFilters}>
-   <label className={styles.historySearch}>Search reports<div className={styles.searchWrap}><Search size={15}/><input placeholder="Name, scope or date…" value={filters.query} onChange={e=>patch({query:e.target.value})}/></div></label>
-   <label>Project scope<select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">Any project scope</option><option value="__all__">All-project reports</option>{options(projects,"project",0).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-   <label>Department scope<select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">Any department scope</option><option value="__all__">All-department reports</option>{options(departments,"department",1).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+   <label className={styles.historySearch}>Search reports<SearchInput placeholder="Name, scope or date…" value={filters.query} onChange={query=>patch({query})}/></label>
+   <label>Project scope<Select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">Any project scope</option><option value="__all__">All-project reports</option>{options(projects,"project",0).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</Select></label>
+   <label>Department scope<Select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">Any department scope</option><option value="__all__">All-department reports</option>{options(departments,"department",1).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</Select></label>
    <label>Generated from<DateInput data-range="start" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
    <label>Generated to<DateInput min={filters.from||undefined} data-range="end" value={filters.to} onChange={e=>patch({to:e.target.value})}/></label>
-   <label>Sort by<select value={filters.sort} onChange={e=>patch({sort:e.target.value as HistoryFilters["sort"]})}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+   <label>Sort by<Select value={filters.sort} onChange={e=>patch({sort:e.target.value as HistoryFilters["sort"]})}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></Select></label>
    <button onClick={()=>{setFilters({...emptyHistoryFilters});setPage(1);}}>Reset</button>
   </div>
   <p className={styles.foot}>Filters match the original report scope and Manila generation date. Saved snapshots are local to this browser (up to 100).</p>

@@ -9,6 +9,7 @@ import {useReportHistory} from "@/lib/project-management/report-history";
 import {logRecordView} from "@/lib/activity-log";
 import styles from "./page.module.css";
 import { DateInput } from "@/components/ui/DateInput";
+import {Select} from "@/components/ui/Select";
 type Props={data:Workspace;employees:DirectoryEntry[];departments:DirectoryEntry[];initialProject:string;initialEmployee:string;error:string;initialReport:Report|null;initialMessage:string;mode:"generate"|"history";onNavigate:(next:"generate"|"history")=>void};
 function Group({title,rows}:{title:string;rows:ReportGroup[]}){return <section><h3>{title}</h3><div className={styles.reportScroll}><table className={styles.reportTable}><thead><tr><th>Name</th><th>Tasks</th><th>Completed</th><th>Overdue</th><th>Progress</th></tr></thead><tbody>{rows.map((g,i)=><tr key={i}><td>{g.name}</td><td>{g.total}</td><td>{g.done}</td><td>{g.overdue}</td><td>{g.progress===null?"N/A":g.progress+"%"}</td></tr>)}</tbody></table></div>{!rows.length&&<p>No records.</p>}</section>}
 export function ReportWorkspace({data,employees,departments,initialProject,initialEmployee,error,initialReport,initialMessage,mode,onNavigate}:Props){
@@ -85,9 +86,9 @@ export function ReportWorkspace({data,employees,departments,initialProject,initi
  return <div className={styles.reportWorkspace}>
   <section className={styles.panel+" "+styles.reportSetup}><div className={styles.heading}><div><h2>Progress Reports</h2><p>Create management reports from the latest saved records.</p></div><button onClick={()=>onNavigate("history")}><History size={16}/> Report History ({history.length})</button></div>
    <form onSubmit={generate} className={styles.reportFilters} noValidate>
-    <label>Project<select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">All projects</option>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-    <label>Department<select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">All departments</option>{departments.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-    <label>Assigned person<select value={filters.employee} onChange={e=>patch({employee:e.target.value})}><option value="">All employees</option>{employees.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    <label>Project<Select value={filters.project} onChange={e=>patch({project:e.target.value})}><option value="">All projects</option>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</Select></label>
+    <label>Department<Select value={filters.department} onChange={e=>patch({department:e.target.value})}><option value="">All departments</option>{departments.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</Select></label>
+    <label>Assigned person<Select value={filters.employee} onChange={e=>patch({employee:e.target.value})}><option value="">All employees</option>{employees.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</Select></label>
     <label>Period start<DateInput data-range="start" value={filters.from} onChange={e=>patch({from:e.target.value})}/></label>
     <label>Period end<DateInput data-range="end" value={filters.to} min={filters.from||undefined} onChange={e=>patch({to:e.target.value})}/></label>
     <div className={styles.actions}><button type="button" onClick={()=>setFilters({...emptyFilters})}>Reset</button><button type="submit" className={styles.primary} disabled={!!error}><RefreshCw size={14}/> Generate report</button></div>
