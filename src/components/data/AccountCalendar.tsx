@@ -48,7 +48,7 @@ function useCalendarItems(): Item[] {
   const item = (id: string, date: string, kind: Kind, title: string, detail: string, href: string): Item => ({ id, date, kind, title, detail, href });
 
   return [
-    ...permits.map((p) => item("permit-" + p.id, p.expiry, "expiry", p.title, "Permit expiry", "/corporate/accreditations")),
+    ...permits.filter((p) => !p.archived).map((p) => item("permit-" + p.id, p.expiry, "expiry", p.title, "Permit expiry", "/corporate/accreditations")),
     ...rates.filter((r) => r.status !== "Inactive").map((r) => item("rate-" + r.id, r.end, "expiry", r.partner, "Contracted rate ends", "/sourcing/rates")),
     ...vendors.filter((v) => v.status !== "Inactive").map((v) => item("vendor-" + v.id, v.expiry, "expiry", v.name, "Supplier contract expiry", "/sourcing/vendors")),
     ...requests.map((r) => item("request-" + r.id, r.target, r.type === "Leave request" ? "leave" : "request", r.filer, `${r.type} · ${r.status}`, "/forms")),

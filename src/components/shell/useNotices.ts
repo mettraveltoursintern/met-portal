@@ -42,7 +42,7 @@ export function useNotices() {
       const expired = days < 0;
       notices.push({ id, record, icon, tone: expired ? "red" : "yellow", title: expired ? title[0] : title[1], text, when: `${expired ? "Expired" : "Expires"} ${ago(days)}`, date, days, href });
     };
-    permits.forEach((p) => ending("permit-" + p.id, p.id, p.expiry, BadgeCheck, ["Permit expired", "Permit expiring soon"], `${p.title} needs renewal.`, "/corporate/accreditations"));
+    permits.filter((p) => !p.archived).forEach((p) => ending("permit-" + p.id, p.id, p.expiry, BadgeCheck, ["Permit expired", "Permit expiring soon"], `${p.title} needs renewal.`, "/corporate/accreditations"));
     rates.filter((r) => r.status !== "Inactive").forEach((r) => ending("rate-" + r.id, r.id, r.end, Tag, ["Contracted rate ended", "Contracted rate ending"], `Review the rate with ${r.partner}.`, "/sourcing/rates"));
     vendors.filter((v) => v.status !== "Inactive").forEach((v) => ending("vendor-" + v.id, v.id, v.expiry, FileSignature, ["Supplier contract expired", "Supplier contract expiring"], `${v.name}'s contract needs attention.`, "/sourcing/vendors"));
 
