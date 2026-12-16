@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { ChevronRight, Maximize2, Pencil, UserPlus } from "lucide-react";
+import { ChevronRight, Maximize2, MoreHorizontal, Pencil, Trash2, TriangleAlert, UserPlus } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useDismissable } from "@/lib/popups";
 import metLogo from "@/assets/met-logo-transparent.png";
 import { confirmDialog } from "@/components/ui/confirm";
 import { Modal } from "@/components/ui/Modal";
@@ -13,11 +15,13 @@ import { StatusBadge } from "./StatusBadge";
 import styles from "./OrgChart.module.css";
 import details from "./RecordDetails.module.css";
 import forms from "./OperationalDraft.module.css";
+import menus from "./Toolbar.module.css";
+import dialogs from "@/components/ui/confirm.module.css";
 
 /** One position. A name of "MRF" marks a position still to be filled; `parent` is who it reports to. */
 type Person = { id: string; name: string; position: string; department: string; parent: string; employee?: string };
-/** A saved change. An empty department keeps following the employee record. */
-type Edit = Omit<Person, "employee">;
+/** A saved change or an added member. An empty department keeps following the employee record; `removed` hides an original position. */
+type Edit = Omit<Person, "employee"> & { removed?: boolean };
 /** A group beside a team that is not a single position. */
 type Group = { label: string; tone: "brand" | "teal" };
 
@@ -67,11 +71,17 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 function useChart() {
   const [edits, saveEdits] = useDemoRecords<Edit>("met-demo-org-chart-v1", NO_EDITS);
   const [records] = useEmployees();
-  const people: Person[] = SEED.map((base) => {
-    const edit = edits.find((e) => e.id === base.id);
-    const record = records.find((r) => r.id === base.employee);
-    return { ...base, ...edit, department: edit?.department || record?.department || base.department };
-  });
+  const original = (id: string) => SEED.some((base) => base.id === id);
+  const merged: Person[] = [
+    ...SEED.map((base) => {
+      const edit = edits.find((e) => e.id === base.id);
+      const record = records.find((r) => r.id === base.employee);
+      return { ...base, ...edit, department: edit?.department || record?.department || base.department };
+    }),
+    ...edits.filter((e) => !original(e.id)),
+  ].filter((p) => !edits.some((e) => e.id === p.id && e.removed));
+  /* A manager that no longer exists leaves the position at the top rather than off the chart. */
+  const people = merged.map((p) => (p.parent && !merged.some((m) => m.id === p.parent) ? { ...p, parent: "" } : p));
   const reportsOf = (id: string) => people.filter((p) => p.parent === id);
   const managerOf = (p: Person) => people.find((m) => m.id === p.parent);
   /** From the top of the chart down to the position itself. */
@@ -80,10 +90,62 @@ function useChart() {
     for (let next = managerOf(p); next && !chain.includes(next); next = managerOf(next)) chain.unshift(next);
     return chain;
   };
-  return { people, records, edits, saveEdits, reportsOf, managerOf, chainOf };
+  /** A position as a saved change, keeping whatever department was already saved for it. */
+  const asEdit = (p: Person, changes: Partial<Edit>): Edit => ({ id: p.id, name: p.name, position: p.position, parent: p.parent, department: edits.find((e) => e.id === p.id)?.department ?? "", ...changes });
+  /**
+   * Removes a position and moves its direct reports under `successor`. A successor who is
+   * one of those reports first steps up into the removed position's place.
+   */
+  const remove = (p: Person, successor: string) => {
+    const reports = reportsOf(p.id);
+    const promoted = reports.some((report) => report.id === successor);
+    const moved = reports.map((report) => asEdit(report, { parent: report.id === successor && promoted ? p.parent : successor }));
+    const touched = new Set([p.id, ...moved.map((m) => m.id)]);
+    return saveEdits([...edits.filter((e) => !touched.has(e.id)), ...moved, ...(original(p.id) ? [asEdit(p, { removed: true })] : [])]);
+  };
+  return { people, records, edits, saveEdits, reportsOf, managerOf, chainOf, remove };
 }
 type Chart = ReturnType<typeof useChart>;
 type Open = (id: string) => void;
+
+/** The contextual menu on a member. Portalled, so the scrolling chart never clips it. */
+function MemberMenu({ label, className, onEdit, onRemove }: { label: string; className: string; onEdit: () => void; onRemove?: () => void }) {
+  const [at, setAt] = useState<{ top: number; left: number } | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
+  const close = () => setAt(null);
+  useDismissable(Boolean(at), close, trigger, menu);
+  useEffect(() => {
+    if (!at) return;
+    menu.current?.querySelector("button")?.focus({ preventScroll: true });
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true);
+    return () => { window.removeEventListener("resize", close); window.removeEventListener("scroll", close, true); };
+  }, [at]);
+  const open = () => {
+    const box = trigger.current!.getBoundingClientRect();
+    setAt({ top: Math.min(box.bottom + 6, window.innerHeight - 110), left: Math.max(12, Math.min(box.left, window.innerWidth - 192)) });
+  };
+  const run = (action: () => void) => { close(); action(); };
+  return (
+    <>
+      <button ref={trigger} type="button" className={className} aria-label={`Actions for ${label}`} aria-haspopup="menu" aria-expanded={Boolean(at)} onClick={() => (at ? close() : open())}>
+        <MoreHorizontal size={14} aria-hidden="true" />
+      </button>
+      {at && createPortal(
+        <ul ref={menu} role="menu" className={menus.sortMenu} style={{ position: "fixed", ...at, minWidth: 180, zIndex: 200 }}
+          onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); trigger.current?.focus(); } }}>
+          <li role="none"><button type="button" role="menuitem" className={menus.sortItem} onClick={() => run(onEdit)}><Pencil size={14} aria-hidden="true" /> Edit</button></li>
+          {onRemove && <li role="none"><button type="button" role="menuitem" className={`${menus.sortItem} ${styles.menuDanger}`} onClick={() => run(onRemove)}><Trash2 size={14} aria-hidden="true" /> Remove</button></li>}
+        </ul>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+/** Edit and remove, offered to administrators only. */
+type Actions = { onEdit: (id: string) => void; onRemove: (id: string) => void } | undefined;
 
 function Card({ p, chart, editing, onOpen }: { p: Person; chart: Chart; editing: boolean; onOpen: Open }) {
   const manager = chart.managerOf(p);
@@ -98,7 +160,6 @@ function Card({ p, chart, editing, onOpen }: { p: Person; chart: Chart; editing:
       onClick={() => onOpen(p.id)} onMouseEnter={(e) => place(e.currentTarget)} onFocus={(e) => place(e.currentTarget)}>
       <span className={styles.cardName}>{p.name}</span>
       <span className={styles.cardRole}>{p.position}</span>
-      {editing && <span className={styles.pencil} aria-hidden="true"><Pencil size={12} /></span>}
       <span className={styles.tip} aria-hidden="true">
         <span className={styles.tipHead}>
           <span className={styles.avatar}>{vacant(p) ? <UserPlus size={15} /> : initials(p.name)}</span>
@@ -119,6 +180,8 @@ function Card({ p, chart, editing, onOpen }: { p: Person; chart: Chart; editing:
 const CARD = 150;
 const COLUMN = CARD + 34;
 const BAR = 40;
+/** Room the logo needs above the chart. */
+const LOGO = 115;
 /** A team with side bars is at least this tall, so their labels fit. */
 const BAR_MIN = 104;
 
@@ -216,7 +279,7 @@ function arrange(chart: Chart, person: Person, depth: number, size: (id: string)
 }
 
 /** Left to right chart. Boxes size to their text; they are measured, then placed and joined. */
-function Diagram({ chart, editing, onOpen, fit }: { chart: Chart; editing: boolean; onOpen: Open; fit: boolean }) {
+function Diagram({ chart, editing, onOpen, fit, actions }: { chart: Chart; editing: boolean; onOpen: Open; fit: boolean; actions: Actions }) {
   const scroll = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [heights, setHeights] = useState<Record<string, Size>>({});
@@ -224,12 +287,21 @@ function Diagram({ chart, editing, onOpen, fit }: { chart: Chart; editing: boole
 
   const seen = new Set<string>();
   /* Each top position gets its own tree, stacked below the one before. */
-  const trees = chart.people.filter((p) => !p.parent).reduce<Block[]>((done, root) => {
+  const roots = chart.people.filter((p) => !p.parent);
+  const stacked = roots.reduce<Block[]>((done, root) => {
     const block = arrange(chart, root, 0, (id) => heights[id] ?? UNMEASURED, seen);
     const last = done[done.length - 1];
     const by = (last ? last.bottom + 16 : 0) - block.top;
     return [...done, shift(block, by)];
   }, []);
+  /* The logo sits top left. Move the chart below it when a first column box, or its connector, would run underneath. */
+  const placed = new Map(stacked.flatMap((tree) => [...tree.at]));
+  const collides = chart.people.some((p) => {
+    const spot = placed.get(p.id);
+    if (!spot || spot.x > 0) return false;
+    return [spot.y - (heights[p.id] ?? UNMEASURED).a, ...chart.reportsOf(p.id).map((report) => placed.get(report.id)?.y ?? LOGO)].some((y) => y < LOGO);
+  });
+  const trees = collides ? stacked.map((tree) => shift(tree, LOGO)) : stacked;
   const spots = new Map(trees.flatMap((tree) => [...tree.at]));
   const bars = trees.flatMap((tree) => tree.bars);
   const width = Math.max(...[...spots.values()].map((spot) => spot.x + CARD), ...bars.map((bar) => bar.x + BAR)) + 8;
@@ -284,6 +356,7 @@ function Diagram({ chart, editing, onOpen, fit }: { chart: Chart; editing: boole
           return spot && (
             <div key={p.id} data-node={p.id} className={styles.place} style={{ left: spot.x, top: spot.y - (heights[p.id] ?? UNMEASURED).a, width: CARD }}>
               <Card p={p} chart={chart} editing={editing} onOpen={onOpen} />
+              {actions && <MemberMenu label={person(p)} className={`${styles.more} ${editing ? styles.moreShown : ""}`} onEdit={() => actions.onEdit(p.id)} onRemove={chart.people.length > 1 ? () => actions.onRemove(p.id) : undefined} />}
             </div>
           );
         })}
@@ -298,7 +371,7 @@ function Diagram({ chart, editing, onOpen, fit }: { chart: Chart; editing: boole
 }
 
 /** The same structure for phones: top to bottom, indented by reporting line. */
-function List({ chart, editing, onOpen }: { chart: Chart; editing: boolean; onOpen: Open }) {
+function List({ chart, editing, onOpen, actions }: { chart: Chart; editing: boolean; onOpen: Open; actions: Actions }) {
   const branch = (p: Person): ReactNode => {
     const reports = chart.reportsOf(p.id);
     const groups = GROUPS[p.id] ?? [];
@@ -307,6 +380,7 @@ function List({ chart, editing, onOpen }: { chart: Chart; editing: boolean; onOp
         <button type="button" className={styles.seat} aria-label={`${person(p)}, ${p.department}. ${editing ? "Edit" : "View details"}`} onClick={() => onOpen(p.id)}>
           <strong>{p.name}</strong><span>{p.position}</span>
         </button>
+        {actions && <MemberMenu label={person(p)} className={styles.seatMore} onEdit={() => actions.onEdit(p.id)} onRemove={chart.people.length > 1 ? () => actions.onRemove(p.id) : undefined} />}
         {(reports.length > 0 || groups.length > 0) && (
           <ul>
             {reports.map(branch)}
@@ -396,60 +470,109 @@ function Details({ p, chart, record, job, onOpen, onEdit, onClose }: { p: Person
   );
 }
 
-function Editor({ p, chart, onClose }: { p: Person; chart: Chart; onClose: () => void }) {
-  const [name, setName] = useState(vacant(p) ? "" : p.name);
-  const [position, setPosition] = useState(p.position);
-  const [department, setDepartment] = useState(p.department);
-  const [parent, setParent] = useState(p.parent);
-  const [message, setMessage] = useState("");
+/** Adds a member when no position is given, otherwise edits it. */
+function Editor({ p, chart, onClose }: { p?: Person; chart: Chart; onClose: () => void }) {
+  const [name, setName] = useState(!p || vacant(p) ? "" : p.name);
+  const [position, setPosition] = useState(p?.position ?? "");
+  const [department, setDepartment] = useState(p?.department ?? "");
+  const [parent, setParent] = useState(p?.parent ?? "");
+  const [errors, setErrors] = useState<{ position?: string; department?: string; parent?: string }>({});
+  const [failed, setFailed] = useState("");
   /* Nobody can report to themselves or to someone below them. */
-  const choices = chart.people.filter((other) => !chart.chainOf(other).some((step) => step.id === p.id));
+  const choices = chart.people.filter((other) => !p || !chart.chainOf(other).some((step) => step.id === p.id));
+  const needsManager = p ? Boolean(p.parent) : chart.people.length > 0;
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    if (!position.trim()) { setMessage("Position / designation is required."); return; }
-    const saved = chart.edits.find((edit) => edit.id === p.id);
-    const changed = department.trim() !== p.department;
-    chart.saveEdits([...chart.edits.filter((edit) => edit.id !== p.id), {
-      id: p.id,
+    const next = {
+      position: position.trim() ? undefined : "Position / designation is required.",
+      department: p || department.trim() ? undefined : "Department is required.",
+      parent: p || !needsManager || parent ? undefined : "Reporting manager is required.",
+    };
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) return;
+    const id = p?.id ?? `member-${crypto.randomUUID()}`;
+    const saved = chart.edits.find((edit) => edit.id === id);
+    const changed = department.trim() !== (p?.department ?? "");
+    const stored = chart.saveEdits([...chart.edits.filter((edit) => edit.id !== id), {
+      id,
       name: name.trim() || "MRF",
       position: position.trim(),
       department: changed ? department.trim() : saved?.department ?? "",
       parent,
     }]);
-    onClose();
+    if (stored) onClose();
+    else setFailed("Browser storage unavailable; changes not saved.");
   };
 
   return (
-    <Modal title="Edit position" subtitle={title(p)} onClose={onClose}>
+    <Modal title={p ? "Edit position" : "Add person"} subtitle={p ? title(p) : "Add a member to the organizational chart."} onClose={onClose}>
       <form className={forms.stack} onSubmit={save} noValidate>
         <div className={forms.fields}>
           <label>Name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Leave blank if vacant" maxLength={80} /></label>
-          <label>Position / designation *<input required value={position} onChange={(e) => setPosition(e.target.value)} maxLength={90} />{message && <p role="alert" className={forms.fieldError}>{message}</p>}</label>
-          <label>Department<input value={department} onChange={(e) => setDepartment(e.target.value)} maxLength={80} /></label>
-          {p.parent && (
-            <label>Reports to
-              <Select value={parent} onChange={(e) => setParent(e.target.value)}>
+          <label>Position / designation *<input required value={position} aria-invalid={Boolean(errors.position)} onChange={(e) => { setPosition(e.target.value); setErrors((old) => ({ ...old, position: undefined })); }} maxLength={90} />{errors.position && <p role="alert" className={forms.fieldError}>{errors.position}</p>}</label>
+          <label>Department{p ? "" : " *"}<input required={!p} value={department} aria-invalid={Boolean(errors.department)} onChange={(e) => { setDepartment(e.target.value); setErrors((old) => ({ ...old, department: undefined })); }} maxLength={80} />{errors.department && <p role="alert" className={forms.fieldError}>{errors.department}</p>}</label>
+          {needsManager && (
+            <label>Reports to{p ? "" : " *"}
+              <Select value={parent} aria-invalid={Boolean(errors.parent)} onChange={(e) => { setParent(e.target.value); setErrors((old) => ({ ...old, parent: undefined })); }}>
+                {!p && <option value="">Select manager</option>}
                 {choices.map((other) => <option key={other.id} value={other.id}>{vacant(other) ? other.position : `${other.name} · ${other.position}`}</option>)}
               </Select>
+              {errors.parent && <p role="alert" className={forms.fieldError}>{errors.parent}</p>}
             </label>
           )}
         </div>
         <p className={forms.muted}>Changes apply to this chart only and are saved in this browser. HR records are not changed.</p>
+        {failed && <p role="alert" className={forms.msgError}>{failed}</p>}
         <div className={`${forms.actions} ${forms.formActions}`}>
           <button type="button" onClick={onClose}>Cancel</button>
-          <button className={forms.primary}>Save changes</button>
+          <button className={forms.primary}>{p ? "Save changes" : "Add person"}</button>
         </div>
       </form>
     </Modal>
   );
 }
 
-export function OrgChart({ enlarged, onCloseEnlarged, canEdit, editing }: { enlarged: boolean; onCloseEnlarged: () => void; canEdit: boolean; editing: boolean }) {
+/** Confirms a removal, and asks who takes over any direct reports. */
+function RemoveDialog({ p, chart, onClose }: { p: Person; chart: Chart; onClose: () => void }) {
+  const reports = chart.reportsOf(p.id);
+  const isReport = (id: string) => reports.some((report) => report.id === id);
+  /* Anyone deeper than a direct report would end up reporting to their own subordinate. */
+  const choices = chart.people.filter((other) => other.id !== p.id && (isReport(other.id) || !chart.chainOf(other).some((step) => step.id === p.id)));
+  const [successor, setSuccessor] = useState(p.parent || reports[0]?.id || "");
+  const [failed, setFailed] = useState("");
+  const groups = GROUPS[p.id]?.map((group) => group.label) ?? [];
+  const confirm = () => {
+    if (chart.remove(p, successor)) onClose();
+    else setFailed("Browser storage unavailable; changes not saved.");
+  };
+  return (
+    <Modal title="Remove member?" size="sm" variant="confirm" icon={<TriangleAlert size={20} aria-hidden="true" />} onClose={onClose}
+      footer={<><button type="button" className={dialogs.cancel} onClick={onClose}>Cancel</button><button type="button" className={dialogs.danger} onClick={confirm}>Remove</button></>}>
+      <div className={forms.stack}>
+        <p className={dialogs.message}>Remove {person(p)} from the organizational chart? HR records are not changed.</p>
+        {reports.length > 0 && (
+          <label>Reassign {plural(reports.length, "direct report")} to
+            <Select value={successor} onChange={(e) => setSuccessor(e.target.value)}>
+              {choices.map((other) => <option key={other.id} value={other.id}>{`${title(other)} · ${isReport(other.id) ? "direct report, moves up" : vacant(other) ? "Vacant position" : other.position}`}</option>)}
+            </Select>
+          </label>
+        )}
+        {groups.length > 0 && <p className={dialogs.message}>The team labels beside this position ({groups.join(", ")}) are removed with it.</p>}
+        {failed && <p role="alert" className={forms.msgError}>{failed}</p>}
+      </div>
+    </Modal>
+  );
+}
+
+export function OrgChart({ enlarged, onCloseEnlarged, canEdit, editing, adding, onCloseAdd }: { enlarged: boolean; onCloseEnlarged: () => void; canEdit: boolean; editing: boolean; adding: boolean; onCloseAdd: () => void }) {
   const chart = useChart();
   const [jobs] = useJobs();
   const [selected, setSelected] = useState("");
   const [edited, setEdited] = useState("");
+  const [removing, setRemoving] = useState("");
+  const leaving = chart.people.find((p) => p.id === removing);
+  const actions: Actions = canEdit ? { onEdit: setEdited, onRemove: setRemoving } : undefined;
   const current = chart.people.find((p) => p.id === selected);
   const target = chart.people.find((p) => p.id === edited);
   /* An employee record only applies while the box still names that person. */
@@ -466,16 +589,18 @@ export function OrgChart({ enlarged, onCloseEnlarged, canEdit, editing }: { enla
     <>
       {editing && chart.edits.length > 0 && <button type="button" className={styles.reset} onClick={reset}>Restore original chart</button>}
       <div className={styles.wide}>
-        <Diagram chart={chart} editing={editing} onOpen={open} fit />
+        <Diagram chart={chart} editing={editing} onOpen={open} fit actions={actions} />
       </div>
-      <List chart={chart} editing={editing} onOpen={open} />
+      <List chart={chart} editing={editing} onOpen={open} actions={actions} />
       {enlarged && (
         <Modal title="Organizational Chart" subtitle="MET Travel & Tours Corp." size="xl" icon={<Maximize2 size={18} aria-hidden="true" />} onClose={onCloseEnlarged}>
-          <Diagram chart={chart} editing={editing} onOpen={open} fit={false} />
+          <Diagram chart={chart} editing={editing} onOpen={open} fit={false} actions={actions} />
         </Modal>
       )}
       {current && !editing && <Details p={current} chart={chart} record={record} job={job} onOpen={setSelected} onEdit={canEdit ? () => { setSelected(""); setEdited(current.id); } : undefined} onClose={() => setSelected("")} />}
       {target && canEdit && <Editor key={target.id} p={target} chart={chart} onClose={() => setEdited("")} />}
+      {adding && canEdit && <Editor chart={chart} onClose={onCloseAdd} />}
+      {leaving && canEdit && <RemoveDialog key={leaving.id} p={leaving} chart={chart} onClose={() => setRemoving("")} />}
     </>
   );
 }
