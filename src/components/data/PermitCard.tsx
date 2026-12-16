@@ -1,7 +1,7 @@
 "use client";
 import { Zoomable } from "./Zoomable";
 import {StatusBadge} from "@/components/data/StatusBadge";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {logRecordView,recordActivity} from "@/lib/activity-log";
 import { ChevronRight, FileText } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -31,9 +31,14 @@ function remaining(expiry: string, asOf: string) {
   return `${days} day${days === 1 ? "" : "s"} remaining`;
 }
 
-export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; onEdit: () => void }) {
+export function PermitCard({ row, asOf, onEdit, onArchive, extra }: { row: DemoRow; asOf: string; onEdit: () => void; onArchive: () => void; extra?: ReactNode }) {
+  // Library references have no issuer or validity dates, so they show module and version instead.
+  const reference = row.origin === "library";
+  const logModule = reference ? "Documents" : "Accreditations";
+  const line = reference ? row.module : row.issuer;
+  const meta = reference ? `Version ${row.version}` : row.expiry ? `Expires ${formatDate(row.expiry)}` : "No expiry entered";
   const [open, setOpen] = useState(false);
-  const openDetails=()=>{logRecordView("Accreditations",row.id);setOpen(true);};
+  const openDetails=()=>{logRecordView(logModule,row.id);setOpen(true);};
   useFocusRecord((id) => id === row.id, openDetails);
   const source = safeExternalUrl(row.source || "");
   const total = row.issued && row.expiry ? toTime(row.expiry) - toTime(row.issued) : 0;
@@ -71,10 +76,10 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
           <div className={styles.compactText}>
             <span className={styles.category}>{row.category || "Document"}</span>
             <h3 className={styles.title}>{row.title}</h3>
-            <p className={styles.issuer}>{row.issuer}</p>
+            <p className={styles.issuer}>{line}</p>
             <div className={styles.compactMeta}>
               <StatusBadge status={row.status} />
-              <span className={styles.expiry}>{row.expiry ? `Expires ${formatDate(row.expiry)}` : "No expiry entered"}</span>
+              <span className={styles.expiry}>{meta}</span>
             </div>
           </div>
           <ChevronRight size={18} className={styles.chevron} aria-hidden="true" />
@@ -84,13 +89,14 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
       {open && (
         <Modal
           title={row.title}
-          subtitle={row.issuer ? `Issued by ${row.issuer}` : "Accreditation / permit details"}
+          subtitle={reference ? `${row.module} · ${row.category}` : row.issuer ? `Issued by ${row.issuer}` : "Accreditation / permit details"}
           onClose={() => setOpen(false)}
           size="lg"
           footer={
             <>
               <button type="button" data-dismiss="" className={styles.ghost} onClick={() => setOpen(false)}>Close</button>
-              {source && <a href={source} target="_blank" rel="noopener noreferrer" className={styles.ghostLink} onClick={()=>recordActivity({action:"Opened source",module:"Accreditations",recordId:row.id})}>View document</a>}
+              {source && <a href={source} target="_blank" rel="noopener noreferrer" className={styles.ghostLink} onClick={()=>recordActivity({action:"Opened source",module:logModule,recordId:row.id})}>View document</a>}
+              <button type="button" className={styles.ghost} onClick={() => { setOpen(false); onArchive(); }}>{row.archived ? "Restore" : "Archive"}</button>
               <button type="button" className={styles.primaryBtn} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>
             </>
           }
@@ -111,6 +117,14 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
                 </div>
               )}
               <dl className={styles.details}>
+                {reference ? (<>
+                  <div><dt>Module</dt><dd>{row.module}</dd></div>
+                  <div><dt>Document type</dt><dd>{row.category}</dd></div>
+                  <div><dt>Custodian</dt><dd>{row.custodian || "Unassigned"}</dd></div>
+                  <div><dt>Version</dt><dd>v{row.version}</dd></div>
+                  <div><dt>Last updated</dt><dd>{row.updated ? new Date(row.updated).toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" }) : "—"}</dd></div>
+                  <div><dt>Document</dt><dd>{source ? <a href={source} target="_blank" rel="noopener noreferrer">Open source</a> : "No document linked"}</dd></div>
+                </>) : (<>
                 <div><dt>Issuing organization</dt><dd>{row.issuer || "—"}</dd></div>
                 <div><dt>Reference no.</dt><dd>{row.reference || "—"}</dd></div>
                 <div><dt>Date issued</dt><dd>{formatDate(row.issued)}</dd></div>
@@ -118,7 +132,9 @@ export function PermitCard({ row, asOf, onEdit }: { row: DemoRow; asOf: string; 
                 <div><dt>Custodian</dt><dd>{row.custodian || "Unassigned"}</dd></div>
                 <div><dt>Document</dt><dd>{source ? <a href={source} target="_blank" rel="noopener noreferrer">Open source</a> : "No document linked"}</dd></div>
                 {row.notes && <div className={styles.wide}><dt>Validity / renewal notes</dt><dd className={styles.notesText}>{row.notes}</dd></div>}
+                </>)}
               </dl>
+              {extra}
             </div>
           </div>
         </Modal>
