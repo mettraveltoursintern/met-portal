@@ -20,6 +20,7 @@ function DemoLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   return (
     <div className={shared.card}>
@@ -32,13 +33,12 @@ function DemoLogin() {
         className={shared.form}
         onSubmit={(e) => {
           e.preventDefault();
-          // The browser's own email-format rule, shown inline instead of as its pop-up.
           const input = e.currentTarget.elements.namedItem("email") as HTMLInputElement;
-          if (input.validity.typeMismatch) {
-            setEmailError("Enter a valid email address.");
-            input.focus();
-            return;
-          }
+          const nextEmail = !email.trim() ? "Work email is required." : input.validity.typeMismatch ? "Enter a valid email address." : "";
+          const nextPassword = password ? "" : "Password is required.";
+          setEmailError(nextEmail);
+          setPasswordError(nextPassword);
+          if (nextEmail || nextPassword) return;
           router.push("/home");
         }}
         noValidate
@@ -80,8 +80,10 @@ function DemoLogin() {
               className={`${shared.input} ${shared.inputWithToggle}`}
               placeholder="Enter password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); setPasswordError(""); }}
               autoComplete="current-password"
+              aria-invalid={!!passwordError}
+              aria-describedby={passwordError ? "login-password-error" : undefined}
             />
             <button
               type="button"
@@ -92,6 +94,7 @@ function DemoLogin() {
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
+          {passwordError && <p id="login-password-error" className={shared.errorText} role="alert">{passwordError}</p>}
         </div>
 
         <label className={shared.checkboxRow}>
