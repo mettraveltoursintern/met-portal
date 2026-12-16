@@ -24,7 +24,7 @@ export function ToolbarMenuButton({id,label,icon,menu}:{id:string;label:string;i
  useLayoutEffect(()=>{const el=panel.current?.firstElementChild as HTMLElement|null;if(!open||!el)return;if(el.getBoundingClientRect().left<8){el.style.right="auto";el.style.left="0";}},[open]);
  useExitAnimation(panel,open);
  return <div ref={wrap} className={styles.sortWrap} onKeyDown={e=>{if(e.key==="Escape")setOpenKey(null);}}>
-  <button type="button" className={styles.iconBtn} aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpenKey(open?null:id)}>{icon}</button>
+  <button type="button" className={styles.sortTrigger} aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpenKey(open?null:id)}><span>Sort by</span>{icon}</button>
   {open&&<div ref={panel} onClick={()=>setOpenKey(null)}>{menu}</div>}
  </div>;
 }

@@ -52,6 +52,7 @@ export function ImageUpload({ label, value, onChange, help }: { label: string; v
       <span className={styles.label}>{label}</span>
       <div
         className={`${styles.zone} ${over ? styles.zoneOver : ""}`}
+        aria-invalid={error ? "true" : undefined}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); void pick(e.dataTransfer.files?.[0]); }}
