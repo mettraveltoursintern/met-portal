@@ -86,6 +86,7 @@ export const navGroups: NavGroup[] = [
       { label: "Employee Training", href: "/hr/training" },
       { label: "Inventory, Supplies & PRs", href: "/hr/inventory" },
       { label: "Leave, OT & Petty Cash", href: "/hr/leave-petty-cash" },
+      { label: "HR Service Desk", href: "/hr-service-desk" },
     ],
   },
   {
