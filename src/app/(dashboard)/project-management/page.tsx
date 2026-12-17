@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,type FormEvent} from "react";
-import {Plus,FileText,Download,Maximize2,Minimize2} from "lucide-react";
+import {Plus,FileText,Download,Maximize2,Minimize2,Trash2} from "lucide-react";
 import {Toolbar} from "@/components/data/Toolbar";
 import {CompactTabs,NestedTabsContext} from "@/components/data/CompactNavigation";
 import toolbar from "@/components/data/Toolbar.module.css";
@@ -10,7 +10,7 @@ import {useEmployees} from "@/lib/demo/hr";
 import {useDepartments} from "@/lib/demo/master";
 import {logRecordView} from "@/lib/activity-log";
 import {useProjectWorkspace} from "@/lib/project-management/storage";
-import {businessDate,canReschedule,scheduleWarnings,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,type Task,type Project,type Workflow,type ScheduleDates} from "@/lib/project-management/model";
+import {businessDate,canReschedule,scheduleWarnings,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,removeTask,removeProject,status,type Task,type Project,type Workflow,type ScheduleDates} from "@/lib/project-management/model";
 import styles from "./page.module.css";
 import {GanttWorkspace} from "./GanttWorkspace";
 import {ReportWorkspace} from "./ReportWorkspace";
@@ -47,6 +47,27 @@ export default function ProjectManagementPage(){
   const changed={...old,...schedule.dates,revision:old.revision+1,updatedAt:new Date().toISOString()};
   const issue=save({...data,tasks:data.tasks.map(t=>t.id===old.id?changed:t)},"Updated",old.id);
   if(issue)setScheduleError(issue);else setSchedule(null);
+ }
+ const [deletion,setDeletion]=useState<{kind:"task"|"project";id:string;name:string;revision:number;affected:Task[]}|null>(null);
+ const [deleteError,setDeleteError]=useState(""),[deleteNotice,setDeleteNotice]=useState("");
+ const deleteTrigger=useRef<HTMLElement|null>(null);
+ function requestDelete(kind:"task"|"project",id:string,name:string){
+  if(error)return;
+  deleteTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  setDeleteError("");setDeleteNotice("");
+  setDeletion({kind,id,name,revision:data.revision,affected:kind==="project"?data.tasks.filter(t=>t.projectId===id):data.tasks.filter(t=>t.dependencies.includes(id))});
+ }
+ function cancelDelete(){setDeletion(null);deleteTrigger.current?.focus();deleteTrigger.current=null;}
+ function confirmDelete(){
+  if(!deletion)return;
+  const {kind,id,name,revision}=deletion;
+  if(data.revision!==revision||(kind==="task"?!data.tasks.some(t=>t.id===id):!data.projects.some(p=>p.id===id))){setDeleteError("Workspace changed. Cancel and review the deletion again.");return;}
+  const next=kind==="task"?removeTask(data,id,new Date().toISOString()):removeProject(data,id);
+  const issue=save(next,"Deleted",id);
+  if(issue){setDeleteError(issue);return;}
+  if(kind==="project"&&project===id)setProject("");
+  setDeletion(null);deleteTrigger.current=null;
+  setDeleteNotice((kind==="task"?"Task":"Project")+" deleted: "+name);
  }
  const owner=(id:string)=>id?employees.find(e=>e.id===id)?.name||"Unknown employee":"Unassigned";
  const projectName=(id:string)=>data.projects.find(p=>p.id===id)?.name||"Unknown project";
@@ -100,12 +121,14 @@ export default function ProjectManagementPage(){
      ]} actions={<>
       {(assignee||filter)&&<button className={toolbar.subtle} onClick={()=>{setAssignee("");setFilter("");}}>Clear filters</button>}
       {project&&<button className={toolbar.subtle} onClick={()=>editProject(data.projects.find(p=>p.id===project))}>Edit project</button>}
+      {tab==="Gantt Chart"&&project&&data.projects.some(p=>p.id===project)&&<button className={toolbar.subtle} disabled={!!error} onClick={()=>requestDelete("project",project,projectName(project))}><Trash2 size={15} aria-hidden="true"/>Delete project</button>}
       <button className={toolbar.sortTrigger} onClick={exportTasks}><Download size={15} aria-hidden="true"/>CSV</button>
       {expanded&&<button className={toolbar.sortTrigger} onClick={()=>edit()} disabled={!!error||!data.projects.length}><Plus size={15} aria-hidden="true"/>Task</button>}
       {tab==="Gantt Chart"&&<button className={toolbar.sortTrigger} ref={expandRef} onClick={()=>setExpanded(v=>!v)} aria-label={expanded?"Exit expanded Gantt":"Expand Gantt"} aria-pressed={expanded}>{expanded?<Minimize2 size={15}/>:<Maximize2 size={15}/>}{expanded?"Exit expanded":"Expand"}</button>}
      </>}/>
     </div>
-    {tab==="Gantt Chart"?<GanttWorkspace tasks={visible} all={data.tasks} projects={data.projects} owner={owner} today={today} onEdit={edit} onSchedule={requestSchedule} disabled={!!error}/>:<div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th><th>Category</th><th>Priority</th></tr></thead>
+    {deleteNotice&&<div role="status" className={styles.deleteNotice}>{deleteNotice}<button type="button" onClick={()=>setDeleteNotice("")} aria-label="Dismiss deletion message">Dismiss</button></div>}
+    {tab==="Gantt Chart"?<GanttWorkspace tasks={visible} all={data.tasks} projects={data.projects.filter(p=>!project||p.id===project)} owner={owner} today={today} onEdit={edit} onDeleteTask={t=>requestDelete("task",t.id,t.code+" · "+t.title)} onDeleteProject={p=>requestDelete("project",p.id,p.name)} showEmptyProjects={!assignee&&!filter&&!query.trim()} onSchedule={requestSchedule} disabled={!!error}/>:<div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th><th>Category</th><th>Priority</th></tr></thead>
     <tbody>{visible.map(t=>{
      const s=status(t,data.tasks),late=overdue(t,today),clash=conflicts(t,data.tasks);
      return <tr key={t.id}><td><button className={styles.task} onClick={()=>edit(t)}>{t.title}{t.milestone?" ◆":""}</button><small>{t.code} · {projectName(t.projectId)}</small></td><td>{owner(t.assigneeId)}</td><td>{t.start}</td><td>{t.end}</td><td><div className={styles.rowProgress}><span className={styles.track}><i style={{width:t.progress+"%"}}/></span>{t.progress}%</div></td><td><span className="status-pill" data-tone={tones[s]??"gray"}>{s}</span>{late&&<small className={styles.late}>{dayDiff(today,t.end)}d overdue</small>}{clash.length>0&&<small className={styles.late}>Schedule conflict</small>}</td><td title={t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.title||id).join(", ")}>{t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join(", ")||"—"}</td><td>{t.category}</td><td>{t.priority}</td></tr>;
@@ -113,6 +136,14 @@ export default function ProjectManagementPage(){
    </div>
    <p className={styles.foot}>Overall progress is the equal-weight mean of active and on-hold tasks in the selected project scope. Status filters affect rows, not the toolbar. Overdue can overlap other statuses.</p>
   </>:<ReportWorkspace key={reportRequest} data={data} employees={reportEmployees} departments={departments} initialProject={project} initialEmployee={assignee} error={error} initialReport={initialReport} initialMessage={initialMessage} mode={tab==="Report History"?"history":"generate"} onNavigate={next=>setTab(next==="history"?"Report History":"Progress Reports")}/> }
+  {deletion&&<Modal title={deletion.kind==="task"?"Delete task?":"Delete project?"} size="sm" variant="confirm" icon={<Trash2 size={20} aria-hidden="true"/>} onClose={cancelDelete} footer={<><button type="button" autoFocus className={toolbar.secondary} onClick={cancelDelete}>Cancel</button><button type="button" className={styles.dangerButton} onClick={confirmDelete} disabled={!!error}>{deletion.kind==="task"?"Delete task":"Delete project"}</button></>}>
+   <div className={styles.deleteConfirm}>
+    <p><strong>{deletion.name}</strong> will be permanently deleted from this browser&apos;s workspace.</p>
+    {deletion.kind==="project"?<p>{deletion.affected.length===0?"This project has no tasks.":`All ${deletion.affected.length} ${deletion.affected.length===1?"task":"tasks"} in this project will also be deleted, including any hidden by filters.`}</p>:deletion.affected.length>0?<><p>{deletion.affected.length} {deletion.affected.length===1?"task depends":"tasks depend"} on this task. The prerequisite link will be removed; those tasks will not be deleted.</p><ul>{deletion.affected.map(t=><li key={t.id}>{t.code} · {t.title}</li>)}</ul><p>Review the remaining tasks&apos; statuses after deletion.</p></>:null}
+    <p>Previously saved reports will not change.</p>
+    {deleteError&&<p role="alert" className={shared.msgError}>{deleteError}</p>}
+   </div>
+  </Modal>}
   {schedule&&<Modal title="Confirm schedule change" size="md" onClose={()=>setSchedule(null)}>
    <div className={styles.scheduleConfirm}><strong>{schedule.task.title}</strong>
     <div className={styles.scheduleCompare}><div><span>Current dates</span><strong>{schedule.task.start} – {schedule.task.end}</strong></div><div><span>Proposed dates</span><strong>{schedule.dates.start} – {schedule.dates.end}</strong></div></div>

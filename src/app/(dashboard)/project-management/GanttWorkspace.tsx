@@ -1,12 +1,12 @@
 "use client";
 import {useEffect,useId,useRef,useState,type CSSProperties,type PointerEvent} from "react";
-import {ChevronLeft,ChevronRight,AlertCircle,GripVertical,ChevronDown,Flag} from "lucide-react";
+import {ChevronLeft,ChevronRight,AlertCircle,GripVertical,ChevronDown,Flag,Trash2} from "lucide-react";
 import {addDays,dayDiff,status,overdue,conflicts,completed,canReschedule,shiftSchedule,type Task,type Project,type ScheduleMode,type ScheduleDates} from "@/lib/project-management/model";
 import {periodStart,periodDays,movePeriod,zoomWidth,monthLabel,dateLabel,isMonday,splitWidth,barGeometry,type Zoom} from "@/lib/project-management/timeline";
 import styles from "./page.module.css";
-type Props={tasks:Task[];all:Task[];projects:Project[];owner:(id:string)=>string;today:string;onEdit:(task:Task)=>void;onSchedule:(task:Task,dates:ScheduleDates)=>void;disabled:boolean};
+type Props={tasks:Task[];all:Task[];projects:Project[];owner:(id:string)=>string;today:string;onEdit:(task:Task)=>void;onDeleteTask:(task:Task)=>void;onDeleteProject:(project:Project)=>void;showEmptyProjects:boolean;onSchedule:(task:Task,dates:ScheduleDates)=>void;disabled:boolean};
 const zooms:Zoom[]=["Day","Week","Month"];
-export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule,disabled}:Props){
+export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onDeleteTask,onDeleteProject,showEmptyProjects,onSchedule,disabled}:Props){
  const [zoom,setZoom]=useState<Zoom>("Week");
  const [first,setFirst]=useState(()=>periodStart(today,"Week"));
  const [split,setSplit]=useState(35),[viewport,setViewport]=useState(1000);
@@ -25,7 +25,7 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
  const monthStarts=dates.map((date,i)=>({date,i})).filter(({date,i})=>i===0||date.endsWith("-01"));
  const ticks=dates.map((date,i)=>({date,i})).filter(({date,i})=>zoom==="Day"||i===0||isMonday(date));
  const gridStyle={"--gantt-left":leftWidth+"px","--gantt-right":timelineWidth+"px","--day-width":unit+"px","--tick-width":(zoom==="Day"?unit:unit*7)+"px"} as CSSProperties;
- const groups=projects.map(p=>({project:p,tasks:tasks.filter(t=>t.projectId===p.id)})).filter(g=>g.tasks.length);
+ const groups=projects.map(p=>({project:p,tasks:tasks.filter(t=>t.projectId===p.id)})).filter(g=>g.tasks.length||showEmptyProjects&&!all.some(t=>t.projectId===g.project.id));
  const plotted=new Map<string,{task:Task;y:number;x1:number;x2:number;startVisible:boolean;endVisible:boolean}>();
  let bodyHeight=0;
  for(const group of groups){
@@ -99,7 +99,7 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
     </div>
     {showDependencies&&edges.length>0&&<svg className={styles.dependencyOverlay} width={timelineWidth} height={bodyHeight} viewBox={"0 0 "+timelineWidth+" "+bodyHeight} aria-hidden="true"><defs><marker id={arrowId+"normal"} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6 Z" fill="#8c98a8"/></marker><marker id={arrowId+"warning"} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6 Z" fill="#c35d33"/></marker></defs>{edges.map(edge=><path key={edge.id} d={edge.path} fill="none" stroke={edge.warning?"#c35d33":"#8c98a8"} strokeWidth={1.4} strokeDasharray={edge.warning?"4 2":undefined} markerEnd={"url(#"+arrowId+(edge.warning?"warning":"normal")+")"}/>)}</svg>}
     {groups.map(g=><div key={g.project.id} className={styles.ganttGroup}>
-     <div className={styles.ganttGroupRow}><div className={styles.ganttFrozen+" "+styles.groupTitle}><button className={styles.groupToggle} aria-expanded={!collapsed.includes(g.project.id)} onClick={()=>setCollapsed(old=>old.includes(g.project.id)?old.filter(id=>id!==g.project.id):[...old,g.project.id])} title={g.project.name}>{collapsed.includes(g.project.id)?<ChevronRight size={13}/>:<ChevronDown size={13}/>}<strong>{g.project.name}</strong></button><span>{g.tasks.length} {g.tasks.length===1?"task":"tasks"}</span></div><div className={styles.groupTrack}/></div>
+     <div className={styles.ganttGroupRow}><div className={styles.ganttFrozen+" "+styles.groupTitle}><button className={styles.groupToggle} aria-expanded={!collapsed.includes(g.project.id)} onClick={()=>setCollapsed(old=>old.includes(g.project.id)?old.filter(id=>id!==g.project.id):[...old,g.project.id])} title={g.project.name}>{collapsed.includes(g.project.id)?<ChevronRight size={13}/>:<ChevronDown size={13}/>}<strong>{g.project.name}</strong></button><span>{g.tasks.length} {g.tasks.length===1?"task":"tasks"}</span><button type="button" className={styles.ganttDelete} disabled={disabled} title="Delete project" aria-label={"Delete project "+g.project.name} onClick={()=>onDeleteProject(g.project)}><Trash2 size={14} aria-hidden="true"/></button></div><div className={styles.groupTrack}/></div>
      {!collapsed.includes(g.project.id)&&g.tasks.map(t=>{
       const d=preview?.id===t.id?preview.dates:t;const s=status(t,all),late=overdue(t,today),clash=conflicts(t,all),b=barGeometry(t.start,t.end,t.progress,first,days),ghost=preview?.id===t.id?barGeometry(d.start,d.end,t.progress,first,days):null,editable=!disabled&&canReschedule(t);
       const details=[t.title,owner(t.assigneeId),d.start+" to "+d.end,t.milestone?"Milestone":"",s,t.progress+"%",late?"Overdue":"",clash.length?"Schedule conflict":"",t.dependencies.length?"Prerequisites: "+t.dependencies.map(id=>all.find(p=>p.id===id)?.code||id).join(", "):""].filter(Boolean).join(" · ");
@@ -110,6 +110,7 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
          <span className={styles.ganttOwner} title={owner(t.assigneeId)}>{owner(t.assigneeId)}</span>
          <span className={styles.ganttPercent}>{t.progress}%</span>
         </div>
+        <button type="button" className={styles.ganttDelete} disabled={disabled} title="Delete task" aria-label={"Delete task "+t.code+" "+t.title} onClick={()=>onDeleteTask(t)}><Trash2 size={14} aria-hidden="true"/></button>
        </div>
        <div className={styles.ganttTrack} data-zoom={zoom} style={{backgroundPosition:zoom==="Day"?undefined:((dates.findIndex(isMonday)+7)%7)*unit+"px 0"}}>
         {todayOffset>=0&&todayOffset<days&&<span className={styles.todayLine} style={{left:todayOffset*unit}}/>}
@@ -126,6 +127,6 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onSchedule
     {!tasks.length&&<div className={styles.ganttRow}><div className={styles.ganttFrozen+" "+styles.groupTitle}>No matching tasks</div><div className={styles.ganttTrack}/></div>}
    </div>
   </div>
-  <div className={styles.ganttFooter}><span>Drag bars to move · Drag bar edges to adjust dates · Click to edit · Drag divider to resize</span><div className={styles.legend}><span>◆ Milestone</span>{["Completed","On-going","Blocked","Pending","On hold","Closed","Cancelled"].map(s=><span key={s}><i className={styles.statusDot} data-status={s}/>{s}</span>)}</div></div>
+  <div className={styles.ganttFooter}><span>Drag bars to move · Drag bar edges to adjust dates · Click to edit · Trash icon to delete · Drag divider to resize</span><div className={styles.legend}><span>◆ Milestone</span>{["Completed","On-going","Blocked","Pending","On hold","Closed","Cancelled"].map(s=><span key={s}><i className={styles.statusDot} data-status={s}/>{s}</span>)}</div></div>
  </div>;
 }

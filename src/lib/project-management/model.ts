@@ -101,6 +101,17 @@ export function seedWorkspace():Workspace {
     make(8,project2,"Schedule team review","","2026-12-22","2026-12-23",0)
   ]};
 }
+/** Remove only this task; surviving tasks retain their dates and progress. */
+export function removeTask(w:Workspace,id:string,stamp:string):Workspace {
+  if(!w.tasks.some(t=>t.id===id))return w;
+  return {...w,tasks:w.tasks.filter(t=>t.id!==id).map(t=>t.dependencies.includes(id)?
+    {...t,dependencies:t.dependencies.filter(dep=>dep!==id),revision:t.revision+1,updatedAt:stamp}:t)};
+}
+/** All tasks and dependencies of the deleted project are removed together. */
+export function removeProject(w:Workspace,id:string):Workspace {
+  if(!w.projects.some(p=>p.id===id))return w;
+  return {...w,projects:w.projects.filter(p=>p.id!==id),tasks:w.tasks.filter(t=>t.projectId!==id)};
+}
 export function nextCode(tasks:Task[]) { return "T-"+String(Math.max(0,...tasks.map(t=>Number(t.code.replace(/^T-/,""))||0))+1).padStart(3,"0"); }
 export function csvCell(value:unknown) { const s=String(value??"");return '"'+(/^\s*[=+\-@]|^[\t\r\n]/.test(s)?"'"+s:s).replaceAll('"','""')+'"'; }
 
