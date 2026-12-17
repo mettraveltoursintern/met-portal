@@ -1,0 +1,218 @@
+.shell {
+  --desk-ink: #292331;
+  --desk-muted: #625d6a;
+  --desk-line: #e4e0e8;
+  --desk-pink: #ad2259;
+  color-scheme: light;
+  min-height: 100vh;
+  background: #f8f8fb;
+  color: var(--desk-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.header {
+  background: #fff;
+  border-bottom: 1px solid var(--desk-line);
+}
+
+.headerInner {
+  max-width: 960px;
+  margin: auto;
+  padding: 6px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 74px;
+}
+
+.logo {
+  width: 88px;
+  height: 56px;
+  object-fit: cover;
+  display: block;
+}
+
+.divider { width: 1px; height: 30px; background: #d9d4dd; }
+.headerTitle { font-weight: 700; letter-spacing: -.025em; }
+.headerSupport {
+  margin-left: auto;
+  color: var(--desk-muted);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.headerSupport svg { color: #087c79; }
+
+.main { max-width: 960px; margin: auto; padding: 24px; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #f2c9db;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #fff4f8, #ffe6f1 70%, #fbe1ef);
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+}
+.heroCopy { padding: 24px 28px; position: relative; z-index: 1; max-width: 70%; }
+.heroCopy h1 {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(34px, 4.5vw, 48px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -.045em;
+  margin: 0 0 8px;
+  color: #382134;
+}
+.heroCopy p { margin: 0; color: #594352; font-size: 16px; }
+.access {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: #69465b;
+  font-size: 13px;
+  font-weight: 600;
+}
+.access svg { color: var(--desk-pink); }
+.heroArt {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 29%;
+  max-width: 290px;
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card, .successCard {
+  margin-top: 18px;
+  background: #fff;
+  border: 1px solid var(--desk-line);
+  border-radius: 18px;
+  padding: 26px 30px;
+  box-shadow: 0 4px 16px #261c3309;
+}
+.card h2, .successCard h2 {
+  font-family: inherit;
+  font-size: 24px;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  margin: 0 0 4px;
+}
+.intro { color: var(--desk-muted); font-size: 15px; margin: 0 0 19px; }
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: #effaf8;
+  border: 1px solid #c6e8e2;
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: #215953;
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+.notice svg { flex-shrink: 0; margin-top: 2px; }
+.field { margin: 0 0 17px; }
+.field label, .fieldset legend {
+  display: block;
+  color: var(--desk-ink);
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.field input, .field select, .field textarea {
+  color-scheme: light;
+  width: 100%;
+  border: 1px solid #cbc6d2;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background-color: #fff;
+  color: var(--desk-ink);
+  font: inherit;
+  font-size: 16px;
+  min-height: 46px;
+}
+.field select { cursor: pointer; padding-right: 34px; }
+.field textarea { min-height: 125px; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: #797380; }
+.field :is(input, select, textarea):focus-visible, .primary:focus-visible, .modeOption input:focus-visible {
+  outline: 3px solid #087c79;
+  outline-offset: 2px;
+}
+.field [aria-invalid="true"] { border-color: #a31c43; }
+.optional, .hint { color: var(--desk-muted); font-weight: 400; }
+.hint, .error { font-size: 13px; margin: 5px 0 0; }
+.error { color: #a31c43; font-weight: 550; }
+.fieldset { border: 0; padding: 0; margin: 0 0 17px; min-width: 0; }
+.modeOptions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modeOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px solid var(--desk-line);
+  border-radius: 10px;
+  padding: 11px;
+  cursor: pointer;
+}
+.modeOption:has(input:checked) { border-color: #c33a74; background: #fff0f6; }
+.modeOption input { accent-color: var(--desk-pink); margin: 4px 0 0; }
+.modeOption strong, .modeOption small { display: block; }
+.modeOption strong { font-size: 14px; }
+.modeOption small { color: var(--desk-muted); font-size: 13px; font-family: inherit; }
+.actions { display: flex; justify-content: flex-end; border-top: 1px solid var(--desk-line); padding-top: 17px; margin-top: 20px; }
+.primary {
+  border-radius: 9px;
+  padding: 10px 18px;
+  min-height: 46px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--desk-pink);
+  color: #fff;
+  border: 1px solid var(--desk-pink);
+  cursor: pointer;
+}
+.primary:hover { background: #911a49; }
+.successCard { text-align: center; padding: 35px 25px; }
+.successIcon { margin: 0 auto 14px; width: 56px; height: 56px; border-radius: 50%; background: #dff8f4; color: #087c70; display: grid; place-items: center; }
+.details { text-align: left; background: #f8f8fb; border: 1px solid var(--desk-line); border-radius: 10px; padding: 13px; margin: 18px 0; }
+.details div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 4px 0; overflow-wrap: anywhere; }
+.details span { color: var(--desk-muted); }
+.footer { max-width: 960px; margin: auto; padding: 0 24px 22px; color: #716b79; font-size: 13px; display: flex; justify-content: space-between; gap: 10px; }
+.footer a { color: var(--desk-muted); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .headerInner { padding: 6px 16px; min-height: 62px; gap: 11px; }
+  .logo { width: 68px; height: 44px; }
+  .headerTitle { font-size: 15px; }
+  .divider { height: 25px; }
+  .headerSupport { display: none; }
+  .main { padding: 14px 14px 20px; }
+  .hero { min-height: 0; border-radius: 16px; }
+  .heroCopy { padding: 19px 16px; max-width: 100%; }
+  .heroCopy h1 { font-size: 34px; }
+  .heroCopy p { font-size: 15px; }
+  .heroArt { opacity: .15; width: 35%; right: -20px; }
+  .card, .successCard { padding: 18px 16px; margin-top: 12px; border-radius: 14px; }
+  .card h2 { font-size: 22px; }
+  .modeOptions { grid-template-columns: 1fr; }
+  .actions .primary { width: 100%; }
+  .footer { padding: 0 14px 18px; flex-direction: column; gap: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell *, .shell *::before, .shell *::after { transition: none !important; }
+}
+
+/* The dashboard font comparison control is not shown on the public desk. */
+:global(body):has(.shell) :global([aria-label="Compare font styles"]) { display: none; }
