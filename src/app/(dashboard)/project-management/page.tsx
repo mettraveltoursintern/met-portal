@@ -51,13 +51,26 @@ export default function ProjectManagementPage(){
  const [deletion,setDeletion]=useState<{kind:"task"|"project";id:string;name:string;revision:number;affected:Task[]}|null>(null);
  const [deleteError,setDeleteError]=useState(""),[deleteNotice,setDeleteNotice]=useState("");
  const deleteTrigger=useRef<HTMLElement|null>(null);
+ const taskDeleteButton=useRef<HTMLButtonElement>(null);
+ const returnToTaskDelete=useRef(false);
+ useEffect(()=>{if(!deletion&&returnToTaskDelete.current){returnToTaskDelete.current=false;taskDeleteButton.current?.focus();}},[deletion]);
+ const savedTask=draft?data.tasks.find(t=>t.id===draft.id):undefined;
+ function requestTaskDelete(){
+  if(!savedTask||error)return;
+  if(data.revision!==editRevision){setMessage("Workspace changed. Close and reopen this editor.");return;}
+  requestDelete("task",savedTask.id,savedTask.code+" · "+savedTask.title);
+ }
  function requestDelete(kind:"task"|"project",id:string,name:string){
   if(error)return;
   deleteTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
   setDeleteError("");setDeleteNotice("");
   setDeletion({kind,id,name,revision:data.revision,affected:kind==="project"?data.tasks.filter(t=>t.projectId===id):data.tasks.filter(t=>t.dependencies.includes(id))});
  }
- function cancelDelete(){setDeletion(null);deleteTrigger.current?.focus();deleteTrigger.current=null;}
+ function cancelDelete(){
+  if(deletion?.kind==="task")returnToTaskDelete.current=true;
+  else deleteTrigger.current?.focus();
+  setDeletion(null);deleteTrigger.current=null;
+ }
  function confirmDelete(){
   if(!deletion)return;
   const {kind,id,name,revision}=deletion;
@@ -66,6 +79,7 @@ export default function ProjectManagementPage(){
   const issue=save(next,"Deleted",id);
   if(issue){setDeleteError(issue);return;}
   if(kind==="project"&&project===id)setProject("");
+  if(kind==="task")setDraft(null);
   setDeletion(null);deleteTrigger.current=null;
   setDeleteNotice((kind==="task"?"Task":"Project")+" deleted: "+name);
  }
@@ -128,7 +142,7 @@ export default function ProjectManagementPage(){
      </>}/>
     </div>
     {deleteNotice&&<div role="status" className={styles.deleteNotice}>{deleteNotice}<button type="button" onClick={()=>setDeleteNotice("")} aria-label="Dismiss deletion message">Dismiss</button></div>}
-    {tab==="Gantt Chart"?<GanttWorkspace tasks={visible} all={data.tasks} projects={data.projects.filter(p=>!project||p.id===project)} owner={owner} today={today} onEdit={edit} onDeleteTask={t=>requestDelete("task",t.id,t.code+" · "+t.title)} onDeleteProject={p=>requestDelete("project",p.id,p.name)} showEmptyProjects={!assignee&&!filter&&!query.trim()} onSchedule={requestSchedule} disabled={!!error}/>:<div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th><th>Category</th><th>Priority</th></tr></thead>
+    {tab==="Gantt Chart"?<GanttWorkspace tasks={visible} all={data.tasks} projects={data.projects.filter(p=>!project||p.id===project)} owner={owner} today={today} onEdit={edit} onDeleteProject={p=>requestDelete("project",p.id,p.name)} showEmptyProjects={!assignee&&!filter&&!query.trim()} onSchedule={requestSchedule} disabled={!!error}/>:<div className={styles.scroll}><table className={styles.table}><thead><tr><th>Task</th><th>Assigned person</th><th>Start</th><th>Target</th><th>Progress</th><th>Status</th><th>Dependencies</th><th>Category</th><th>Priority</th></tr></thead>
     <tbody>{visible.map(t=>{
      const s=status(t,data.tasks),late=overdue(t,today),clash=conflicts(t,data.tasks);
      return <tr key={t.id}><td><button className={styles.task} onClick={()=>edit(t)}>{t.title}{t.milestone?" ◆":""}</button><small>{t.code} · {projectName(t.projectId)}</small></td><td>{owner(t.assigneeId)}</td><td>{t.start}</td><td>{t.end}</td><td><div className={styles.rowProgress}><span className={styles.track}><i style={{width:t.progress+"%"}}/></span>{t.progress}%</div></td><td><span className="status-pill" data-tone={tones[s]??"gray"}>{s}</span>{late&&<small className={styles.late}>{dayDiff(today,t.end)}d overdue</small>}{clash.length>0&&<small className={styles.late}>Schedule conflict</small>}</td><td title={t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.title||id).join(", ")}>{t.dependencies.map(id=>data.tasks.find(p=>p.id===id)?.code||id).join(", ")||"—"}</td><td>{t.category}</td><td>{t.priority}</td></tr>;
@@ -153,8 +167,8 @@ export default function ProjectManagementPage(){
     <div className={styles.actions}><button className={toolbar.secondary} onClick={()=>setSchedule(null)}>Cancel</button><button className={toolbar.primary} onClick={confirmSchedule}>Confirm change</button></div>
    </div>
   </Modal>}
-  {draft&&<Modal title={data.tasks.some(t=>t.id===draft.id)?"Edit task":"Add task"} size="lg" onClose={()=>setDraft(null)}><form className={styles.form} onSubmit={submitTask} noValidate>
-   {data.tasks.some(t=>t.id===draft.id)&&<p className={styles.full+" "+styles.detailSummary}>Saved status: {status(data.tasks.find(t=>t.id===draft.id)!,data.tasks)}{overdue(data.tasks.find(t=>t.id===draft.id)!,today)?" · Overdue":""}{conflicts(data.tasks.find(t=>t.id===draft.id)!,data.tasks).length?" · Schedule conflict":""}</p>}
+  {draft&&deletion?.kind!=="task"&&<Modal title={savedTask?"Edit task":"Add task"} size="lg" onClose={()=>setDraft(null)}><form className={styles.form} onSubmit={submitTask} noValidate>
+   {savedTask&&<p className={styles.full+" "+styles.detailSummary}>Saved status: {status(savedTask,data.tasks)}{overdue(savedTask,today)?" · Overdue":""}{conflicts(savedTask,data.tasks).length?" · Schedule conflict":""}</p>}
    <label className={styles.full}>Task name *<input required value={draft.title} onChange={e=>patch({title:e.target.value})}/></label>
    <label>Project *<Select required value={draft.projectId} onChange={e=>patch({projectId:e.target.value,dependencies:[]})}>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</Select></label>
    <label>Assigned person<Select value={draft.assigneeId} onChange={e=>patch({assigneeId:e.target.value})}><option value="">Unassigned</option>{draft.assigneeId&&!employees.some(e=>e.id===draft.assigneeId)&&<option value={draft.assigneeId}>Unknown employee</option>}{employees.map(e=><option key={e.id} value={e.id} disabled={e.status!=="active"&&e.id!==draft.assigneeId}>{e.name}{e.status!=="active"?" ("+e.status+")":""}</option>)}</Select></label>
@@ -170,7 +184,11 @@ export default function ProjectManagementPage(){
    <fieldset className={styles.full}><legend>Prerequisite tasks</legend>{data.tasks.filter(t=>t.id!==draft.id&&t.projectId===draft.projectId).map(t=><label className={styles.check} key={t.id}><input type="checkbox" checked={draft.dependencies.includes(t.id)} onChange={e=>patch({dependencies:e.target.checked?[...draft.dependencies,t.id]:draft.dependencies.filter(id=>id!==t.id)})}/>{t.code} · {t.title}</label>)}</fieldset>
    <label className={styles.full}>Notes<textarea rows={3} value={draft.notes} onChange={e=>patch({notes:e.target.value})}/></label>
    {scheduleWarnings(draft,data.tasks).length>0&&<div className={styles.full+" "+styles.scheduleWarning}><strong>Potential schedule conflicts</strong><ul>{scheduleWarnings(draft,data.tasks).map(w=><li key={w}>{w}</li>)}</ul><p>Review these dates before saving. Related tasks will not be moved automatically.</p></div>}
-   {message&&<p className={shared.msgError+" "+styles.full} role="alert">{message}</p>}<div className={styles.actions+" "+styles.full}><button type="button" className={toolbar.secondary} onClick={()=>setDraft(null)}>Cancel</button><button type="submit" className={toolbar.primary}>Save task</button></div>
+   {message&&<p className={shared.msgError+" "+styles.full} role="alert">{message}</p>}
+   <div className={styles.actions+" "+styles.full+" "+styles.taskEditorActions}>
+    {savedTask&&<button type="button" ref={taskDeleteButton} className={styles.taskDeleteButton} onClick={requestTaskDelete} disabled={!!error}><Trash2 size={15} aria-hidden="true"/>Delete task</button>}
+    <div className={styles.actions}><button type="button" className={toolbar.secondary} onClick={()=>setDraft(null)}>Cancel</button><button type="submit" className={toolbar.primary}>Save task</button></div>
+   </div>
   </form></Modal>}
   {projectDraft&&<Modal title={data.projects.some(p=>p.id===projectDraft.id)?"Edit project":"New project"} onClose={()=>setProjectDraft(null)}><form className={styles.form} onSubmit={submitProject} noValidate><label className={styles.full}>Project name *<input required value={projectDraft.name} onChange={e=>setProjectDraft({...projectDraft,name:e.target.value})}/></label><label className={styles.full}>Description<textarea value={projectDraft.description} onChange={e=>setProjectDraft({...projectDraft,description:e.target.value})}/></label>{message&&<p role="alert" className={shared.msgError+" "+styles.full}>{message}</p>}<div className={styles.actions+" "+styles.full}><button type="button" className={toolbar.secondary} onClick={()=>setProjectDraft(null)}>Cancel</button><button type="submit" className={toolbar.primary}>Save project</button></div></form></Modal>}
  </div>;

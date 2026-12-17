@@ -4,9 +4,9 @@ import {ChevronLeft,ChevronRight,AlertCircle,GripVertical,ChevronDown,Flag,Trash
 import {addDays,dayDiff,status,overdue,conflicts,completed,canReschedule,shiftSchedule,type Task,type Project,type ScheduleMode,type ScheduleDates} from "@/lib/project-management/model";
 import {periodStart,periodDays,movePeriod,zoomWidth,monthLabel,dateLabel,isMonday,splitWidth,barGeometry,type Zoom} from "@/lib/project-management/timeline";
 import styles from "./page.module.css";
-type Props={tasks:Task[];all:Task[];projects:Project[];owner:(id:string)=>string;today:string;onEdit:(task:Task)=>void;onDeleteTask:(task:Task)=>void;onDeleteProject:(project:Project)=>void;showEmptyProjects:boolean;onSchedule:(task:Task,dates:ScheduleDates)=>void;disabled:boolean};
+type Props={tasks:Task[];all:Task[];projects:Project[];owner:(id:string)=>string;today:string;onEdit:(task:Task)=>void;onDeleteProject:(project:Project)=>void;showEmptyProjects:boolean;onSchedule:(task:Task,dates:ScheduleDates)=>void;disabled:boolean};
 const zooms:Zoom[]=["Day","Week","Month"];
-export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onDeleteTask,onDeleteProject,showEmptyProjects,onSchedule,disabled}:Props){
+export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onDeleteProject,showEmptyProjects,onSchedule,disabled}:Props){
  const [zoom,setZoom]=useState<Zoom>("Week");
  const [first,setFirst]=useState(()=>periodStart(today,"Week"));
  const [split,setSplit]=useState(35),[viewport,setViewport]=useState(1000);
@@ -110,7 +110,6 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onDeleteTa
          <span className={styles.ganttOwner} title={owner(t.assigneeId)}>{owner(t.assigneeId)}</span>
          <span className={styles.ganttPercent}>{t.progress}%</span>
         </div>
-        <button type="button" className={styles.ganttDelete} disabled={disabled} title="Delete task" aria-label={"Delete task "+t.code+" "+t.title} onClick={()=>onDeleteTask(t)}><Trash2 size={14} aria-hidden="true"/></button>
        </div>
        <div className={styles.ganttTrack} data-zoom={zoom} style={{backgroundPosition:zoom==="Day"?undefined:((dates.findIndex(isMonday)+7)%7)*unit+"px 0"}}>
         {todayOffset>=0&&todayOffset<days&&<span className={styles.todayLine} style={{left:todayOffset*unit}}/>}
@@ -127,6 +126,6 @@ export function GanttWorkspace({tasks,all,projects,owner,today,onEdit,onDeleteTa
     {!tasks.length&&<div className={styles.ganttRow}><div className={styles.ganttFrozen+" "+styles.groupTitle}>No matching tasks</div><div className={styles.ganttTrack}/></div>}
    </div>
   </div>
-  <div className={styles.ganttFooter}><span>Drag bars to move · Drag bar edges to adjust dates · Click to edit · Trash icon to delete · Drag divider to resize</span><div className={styles.legend}><span>◆ Milestone</span>{["Completed","On-going","Blocked","Pending","On hold","Closed","Cancelled"].map(s=><span key={s}><i className={styles.statusDot} data-status={s}/>{s}</span>)}</div></div>
+  <div className={styles.ganttFooter}><span>Drag bars to move · Drag bar edges to adjust dates · Click a task for details · Drag divider to resize</span><div className={styles.legend}><span>◆ Milestone</span>{["Completed","On-going","Blocked","Pending","On hold","Closed","Cancelled"].map(s=><span key={s}><i className={styles.statusDot} data-status={s}/>{s}</span>)}</div></div>
  </div>;
 }
