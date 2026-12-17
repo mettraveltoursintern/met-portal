@@ -8,3 +8,39 @@ test("progress range and inactive task rules",()=>{const w=m.seedWorkspace();w.t
 test("moving preserves duration and resize cannot reverse dates",()=>{const t=m.seedWorkspace().tasks[1];assert.deepEqual(m.shiftSchedule(t,"move",3),{start:"2026-12-12",end:"2026-12-19"});assert.deepEqual(m.shiftSchedule(t,"start",99),{start:t.end,end:t.end});assert.deepEqual(m.shiftSchedule(t,"end",-99),{start:t.start,end:t.start});const done=m.seedWorkspace().tasks[0];assert.deepEqual(m.shiftSchedule(done,"move",3),{start:done.start,end:done.end});});
 test("milestone single date and old workspace compatibility",()=>{const w=m.seedWorkspace();assert.equal(m.validateWorkspace(w),null);const t=w.tasks[1];t.milestone=true;assert.match(m.validateWorkspace(w),/single date/);t.end=t.start;assert.equal(m.validateWorkspace(w),null);assert.deepEqual(m.shiftSchedule(t,"move",2),{start:"2026-12-11",end:"2026-12-11"});});
 test("schedule warning includes downstream overlap",()=>{const w=m.seedWorkspace();const t=w.tasks[1];assert.equal(m.scheduleWarnings(t,w.tasks).length,0);assert.ok(m.scheduleWarnings({...t,end:"2026-12-18"},w.tasks).some(x=>x.includes("T-003")));});
+
+test("deleting task unlinks prerequisites and preserves other tasks",()=>{
+ const w=m.seedWorkspace(),stamp="2026-12-17T00:00:00Z";
+ const next=m.removeTask(w,"demo-2",stamp);
+ assert.equal(next.tasks.length,7);
+ assert.equal(next.tasks.some(t=>t.id==="demo-2"),false);
+ assert.equal(next.projects.length,2);
+ const successor=next.tasks.find(t=>t.id==="demo-3");
+ assert.deepEqual(successor.dependencies,[]);
+ assert.equal(successor.revision,2);
+ assert.equal(successor.updatedAt,stamp);
+ assert.equal(successor.start,w.tasks[2].start);
+ assert.equal(successor.progress,w.tasks[2].progress);
+ assert.equal(m.status(successor,next.tasks),"Pending");
+ assert.deepEqual(next.tasks.find(t=>t.id==="demo-4").dependencies,["demo-3"]);
+ assert.equal(next.tasks.find(t=>t.id==="demo-4"),w.tasks[3]);
+ assert.deepEqual(w.tasks[2].dependencies,["demo-2"]);
+ assert.equal(m.validateWorkspace(next),null);
+ assert.equal(m.removeTask(w,"missing",stamp),w);
+});
+test("delete project cascades only within the project, including empty projects",()=>{
+ const w=m.seedWorkspace();
+ const next=m.removeProject(w,"demo-event");
+ assert.deepEqual(next.projects.map(p=>p.id),["demo-operations"]);
+ assert.deepEqual(next.tasks,w.tasks.filter(t=>t.projectId==="demo-operations"));
+ assert.equal(m.validateWorkspace(next),null);
+ const withEmpty={...w,projects:[...w.projects,{id:"empty",name:"Empty",description:"",revision:1}]};
+ const withoutEmpty=m.removeProject(withEmpty,"empty");
+ assert.deepEqual(withoutEmpty,w);
+ assert.equal(m.removeProject(w,"missing"),w);
+ const none=m.removeProject(next,"demo-operations");
+ assert.deepEqual(none.tasks,[]);
+ assert.deepEqual(none.projects,[]);
+ assert.equal(m.validateWorkspace(none),null);
+ assert.equal(w.tasks.length,8);
+});
