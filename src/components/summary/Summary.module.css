@@ -5,8 +5,8 @@
 */
 
 /* Type scale for the summaries. Desktop values here; tablet and phone steps at the end of the file. */
-.dashboard {
-  --sum-kpi: 24px; --sum-head: 28px; --sum-title: var(--text-subheading); --sum-label: 13px; --sum-small: 12px;
+.dashboard, .scope {
+  --sum-kpi: 28px; --sum-head: 28px; --sum-title: var(--text-subheading); --sum-label: 13px; --sum-small: 12px;
   --sum-body: 14px; --sum-pill: 12px; --sum-bar: 12px; --sum-axis: 12px; --sum-tag: 11px;
 }
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; padding: 14px; border-radius: var(--radius-lg); background: var(--surface-muted); }
@@ -21,16 +21,54 @@
 .note { margin: 0; font-size: var(--sum-label); line-height: 1.5; color: var(--text-secondary); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---- Key figures ---------------------------------------------------------------- */
-.kpiClip { overflow: hidden; border-top: 1px solid var(--border); }
-.kpis { display: flex; flex-wrap: wrap; margin: -1px 0 0 -25px; }
-.kpi { flex: 1 1 auto; min-width: 150px; display: grid; align-content: start; gap: 6px; padding: 14px 24px 2px; border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
-.kpi dt { font-size: var(--sum-label); color: var(--text-secondary); }
-.kpiLine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
-.kpiValue { font-size: var(--sum-kpi); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* ---- Key figures: compact KPI cards ------------------------------------------------- */
+/* A titled group without a card surface; its title sits on the grey canvas above the KPI cards. */
+.plain { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.plain > .cardHead { padding: 2px 4px 0; }
+
+/* Flexible row: cards share the width evenly and a card left alone on a row stretches to fill it. */
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; }
+.kpis > .kpi { flex: 1 1 176px; }
+
+/* Card: round icon top-left, menu top-right, then label, figure and a supporting line. No border; soft layered shadow. */
+.kpi { position: relative; container-type: inline-size; display: grid; grid-template-rows: auto auto 1fr; align-content: start; min-width: 0; padding: 22px 22px 22px; border-radius: var(--radius-lg); background: var(--bg); box-shadow: 0 1px 2px rgba(17, 20, 28, 0.04), 0 6px 16px -6px rgba(17, 20, 28, 0.08); }
+.kpiLabel { display: grid; justify-items: start; gap: 24px; margin: 0; font-size: 16px; line-height: 1.3; color: var(--text-secondary); }
+.kpiIcon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; color: var(--brand); background: var(--surface-container); }
+/* The figure shrinks with its card rather than spilling or truncating. */
+.kpiValue { margin: 8px 0 0; font-size: clamp(16px, 11cqi, var(--sum-kpi)); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpiValue[data-tone="bad"] { color: var(--status-red-fg); }
-.kpiValue[data-wrap] { font-size: var(--sum-body); white-space: normal; max-width: 24ch; }
-.kpiNote { margin: 0; font-size: var(--sum-small); line-height: 1.4; color: var(--text-secondary); }
+.kpiValue[data-wrap] { font-size: var(--sum-body); line-height: 1.35; letter-spacing: 0; white-space: normal; }
+.kpiFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; align-self: end; margin: 10px 0 0; }
+.kpiNote { font-size: var(--sum-small); line-height: 1.4; color: var(--text-muted); }
+
+.kpiMenuSlot { position: absolute; top: 16px; right: 12px; margin: 0; }
+.kpiMenu { position: relative; }
+.kpi .kpiMenuBtn { display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; color: var(--text-muted); cursor: pointer; border: 0; border-radius: var(--radius-sm); background: transparent; transition: background-color var(--motion-depth) ease, color var(--motion-depth) ease; }
+.kpi .kpiMenuBtn:hover { color: var(--text); background: var(--hover-tint); }
+.kpi .kpiMenuBtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.kpiMenuList { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; min-width: 148px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-menu); }
+.kpiMenuList button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 10px; font: inherit; font-size: 13px; text-align: left; color: var(--text); cursor: pointer; border: 0; border-radius: var(--radius-sm); background: transparent; }
+.kpiMenuList button:hover { background: var(--hover-tint); }
+
+/* The first card in each row is filled with MET pink, with a soft pink shadow beneath. */
+.kpis > .kpi:first-child { background: var(--brand); box-shadow: 0 1px 2px rgba(17, 20, 28, 0.06), 0 18px 30px -14px color-mix(in srgb, var(--brand) 85%, transparent); }
+.kpis > .kpi:first-child .kpiLabel { color: rgba(255, 255, 255, 0.92); }
+.kpis > .kpi:first-child .kpiIcon { color: #fff; background: rgba(255, 255, 255, 0.2); }
+.kpis > .kpi:first-child .kpiValue, .kpis > .kpi:first-child .kpiValue[data-tone="bad"] { color: #fff; }
+.kpis > .kpi:first-child .kpiNote { color: rgba(255, 255, 255, 0.82); }
+.kpis > .kpi:first-child .kpiMenuBtn { color: rgba(255, 255, 255, 0.85); }
+.kpis > .kpi:first-child .kpiMenuBtn:hover { color: #fff; background: rgba(255, 255, 255, 0.16); }
+.kpis > .kpi:first-child .delta { --tone: #fff; color: #fff; border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.16); }
+
+/* Dense cards for the figures above a register: the icon sits beside the label. */
+.scope { min-width: 0; }
+.kpis[data-dense] { gap: 12px; }
+.kpis[data-dense] > .kpi { flex-basis: 200px; padding: 14px 16px; row-gap: 0; }
+.kpis[data-dense] .kpiLabel { display: flex; align-items: center; gap: 10px; font-size: var(--sum-label); padding-right: 24px; }
+.kpis[data-dense] .kpiIcon { flex: none; width: 36px; height: 36px; }
+.kpis[data-dense] .kpiValue { margin-top: 10px; font-size: clamp(16px, 9cqi, 22px); }
+.kpis[data-dense] .kpiFoot { margin-top: 6px; }
+.kpis[data-dense] .kpiMenuSlot { top: 10px; right: 6px; }
 
 /* ---- Delta pill ------------------------------------------------------------------- */
 .delta { --tone: var(--status-gray-fg); display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent); border-radius: 6px; background: var(--status-gray-bg); color: var(--tone); font-size: var(--sum-pill); font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -47,9 +85,8 @@
 .headCompare { display: flex; align-items: center; gap: 8px; padding-top: 4px; font-size: var(--sum-label); color: var(--text-secondary); }
 
 /* ---- Column chart ----------------------------------------------------------------------- */
-.chart { flex: 1 1 auto; display: flex; margin: 0; min-width: 0; }
+.chart { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; margin: 0; min-width: 0; }
 .plot { position: relative; flex: 1; display: flex; justify-content: center; gap: 14px; }
-.plot[data-avg] { padding-left: 84px; }
 .col { flex: 1 1 0; max-width: 92px; min-width: 0; display: flex; flex-direction: column; }
 .colTrack { flex: 1; display: flex; align-items: flex-end; min-height: 0; }
 /* Resting columns: a hairline and a faint top highlight. The highlighted column is lifted with a soft shadow. */
@@ -60,8 +97,6 @@
 .colLabel { flex: none; height: 36px; padding-top: 6px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--sum-axis); line-height: 1.25; text-align: center; color: var(--text-secondary); overflow-wrap: break-word; hyphens: auto; }
 .colLabel[data-on] { color: var(--text); font-weight: 700; }
 /* Average: a dashed line across the plot, with a pointed tag on the left. */
-.avg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--text-muted); pointer-events: none; }
-.avgTag { position: absolute; left: 0; top: 0; transform: translateY(-50%); padding: 2px 12px 2px 7px; border-radius: 3px 0 0 3px; background: var(--text); color: var(--bg); font-size: var(--sum-tag); font-weight: 600; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%); }
 
 /* ---- Tinted list --------------------------------------------------------------------------- */
 .listWrap { display: grid; gap: 8px; min-width: 0; }
@@ -81,39 +116,128 @@
 .itemValue { font-size: var(--sum-body); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---- Statement ------------------------------------------------------------------------------- */
-.statement { display: grid; margin: 0; font-size: var(--sum-body); }
-.sLine { display: grid; grid-template-columns: minmax(140px, 1.3fr) minmax(60px, 1fr) 50px minmax(112px, auto); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.sLine:last-child { border-bottom: 0; }
-.sLine[data-kind="total"] { font-weight: 600; border-top: 1px solid var(--text-muted); }
-.sLine dt { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.op { flex: none; width: 10px; color: var(--text-secondary); }
-.sNote { display: block; font-size: var(--sum-small); font-weight: 400; color: var(--text-secondary); }
-.sBar { position: relative; height: 8px; margin: 0; border-radius: 4px; background: var(--surface-muted); box-shadow: inset 0 1px 2px rgba(var(--shadow-color), 0.08); overflow: hidden; }
-.sBar span { display: block; height: 100%; border-radius: 4px; box-shadow: var(--edge-highlight); }
-.sBar span[data-tone="used"] { background: var(--brand); }
-.sBar span[data-tone="firm"] { background: var(--brand-blush-pink); }
-.sBar span[data-tone="done"] { background: var(--brand-aqua-teal); }
-.sBar span[data-tone="over"] { background: var(--danger); }
-.sShare { margin: 0; text-align: right; font-size: var(--sum-small); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.sAmount { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.statement { display: grid; gap: 2px; margin: 0; font-size: var(--sum-body); }
+/* Three aligned columns on every row: line, share, amount. Every row has the same inset so the figures line up. */
+/* One row: label, a bar for its size against revenue, its share and its exact amount. Every row has the same inset. */
+.sLine { display: grid; grid-template-columns: minmax(130px, 0.9fr) minmax(0, 1.6fr) 11ch minmax(118px, auto); column-gap: 16px; row-gap: 2px; align-items: center; padding: 11px 14px; }
+.sLabel { grid-column: 1; }
+.sTrack { grid-column: 2; display: block; height: 10px; margin: 0; }
+.sBar { display: block; height: 100%; border-radius: 4px; }
+.sBar[data-tone="start"] { background: var(--brand); }
+.sBar[data-tone="less"] { background: var(--brand-blush-pink); }
+.sBar[data-tone="total"] { background: var(--brand-aqua-teal); }
+.sBar[data-tone="loss"] { background: var(--danger); }
+.sShare { grid-column: 3; margin: 0; text-align: right; font-size: var(--sum-small); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sLabel { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; }
+.sLess { flex: none; font-size: var(--sum-tag); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.sAmount { grid-column: 4; margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sAmount span[aria-label="minus"] { margin-right: 2px; color: var(--text-secondary); }
+.sShare[data-over] { color: var(--status-red-fg); font-weight: 600; }
+.sNote { grid-column: 1 / -1; padding-top: 2px; margin: 0; font-size: var(--sum-small); line-height: 1.4; color: var(--text-muted); }
+.sMissing { display: inline-block; padding: 1px 8px; font-size: var(--sum-pill); font-weight: 600; line-height: 1.6; color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); border-radius: var(--radius-sm); background: var(--warning-soft); }
+/* Subtotals: a soft band, red text when negative. */
+.sLine[data-kind="total"] { margin: 4px 0; padding: 12px 14px; font-weight: 600; border: 0; border-radius: var(--radius-md); background: var(--surface-muted); }
+.sLine[data-kind="total"] .sAmount { font-size: calc(var(--sum-body) + 2px); }
+.sLine[data-kind="total"][data-bad] { background: var(--status-red-bg); }
+.sLine[data-kind="total"][data-bad] .sAmount { color: var(--status-red-fg); }
+.sLine[data-kind="total"] .sShare, .sLine[data-kind="total"] .sNote { font-weight: 400; }
 .sAmount[data-bad] { color: var(--status-red-fg); }
+
+/* ---- Legends: what the pink column, the dashed line and each tint mean -------------------- */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; font-size: var(--sum-small); font-weight: 400; line-height: 1.4; letter-spacing: normal; text-transform: none; font-family: inherit; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.keyBar { width: 10px; height: 10px; border-radius: 2px; background: var(--surface-container); }
+.keyBar[data-on] { background: var(--brand); }
+.keyTint { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--border-strong); background: var(--bg); }
+.keyTint[data-tint="mint"] { border-color: transparent; background: var(--brand-mint-green); }
+.keyTint[data-tint="ice"] { border-color: transparent; background: var(--brand-ice-aqua); }
+.keyTint[data-tint="pink"] { border-color: transparent; background: var(--brand-soft); }
+.keyTint[data-tint="plain"] { background: var(--surface-muted); }
+
+/* ---- P&L bars: every bar from the same edge, values in one column ----------------------- */
+
+/* ---- Line chart ----------------------------------------------------------------------------- */
+.lc { display: flex; flex-direction: column; gap: 10px; margin: 0; min-width: 0; }
+.lc .legend { justify-content: flex-end; }
+.lcKey { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--brand); }
+.lcKey[data-tone="alt"] { background: var(--brand-aqua-teal); }
+.lcBody { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 24px; min-width: 0; }
+.lcY { position: relative; }
+.lcY span { position: absolute; right: 8px; transform: translateY(-50%); font-size: var(--sum-axis); line-height: 1; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lcPlot { position: relative; margin: 6px 0; }
+.lcGuide { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--border-strong); opacity: 0.8; }
+.lcSvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lcLine { stroke: var(--brand); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+.lcLine[data-tone="alt"] { stroke: var(--brand-aqua-teal); }
+.lcStop { stop-color: var(--brand); }
+.lcStop[data-tone="alt"] { stop-color: var(--brand-aqua-teal); }
+.lcDot { position: absolute; width: 11px; height: 11px; border: 2px solid var(--bg); border-radius: 999px; background: var(--brand); box-shadow: var(--elev-1); transform: translate(-50%, -50%); pointer-events: none; transition: left var(--motion-depth) ease, top var(--motion-depth) ease; }
+.lcDot[data-tone="alt"] { background: var(--brand-aqua-teal); }
+.lcTip { position: absolute; z-index: 2; display: grid; gap: 3px; min-width: 150px; padding: 9px 12px; font-size: var(--sum-small); color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--elev-3); transform: translate(-50%, calc(-100% - 14px)); pointer-events: none; transition: left var(--motion-depth) ease, top var(--motion-depth) ease; }
+.lcTip[data-side="left"] { transform: translate(-18%, calc(-100% - 14px)); }
+.lcTip[data-side="right"] { transform: translate(-82%, calc(-100% - 14px)); }
+/* A point near the top opens its card beneath it, so it never covers the legend. */
+.lcTip[data-below] { transform: translate(-50%, 14px); }
+.lcTip[data-below][data-side="left"] { transform: translate(-18%, 14px); }
+.lcTip[data-below][data-side="right"] { transform: translate(-82%, 14px); }
+.lcTip b { font-size: var(--sum-label); font-weight: 600; color: var(--text); }
+.lcTip span { display: flex; align-items: center; gap: 6px; }
+.lcTip strong { margin-left: auto; padding-left: 12px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lc .lcPlot .lcHit { position: absolute; top: 0; bottom: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; cursor: default; }
+.lc .lcPlot .lcHit:hover, .lc .lcPlot .lcHit:active { background: transparent; transform: none; box-shadow: none; }
+.lc .lcPlot .lcHit:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.lcX { position: relative; grid-column: 2; }
+.lcX span { position: absolute; top: 8px; transform: translateX(-50%); font-size: var(--sum-axis); line-height: 1; white-space: nowrap; color: var(--text-muted); }
+.lcX span[data-on] { font-weight: 600; color: var(--text); }
+
+/* ---- Donut ------------------------------------------------------------------------------------ */
+.donut { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 24px; margin: 0; padding: 4px 0; }
+.ring { position: relative; flex: none; width: 140px; height: 140px; }
+.ring svg { display: block; width: 100%; height: 100%; }
+.seg[data-i="0"], .dot[data-i="0"] { stroke: var(--brand); background: var(--brand); }
+.seg[data-i="1"], .dot[data-i="1"] { stroke: var(--brand-aqua-teal); background: var(--brand-aqua-teal); }
+.seg[data-i="2"], .dot[data-i="2"] { stroke: var(--brand-blush-pink); background: var(--brand-blush-pink); }
+.seg[data-i="3"], .dot[data-i="3"] { stroke: var(--text); background: var(--text); }
+.seg { background: none !important; }
+.ring[data-center] { width: 172px; height: 172px; }
+.ringCenter { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-size: 11px; line-height: 1.2; color: var(--text-secondary); pointer-events: none; }
+.ringCenter b { font-size: 24px; font-weight: 700; line-height: 1.1; color: var(--text); }
+.ringTag { position: absolute; padding: 1px 8px; font-size: var(--sum-small); font-weight: 600; line-height: 1.5; color: var(--text); border: 1px solid var(--border); border-radius: 999px; background: var(--bg); box-shadow: var(--elev-1); transform: translate(-50%, -50%); font-variant-numeric: tabular-nums; }
+.donutLegend { display: grid; flex: 1 1 200px; max-width: 460px; gap: 14px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.donutLegend li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--sum-body); }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 999px; }
+.donutName { display: grid; min-width: 0; font-weight: 500; }
+.donutName small { font-family: inherit; font-size: var(--sum-small); font-weight: 400; letter-spacing: normal; text-transform: none; color: var(--text-muted); }
+.donutValue { margin-left: auto; padding-left: 10px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---- Narrow screens ----------------------------------------------------------------------------- */
 @media (max-width: 1100px) {
-  .dashboard { --sum-kpi: 21px; --sum-head: 25px; --sum-title: 17px; }
+  .dashboard, .scope { --sum-kpi: 25px; --sum-head: 25px; --sum-title: 17px; }
+}
+@media (max-width: 1100px) and (min-width: 651px) {
+  /* Five figures split three and two rather than four and one. */
+  .kpis:has(> :nth-child(5)) > .kpi { flex-basis: calc((100% - 36px) / 3); }
 }
 @media (max-width: 1000px) {
   .pair { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 650px) {
-  .dashboard { --sum-kpi: 19px; --sum-head: 22px; --sum-title: var(--text-subheading); --sum-label: 12px; --sum-small: 11.5px; --sum-body: 13px; --sum-pill: 11px; --sum-bar: 10.5px; --sum-axis: 11px; --sum-tag: 10px; }
+  .dashboard, .scope { --sum-kpi: 22px; --sum-head: 22px; --sum-title: var(--text-subheading); --sum-label: 12px; --sum-small: 11.5px; --sum-body: 13px; --sum-pill: 11px; --sum-bar: 10.5px; --sum-axis: 11px; --sum-tag: 10px; }
 }
 @media (max-width: 650px) {
   .dashboard { padding: 10px; gap: 10px; }
+  .sLine { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; }
+  .sLabel, .sAmount { grid-column: auto; }
+  .sTrack { grid-column: 1 / -1; grid-row: 2; }
+  .sShare { grid-column: 1 / -1; grid-row: 3; text-align: left; }
   .card { padding: 16px; }
+  /* Phones: an even two-column grid, so a last odd card keeps the same width as the rest. */
+  .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 14px; }
+  .kpiLabel { gap: 14px; font-size: 14px; }
+  .kpiIcon { width: 40px; height: 40px; }
   .plot { gap: 8px; }
-  .plot[data-avg] { padding-left: 70px; }
-  .sLine { grid-template-columns: minmax(0, 1fr) 44px auto; row-gap: 6px; }
-  .sLine dt { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .colBar { transition: none; } }
+
+.keyAvg strong { font-weight: 600; color: var(--text); }

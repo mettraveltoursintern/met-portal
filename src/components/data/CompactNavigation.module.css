@@ -20,3 +20,7 @@
 .tabs.tabsPlain .tab{min-height:30px;padding:4px 0;border:0;font-size:13px}
 .tabs.tabsPlain .tab[aria-pressed=true]{color:var(--brand);border-bottom-color:transparent;font-weight:700}
 .tabs.tabsPlain .tab[aria-pressed=true] .count{background:var(--brand-soft);color:var(--brand)}
+
+/* Overview / records views */
+.views{display:grid;gap:16px;min-width:0}
+.viewBody{display:grid;gap:16px;min-width:0}

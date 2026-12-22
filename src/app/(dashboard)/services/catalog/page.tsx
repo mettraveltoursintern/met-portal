@@ -8,7 +8,6 @@ import { Toolbar,ToolbarMenuButton } from "@/components/data/Toolbar";
 import { ServiceCard } from "@/components/data/ServiceCard";
 import { ServiceDetailDialog } from "@/components/data/ServiceDetailDialog";
 import { EditServiceDialog,type ServiceFormValues } from "@/components/data/EditServiceDialog";
-import { Metrics } from "@/components/data/DemoRegister";
 import { useServiceCatalog } from "@/lib/demo/master";
 import { blankService,buildService } from "@/lib/demo/service-actions";
 import { serviceSummary } from "@/lib/fixtures/service-details";
@@ -57,7 +56,7 @@ export default function ServicesCatalogPage(){
  function saveService(values:ServiceFormValues){const {record,error}=buildService(values,rows,edit);if(!record){setMessage(error||"");return;}if(save(editing?rows.map(x=>x.id===editing.id?record:x):[...rows,record])){setEdit(null);setMessage("Sample service saved in this browser.");}else setMessage("Unable to save in this browser.");}
  function toggleArchive(x:Service){setMessage(save(rows.map(r=>r.id===x.id?{...r,archived:!r.archived}:r))?"Service status updated.":"Unable to save.");setDetail(null);}
  if(phone&&detail)return <ServicePage service={detail} related={related} onBack={()=>setDetail(null)} onSelect={setDetail} onEdit={start} onToggleArchive={toggleArchive}/>;
- return <div className={styles.stack}><div className={styles.header}><div><h1>Service Catalog</h1><p>Explore the travel and tour services MET offers to clients, from curated tour packages and educational trips to transport, accommodation and ticketing.</p></div><button type="button" className={toolbarStyles.primary} onClick={()=>start()}><Plus size={16} aria-hidden="true"/>Add Service</button></div> <Metrics items={[{label:"Active services",value:rows.filter(x=>!x.archived).length},{label:"Categories",value:categories.length},{label:"Archived",value:rows.filter(x=>x.archived).length}]}/>
+ return <div className={styles.stack}><div className={styles.header}><div><h1>Service Catalog</h1><p>Explore the travel and tour services MET offers to clients, from curated tour packages and educational trips to transport, accommodation and ticketing.</p></div><button type="button" className={toolbarStyles.primary} onClick={()=>start()}><Plus size={16} aria-hidden="true"/>Add Service</button></div> 
 
  <p role="status" className={styles.muted}>{!edit&&message}</p>
  <CompactTabs label="Service type" value={group} onChange={chooseGroup} items={[{value:"all",label:"All services",count:active.length},{value:"tours",label:"Tour packages",count:active.filter(x=>groupOf(x.category)==="tours").length},{value:"visas",label:"Visas",count:active.filter(x=>groupOf(x.category)==="visas").length},{value:"rates",label:"Corporate rates"},{value:"other",label:"Other services",count:active.filter(x=>groupOf(x.category)==="other").length}]}/>

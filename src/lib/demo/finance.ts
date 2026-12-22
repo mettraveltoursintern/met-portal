@@ -5,10 +5,13 @@ import type {DemoExpense} from "./expenses";
 export type Sale={id:string;date:string;client:string;service:string;handler:string;amount:number;cost?:number;proof?:string;projectId?:string;accountId?:string;quotationId?:string;bookingId?:string;employeeId?:string;status:"Quoted"|"Confirmed"|"Collected"};
 export type Budget={id:string;period:string;department:string;purpose:string;allocated:number;used:number;usageMode?:"manual"|"linked";category?:string;source?:string;status:"Draft"|"For review"|"Approved"};
 const salesSeed:Sale[]=[
-{id:"DEMO-001",date:"2026-12-01",client:"Example Client A",service:"Tour Packages",handler:"Demo Coordinator A",amount:41225,status:"Confirmed"},
-{id:"DEMO-002",date:"2026-12-03",client:"Example School",service:"Educational Tours",handler:"Demo Coordinator B",amount:75000,status:"Quoted"},
-{id:"DEMO-003",date:"2026-12-04",client:"Example Client B",service:"Transport",handler:"Demo Coordinator A",amount:8500,status:"Collected"},
-{id:"DEMO-004",date:"2026-12-05",client:"Example Company",service:"Accommodation",handler:"Demo Coordinator C",amount:24000,status:"Confirmed"},
+{id:"DEMO-001",date:"2026-12-01",client:"Example Client A",service:"Tour Packages",handler:"Demo Coordinator A",amount:41225,cost:30000,status:"Confirmed"},
+{id:"DEMO-002",date:"2026-12-03",client:"Example School",service:"Educational Tours",handler:"Demo Coordinator B",amount:75000,cost:50000,status:"Quoted"},
+{id:"DEMO-003",date:"2026-12-04",client:"Example Client B",service:"Transport",handler:"Demo Coordinator A",amount:8500,cost:6000,status:"Collected"},
+{id:"DEMO-004",date:"2026-12-05",client:"Example Company",service:"Accommodation",handler:"Demo Coordinator C",amount:24000,cost:15000,status:"Confirmed"},
+{id:"DEMO-005",date:"2026-10-12",client:"Example Client C",service:"Tour Packages",handler:"Demo Coordinator A",amount:31000,cost:22000,status:"Collected"},
+{id:"DEMO-006",date:"2026-11-09",client:"Example Client D",service:"Transport",handler:"Demo Coordinator C",amount:52500,cost:36000,status:"Collected"},
+{id:"DEMO-007",date:"2026-11-21",client:"Example Client E",service:"Accommodation",handler:"Demo Coordinator B",amount:18000,cost:12000,status:"Confirmed"},
 ];
 const budgetSeed:Budget[]=[
 {id:"B-DEMO-01",period:"2026-12",department:"Operations",purpose:"Travel operations",allocated:100000,used:42000,status:"Approved"},
