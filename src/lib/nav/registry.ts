@@ -12,6 +12,8 @@ export interface NavLink {
   label: string;
   href: string;
   capability?: string;
+  /** Hidden from the sidebar unless the signed-in role is an administrator. */
+  adminOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -22,16 +24,16 @@ export interface NavGroup {
 
 export type NavIconName =
   | "home"
-  | "corporate"
+  | "company"
   | "services"
-  | "brand"
-  | "network"
-  | "sourcing"
-  | "hr"
-  | "forms"
-  | "financials"
+  | "clients"
   | "projects"
-  | "settings";
+  | "operations"
+  | "procurement"
+  | "finance"
+  | "people"
+  | "brand"
+  | "administration";
 
 export const navGroups: NavGroup[] = [
   {
@@ -41,35 +43,47 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: "Company",
-    icon: "corporate",
+    icon: "company",
     links: [
-      { label: "Company Information", href: "/corporate/company-brand" },
+      { label: "Company Overview", href: "/corporate/company-brand" },
       { label: "Organizational Chart", href: "/corporate/org-chart" },
-      { label: "Accreditations & Permits", href: "/corporate/accreditations" },
-      { label: "Document Library", href: "/corporate/documents" },
+      { label: "Permits & Accreditations", href: "/corporate/accreditations" },
+      { label: "Company Documents", href: "/corporate/documents" },
     ],
   },
   {
     label: "Services",
     icon: "services",
-    links: [{ label: "Services Offered", href: "/services/catalog" }],
+    links: [{ label: "Service Catalog", href: "/services/catalog" }],
   },
   {
-    label: "Brand & Identity",
-    icon: "brand",
-    links: [{ label: "Brand Guidelines", href: "/services/brand" }],
-  },
-  {
-    label: "Network",
-    icon: "network",
+    label: "Clients & Contacts",
+    icon: "clients",
     links: [
-      { label: "Sister & Major Accounts", href: "/network/accounts" },
+      { label: "Sister Companies & Key Accounts", href: "/network/accounts" },
       { label: "Clark HQ & Contacts", href: "/network/contacts" },
     ],
   },
   {
-    label: "Sourcing & Events",
-    icon: "sourcing",
+    label: "Projects",
+    icon: "projects",
+    links: [{ label: "Projects & Gantt Chart", href: "/project-management" }],
+  },
+  {
+    label: "Operations",
+    icon: "operations",
+    links: [
+      { label: "Operations Overview & Handoffs", href: "/operations" },
+      { label: "Forms", href: "/forms" },
+      { label: "Bookings & Proposals", href: "/booking-documents" },
+      { label: "Quotation Builder", href: "/quotation-draft" },
+      { label: "Budgets", href: "/budgets" },
+      { label: "Operations Reports", href: "/operational-reports" },
+    ],
+  },
+  {
+    label: "Procurement & Events",
+    icon: "procurement",
     links: [
       { label: "Procurement", href: "/sourcing/procurement" },
       { label: "Cost & Pricing Calculator", href: "/sourcing/cost-calculator" },
@@ -79,59 +93,58 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "HR & Admin",
-    icon: "hr",
+    label: "Finance",
+    icon: "finance",
     links: [
-      { label: "Manpower & JDs", href: "/hr/manpower" },
-      { label: "Employee Training", href: "/hr/training" },
-      { label: "Inventory, Supplies & PRs", href: "/hr/inventory" },
-      { label: "Leave, OT & Petty Cash", href: "/hr/leave-petty-cash" },
-    ],
-  },
-  {
-    label: "Forms & Budgets",
-    icon: "forms",
-    links: [
-      { label: "Operations Overview & Handoffs", href: "/operations" },
-      { label: "Forms", href: "/forms" },
-      { label: "Quotation Builder (Draft)", href: "/quotation-draft" },
-      { label: "Booking & Proposal Forms", href: "/booking-documents" },
-      { label: "Budgets", href: "/budgets" },
-      { label: "Operational Reports", href: "/operational-reports" },
-    ],
-  },
-  {
-    label: "Financials",
-    icon: "financials",
-    links: [
-      { label: "Payroll", href: "/financials/payroll" },
-      { label: "Expenses", href: "/financials/expenses" },
-      { label: "Reports", href: "/financials/reports" },
       { label: "Sales & Handlers", href: "/financials/sales" },
+      { label: "Expenses", href: "/financials/expenses" },
+      { label: "Payroll", href: "/financials/payroll" },
+      { label: "Financial Reports", href: "/financials/reports" },
     ],
   },
   {
-    label: "Project Management",
-    icon: "projects",
-    links: [{ label: "Projects & Gantt Chart", href: "/project-management" }],
+    label: "People & Admin",
+    icon: "people",
+    links: [
+      { label: "Employees & Job Descriptions", href: "/hr/manpower" },
+      { label: "Employee Training", href: "/hr/training" },
+      { label: "Inventory & Supply Requests", href: "/hr/inventory" },
+      { label: "Leave Requests", href: "/hr/leave" },
+      { label: "Overtime Requests", href: "/hr/overtime" },
+      { label: "Petty Cash Requests", href: "/hr/petty-cash" },
+    ],
+  },
+  {
+    label: "Brand",
+    icon: "brand",
+    links: [{ label: "Brand Guidelines", href: "/services/brand" }],
   },
   {
     label: "Administration",
-    icon: "settings",
-    links: [{label:"Activity Logs",href:"/administration/activity-logs",capability:"audit.read"},{label:"AI Knowledge Base",href:"/administration/knowledge-base",capability:"knowledge.manage"}],
-  },
-  {
-    label: "Settings",
-    icon: "settings",
-    links: [{ label: "Directory", href: "/settings" }, { label: "Department Master Records", href: "/settings/master-data" }],
+    icon: "administration",
+    links: [
+      { label: "Directory", href: "/settings" },
+      { label: "Department Records", href: "/settings/master-data" },
+      { label: "Activity Logs", href: "/administration/activity-logs", capability: "audit.read", adminOnly: true },
+      { label: "AI Knowledge Base", href: "/administration/knowledge-base", capability: "knowledge.manage", adminOnly: true },
+    ],
   },
 ];
 
-export function findActiveGroupLabel(pathname: string): string | null {
+/** A link matches its own route and any route beneath it, never a route that merely shares a prefix. */
+const covers = (href: string, pathname: string) => pathname === href || pathname.startsWith(href + "/");
+
+/** The most specific link for a route, so /settings/master-data is never claimed by /settings. */
+export function findActiveLink(pathname: string): { group: NavGroup; link: NavLink } | null {
+  let best: { group: NavGroup; link: NavLink } | null = null;
   for (const group of navGroups) {
-    if (group.links.some((link) => pathname.startsWith(link.href))) {
-      return group.label;
+    for (const link of group.links) {
+      if (covers(link.href, pathname) && (!best || link.href.length > best.link.href.length)) best = { group, link };
     }
   }
-  return null;
+  return best;
+}
+
+export function findActiveGroupLabel(pathname: string): string | null {
+  return findActiveLink(pathname)?.group.label ?? null;
 }

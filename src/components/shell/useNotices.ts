@@ -51,7 +51,7 @@ export function useNotices() {
       notices.push({ id: "leave-" + id, record: id, date: start, icon: CalendarDays, tone: "pink", title: "Leave request", text: `${who} requested ${kind.toLowerCase()} leave, ${formatDate(start)}${end && end !== start ? " to " + formatDate(end) : ""}.`, when: `${days < 0 ? "Started" : "Starts"} ${ago(days)}`, days, href });
     };
     requests.filter((r) => r.status === "Pending" && r.type === "Leave request").forEach((r) => leave(r.id, r.filer, r.metadata?.leaveType || "", r.target, r.metadata?.end || "", "/forms"));
-    legacyLeave.filter((l) => l.status === "pending").forEach((l) => leave(l.id, l.employee, l.type, l.startDate, l.endDate, "/hr/leave-petty-cash"));
+    legacyLeave.filter((l) => l.status === "pending").forEach((l) => leave(l.id, l.employee, l.type, l.startDate, l.endDate, "/hr/leave"));
 
     requests.filter((r) => r.status === "Pending" && r.type !== "Leave request").forEach((r) =>
       notices.push({ id: "request-" + r.id, record: r.id, date: r.target, icon: ClipboardList, tone: "pink", title: "Approval needed", text: `${r.filer} filed a ${r.type.toLowerCase()}.`, when: `Target ${ago(daysLeft(r.target, today))}`, days: daysLeft(r.target, today), href: "/forms" }));

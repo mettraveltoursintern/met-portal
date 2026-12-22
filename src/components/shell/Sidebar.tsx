@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import {useDemoRole} from "@/lib/activity-log";
-import { navGroups, findActiveGroupLabel } from "@/lib/nav/registry";
+import { navGroups, findActiveGroupLabel, findActiveLink } from "@/lib/nav/registry";
 import { navIconMap } from "./nav-icons";
 import metLogo from "@/assets/met-logo-transparent.png";
 import styles from "./Sidebar.module.css";
@@ -52,7 +52,7 @@ export function Sidebar() {
 
       <div className={styles.navScroll}>
         <ul className={styles.groupList}>
-          {navGroups.filter(group=>role==="administrator"||group.label!=="Administration").map((group) => {
+          {navGroups.map((group) => ({ ...group, links: group.links.filter((link) => !link.adminOnly || role === "administrator") })).filter((group) => group.links.length > 0).map((group) => {
             const Icon = navIconMap[group.icon];
 
             const isCurrent = activeGroupLabel === group.label;
@@ -74,7 +74,8 @@ export function Sidebar() {
             }
 
             const isExpanded = openGroup === group.label;
-            const activeIndex = group.links.findIndex((l) => pathname.startsWith(l.href));
+            const activeHref = findActiveLink(pathname)?.link.href;
+            const activeIndex = group.links.findIndex((l) => l.href === activeHref);
             return (
               <li key={group.label}>
                 <button
@@ -103,7 +104,8 @@ export function Sidebar() {
                             aria-current={isActive ? "page" : undefined}
                           >
                             <span className={styles.childDot} aria-hidden="true" />
-                            {link.label}
+                            {/* Keeps "&" with the word before it, so a long label that wraps breaks after the ampersand. */}
+                            {link.label.replace(/ &/g, "\u00a0&")}
                           </Link>
                         </li>
                       );

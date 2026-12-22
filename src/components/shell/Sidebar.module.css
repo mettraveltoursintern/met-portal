@@ -133,6 +133,8 @@
   border-radius: var(--control-radius);
   font-size: 13.5px;
   color: var(--text-secondary);
+  /* Long labels that wrap split into two even lines rather than leaving one word alone. */
+  text-wrap: balance;
 }
 
 .childDot {

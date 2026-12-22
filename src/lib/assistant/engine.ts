@@ -33,7 +33,7 @@ export const seedEntries:Entry[]=[
  {id:"services",title:"Service catalog",category:"Services",keywords:"services offered,what services,service catalog,travel services,list services,explore services",answer:"The prototype catalog lists 16 service categories, including "+services.map(s=>s.title).join(", ")+". Detailed descriptions, availability, rates and requirements need MET confirmation.",source:"MET service catalog mockup, pages 9–11",sourceStatus:"Prototype",role:"all",status:"Published",path:"/services/catalog"},
  ...services.map((s):Entry=>({id:"service-"+s.id,title:s.title,category:"Services",keywords:s.title+", "+s.id.replaceAll("-"," ")+", "+(serviceAliases[s.id]||""),answer:"The prototype catalog includes "+s.title+". Confirm current availability, requirements and pricing with MET staff.",source:"MET service catalog mockup, pages 9–11",sourceStatus:"Prototype",role:"all",status:"Published",path:"/services/catalog"})),
  {id:"leave-policy",title:"Leave policy discovery",category:"Policies",keywords:"leave policy,leave entitlement,leave balance,how many leave,leave days,paid leave",answer:"The portal contains a sample policy directory, but the official leave entitlements and policy text have not been verified. Please consult the authorized HR policy owner.",source:"Synthetic policy directory; not an approved company policy",sourceStatus:"Synthetic",role:"all",status:"Published",path:"/corporate/documents"},
- {id:"handbook",title:"Handbook and SOP discovery",category:"Policies",keywords:"handbook,company policy,company policies,standard operating procedure,sop,procurement policy,procurement manual",answer:"You can locate document references in the Document Library. The actual handbook, policies and SOP text have not been connected or verified; ask the document owner for the approved version.",source:"Current portal document library",sourceStatus:"Prototype",role:"all",status:"Published",path:"/corporate/documents"},
+ {id:"handbook",title:"Handbook and SOP discovery",category:"Policies",keywords:"handbook,company policy,company policies,standard operating procedure,sop,procurement policy,procurement manual",answer:"You can locate document references in Company Documents. The actual handbook, policies and SOP text have not been connected or verified; ask the document owner for the approved version.",source:"Current portal document library",sourceStatus:"Prototype",role:"all",status:"Published",path:"/corporate/documents"},
  {id:"admin-log",title:"Activity Logs",category:"Navigation",keywords:"activity logs,audit logs,audit trail",answer:"Activity Logs displays browser-local demonstration audit events. It is not a verified server audit trail.",source:"Current portal Activity Logs implementation",sourceStatus:"Prototype",role:"administrator",status:"Published",path:"/administration/activity-logs"},
  {id:"admin-kb",title:"AI Knowledge Base",category:"Navigation",keywords:"knowledge base,manage knowledge,edit assistant answers",answer:"The AI Knowledge Base allows the demo administrator to manage synthetic assistant entries.",source:"Phase 1 prototype",sourceStatus:"Synthetic",role:"administrator",status:"Published",path:knowledgePath},
 ];
@@ -70,14 +70,16 @@ const aliases:Record<string,string>={
  "/services/catalog":"service catalog,services offered",
  "/network/contacts":"contacts,headquarters,contact information,hotline",
  "/hr/inventory":"inventory,office supplies,stock,purchase orders",
- "/hr/leave-petty-cash":"leave overtime petty cash,leave balances",
+ "/hr/leave":"leave requests,leave balances,vacation leave,sick leave,attendance",
+ "/hr/overtime":"overtime requests,overtime log,overtime",
+ "/hr/petty-cash":"petty cash requests,petty cash,liquidation,cash ledger",
  "/sourcing/cost-calculator":"cost calculator,pricing calculator,package costing",
  "/booking-documents":"booking forms,proposal forms,confirmation voucher",
  "/administration/activity-logs":"activity logs,audit logs,audit trail",
  [knowledgePath]:"knowledge base,manage knowledge",
 };
 export const pages=()=>navGroups.flatMap(g=>g.links.map(l=>({...l,group:g.label}))).concat([{label:"Notifications",href:"/notifications",group:"Portal"}]);
-export function allowedPath(path:string,role:DemoRole){return pages().some(p=>p.href===path&&(p.group!=="Administration"||role==="administrator"));}
+export function allowedPath(path:string,role:DemoRole){return pages().some(p=>p.href===path&&(!("adminOnly" in p&&p.adminOnly)||role==="administrator"));}
 export const normalize=(q:string)=>q.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function has(q:string,term:string){const t=normalize(term);return !!t&&(" "+q+" ").includes(" "+t+" ");}
 function score(q:string,terms:string){return Math.max(0,...terms.split(",").map(t=>has(q,t)?normalize(t).split(" ").length*10:0));}

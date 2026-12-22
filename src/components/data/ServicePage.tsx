@@ -23,7 +23,7 @@ export function ServicePage({ service, related, onBack, onSelect, onEdit, onTogg
   const others = related.filter((item) => item.id !== service.id);
   return (
     <article className={`${styles.page} page-enter`}>
-      <button type="button" className={styles.back} onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />Services Offered</button>
+      <button type="button" className={styles.back} onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />Service Catalog</button>
       <header>
         <h1>{service.title}</h1>
         <div className={styles.meta}><span>{service.category}</span><span>{service.archived ? "Archived" : "Active"}</span></div>

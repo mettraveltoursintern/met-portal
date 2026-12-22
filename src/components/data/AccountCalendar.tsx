@@ -52,7 +52,7 @@ function useCalendarItems(): Item[] {
     ...rates.filter((r) => r.status !== "Inactive").map((r) => item("rate-" + r.id, r.end, "expiry", r.partner, "Contracted rate ends", "/sourcing/rates")),
     ...vendors.filter((v) => v.status !== "Inactive").map((v) => item("vendor-" + v.id, v.expiry, "expiry", v.name, "Supplier contract expiry", "/sourcing/vendors")),
     ...requests.map((r) => item("request-" + r.id, r.target, r.type === "Leave request" ? "leave" : "request", r.filer, `${r.type} · ${r.status}`, "/forms")),
-    ...legacyLeave.map((l) => item("leave-" + l.id, l.startDate, "leave", l.employee, `${l.type} leave · ${l.status}`, "/hr/leave-petty-cash")),
+    ...legacyLeave.map((l) => item("leave-" + l.id, l.startDate, "leave", l.employee, `${l.type} leave · ${l.status}`, "/hr/leave")),
     ...bookings.map((b) => item("booking-" + b.id, b.date, "request", b.supplier, `Booking ${b.reference} · ${b.status}`, "/sourcing/procurement")),
     ...interviews.map((i) => item("interview-" + i.id, i.date, "event", i.interviewer, `Interview at ${i.time} · ${i.status}`, "/hr/recruitment")).map((x, n) => ({ ...x, minute: minuteOf(interviews[n].time) })),
     ...exhibitions.map((e) => item("exhibition-" + e.id, e.start, "event", e.name, `Exhibition starts · ${e.venue}`, "/sourcing/exhibitions")),

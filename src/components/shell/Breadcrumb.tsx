@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { navGroups } from "@/lib/nav/registry";
+import { findActiveLink } from "@/lib/nav/registry";
 import styles from "./Breadcrumb.module.css";
 
 /**
@@ -13,18 +13,14 @@ export function Breadcrumb() {
   const pathname = usePathname();
   if (pathname === "/home") return null;
 
-  for (const group of navGroups) {
-    const link = group.links.find((item) => pathname.startsWith(item.href));
-    if (link) {
-      return (
-        <p className={styles.pill} style={{ marginBottom: 16 }}>
-          <span className={styles.pillGroup}>{group.label}</span>
-          <span className={styles.pillSeparator}>/</span>
-          <span className={styles.pillPage}>{link.label}</span>
-        </p>
-      );
-    }
-  }
+  const active = findActiveLink(pathname);
+  if (!active) return null;
 
-  return null;
+  return (
+    <p className={styles.pill} style={{ marginBottom: 16 }}>
+      <span className={styles.pillGroup}>{active.group.label}</span>
+      <span className={styles.pillSeparator}>/</span>
+      <span className={styles.pillPage}>{active.link.label}</span>
+    </p>
+  );
 }

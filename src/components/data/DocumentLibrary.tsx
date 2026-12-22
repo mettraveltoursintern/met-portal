@@ -71,7 +71,7 @@ export function DocumentLibrary(){
  const history=(row:DemoRow)=>row.origin==="library"?<History record={docs.find(x=>x.id===row.id)}/>:null;
  const count=(archived:boolean)=>all.filter(x=>!!x.archived===archived).length;
 
- return <DemoRegister allowCards compactCards defaultView="cards" title="Document Library" description="Searchable references to company resources, including accreditations and permits." addLabel="Add Document" rows={rows} save={save} defaults={blank}
+ return <DemoRegister allowCards compactCards defaultView="cards" title="Company Documents" description="Searchable references to company resources, including accreditations and permits." addLabel="Add Document" rows={rows} save={save} defaults={blank}
   fields={referenceFields("")} fieldsFor={row=>row.origin==="permit"?permitFields:referenceFields(row.category)} validate={permitDateError}
   renderCard={(x,edit)=><PermitCard row={x} asOf={asOf} onEdit={edit} onArchive={()=>toggle(x)} extra={history(x)}/>}
   recordAction={x=><ArchiveButton row={x} onToggle={()=>toggle(x)}/>} detailExtra={history}

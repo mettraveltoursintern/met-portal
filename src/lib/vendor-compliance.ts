@@ -31,7 +31,7 @@ export function accreditationError(row:RecordRow,all:RecordRow[],vendors:RecordR
  if(!accreditationStatuses.includes(row.status)||!renewalStatuses.includes(row.renewalStatus))return "Select valid record and renewal statuses.";
  if(row.previousId){const p=all.find(x=>x.id===row.previousId);if(!p||p.id===row.id||p.vendorId!==row.vendorId||p.title.toLowerCase()!==row.title.toLowerCase()||p.expiry>=row.expiry)return "Previous accreditation must belong to the same supplier and type and have an earlier expiry.";}
  if(all.some(x=>x.id!==row.id&&x.previousId===row.id&&(x.vendorId!==row.vendorId||x.title.toLowerCase()!==row.title.toLowerCase()||x.expiry<=row.expiry)))return "This change would invalidate a linked renewal. Resolve that link first.";
- if(row.status==="Recorded (demo)"&&evidenceState(row,docs)!=="Source linked")return "Link a current sample Document Library reference before recording evidence, or keep as draft.";
+ if(row.status==="Recorded (demo)"&&evidenceState(row,docs)!=="Source linked")return "Link a current sample Company Documents reference before recording evidence, or keep as draft.";
  return undefined;
 }
 export function evaluationScore(row:RecordRow):number|null{
