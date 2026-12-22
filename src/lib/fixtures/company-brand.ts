@@ -13,7 +13,7 @@
 export const companyBrandFixture = {
   tagline: "Expertly Planned. Seamlessly Met.",
   intro:
-    "Welcome to the official Executive Board & Operations Portal of MET Travel & Tours Corp. (METTT) — executing strategy and achieving growth across domestic and international travel, immigration consultancy, aviation immersion, and corporate travel management.",
+    "Welcome to the official Company Portal of MET Travel & Tours Corp. (METTT) — executing strategy and achieving growth across domestic and international travel, immigration consultancy, aviation immersion, and corporate travel management.",
   accreditationBadges: [
     { label: "DOT-R03-TTA-02808-2025", tone: "neutral" as const },
     { label: "PhilGEPS Registered", tone: "success" as const },

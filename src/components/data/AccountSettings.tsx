@@ -360,7 +360,7 @@ export function AccountSettings() {
       <nav className={styles.side} data-open={drawer} aria-label="Account settings">
         <div className={styles.brand}>
           <Image src={metLogo} alt="" aria-hidden="true" priority />
-          <span><strong>MET Travel &amp; Tours</strong><small>Executive OS</small></span>
+          <span><strong>MET Travel &amp; Tours</strong><small>Company Portal</small></span>
           <button type="button" className={styles.iconButton} aria-label="Close account sections" onClick={() => setDrawer(false)}><X size={18} /></button>
         </div>
         <div className={styles.links}>

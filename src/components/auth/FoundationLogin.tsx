@@ -64,7 +64,7 @@ export function FoundationLogin() {
     finally { setBusy(false); }
   }
   return <div className={styles.card}>
-    <div><h1 className={styles.cardTitle}>{identity ? "Verified workspace access" : "MET Executive OS · Staging"}</h1>
+    <div><h1 className={styles.cardTitle}>{identity ? "Verified workspace access" : "MET Company Portal · Staging"}</h1>
       <p className={styles.cardSubtitle}>Protected foundation test only. Use an authorized synthetic staging account.</p></div>
     {checking ? <p role="status">Checking session…</p> : identity ? <>
       <p>Signed in as <strong>{identity.email}</strong></p>

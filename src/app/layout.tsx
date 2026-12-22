@@ -26,7 +26,7 @@ const cinzel = Cinzel({
 });
 
 export const metadata: Metadata = {
-  title: "MET Executive OS",
+  title: "MET Company Portal",
   description: "MET Travel & Tours internal operations portal",
 };
 

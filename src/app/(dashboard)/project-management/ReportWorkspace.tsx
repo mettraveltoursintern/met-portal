@@ -77,7 +77,7 @@ export function ReportWorkspace({data,employees,departments,initialProject,initi
    <section><h3>Executive summary</h3><p>{executiveSummary(report)}</p><p className={styles.foot}>{reportBasis}</p></section>
    <Group title="Project breakdown" rows={report.projects}/><Group title="Department breakdown" rows={report.departments}/><Group title="Employee breakdown" rows={report.employees}/>
    {sections(report).filter(s=>detail||["Accomplishments in reporting period","Delays","Recommended next steps","Upcoming deadlines (next 7 days)"].includes(s.title)).map(s=><section key={s.title}><h3>{s.title} <small>({s.rows.length})</small></h3>{s.rows.length?<div className={styles.reportItems}>{s.rows.map(x=><div key={x.id}><strong>{x.code} · {x.title}{x.milestone?" ◆":""}</strong><span>{x.project} · {x.owner} · {x.status} · {x.progress}%</span><span>Target {x.end}{x.completed?" · Completed "+x.completed:""}{x.daysLate?" · "+x.daysLate+" days overdue":""}</span>{s.title==="Delays"&&<p>Recorded blocker: {x.blocker||"Not recorded"}</p>}{x.conflict&&<p>Dependency conflict: {x.conflict}</p>}{s.title==="Recommended next steps"&&<p>{x.next}</p>}{s.title==="Blocked and on hold"&&<p>{[x.blocker,x.dependencies?"Prerequisites: "+x.dependencies:""].filter(Boolean).join(" · ")||"No reason recorded."}</p>}</div>)}</div>:<p className={styles.foot}>None in this scope.</p>}</section>)}
-   <p className={styles.foot}>Demo snapshot · MET Executive OS</p>
+   <p className={styles.foot}>Demo snapshot · MET Company Portal</p>
     </article>
    </div>
   </div>

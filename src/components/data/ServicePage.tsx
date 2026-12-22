@@ -16,7 +16,7 @@ export function ServicePage({ service, related, onBack, onSelect, onEdit, onTogg
 }) {
   useEffect(() => {
     const before = document.title;
-    document.title = `${service.title} · MET Executive OS`;
+    document.title = `${service.title} · MET Company Portal`;
     window.scrollTo(0, 0);
     return () => { document.title = before; };
   }, [service.id, service.title]);

@@ -25,7 +25,7 @@ function DemoLogin() {
   return (
     <div className={shared.card}>
       <div>
-        <h1 className={shared.cardTitle}>Sign in to MET Executive OS</h1>
+        <h1 className={shared.cardTitle}>Sign in to MET Company Portal</h1>
         <p className={shared.cardSubtitle}>Enter your credentials to access your dashboard.</p>
       </div>
 

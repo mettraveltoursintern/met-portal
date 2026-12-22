@@ -46,7 +46,7 @@ export function Sidebar() {
         <span>
           <span className={styles.brandName}>MET Travel &amp; Tours</span>
           <br />
-          <span className={styles.brandSub}>Executive OS</span>
+          <span className={styles.brandSub}>Company Portal</span>
         </span>
       </div>
 
