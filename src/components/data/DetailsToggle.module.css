@@ -1,0 +1,23 @@
+/* Inline disclosure for table cells: a quiet trigger that names its contents, and a tidy panel. */
+.toggle { min-width: 0; max-width: 360px; }
+.summary { display: inline-flex; align-items: center; gap: 6px; margin-left: -6px; padding: 4px 8px 4px 6px; border-radius: var(--radius-sm); list-style: none; cursor: pointer; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--text); transition: background-color var(--motion-fast) ease; }
+.summary::-webkit-details-marker { display: none; }
+.summary:hover { background: var(--hover-tint); }
+.summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+/* Counts stack as a short list, one per line, so the label never breaks mid-phrase. */
+.parts { display: grid; gap: 1px; }
+.part { white-space: nowrap; }
+.chev { flex: none; color: var(--text-muted); transition: transform var(--motion-fast) var(--ease-out), color var(--motion-fast) ease; }
+.toggle[open] .chev { transform: rotate(90deg); color: var(--text); }
+
+.panel { display: grid; gap: 12px; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-muted); }
+.section { display: grid; gap: 6px; min-width: 0; }
+.title { display: flex; align-items: center; gap: 6px; margin: 0; font-family: var(--font-sans); font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); }
+.count { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--bg); font-size: 10.5px; line-height: 1.6; text-align: center; color: var(--text-secondary); }
+.list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.list li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.list li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--text-muted); }
+
+.none { font-size: 13px; color: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }

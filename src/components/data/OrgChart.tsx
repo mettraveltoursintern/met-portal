@@ -106,6 +106,13 @@ function useChart() {
   return { people, records, edits, saveEdits, reportsOf, managerOf, chainOf, remove };
 }
 type Chart = ReturnType<typeof useChart>;
+
+/** Read-only view of the chart (with saved edits) for other pages, e.g. a job's reporting line. */
+export function useOrgPositions() {
+  const { people, managerOf, reportsOf, chainOf } = useChart();
+  return { people, managerOf, reportsOf, chainOf, isVacant: vacant };
+}
+export type OrgPosition = Person;
 type Open = (id: string) => void;
 
 /** The contextual menu on a member. Portalled, so the scrolling chart never clips it. */
