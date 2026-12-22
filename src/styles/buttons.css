@@ -63,3 +63,25 @@ body :is(button, a):is(
 
 :is(button, a):is([class*="__primary"], [class*="__secondary"], [class*="__ghost"]) > svg { width: 16px; height: 16px; flex: none; }
 :is(button, a):is([class*="__primary"], [class*="__secondary"]):has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/*
+  Sizes. Standard buttons are --control-h (40px), set by their modules. Actions that sit
+  inside a table row use the compact size so rows stay dense and the table, not the
+  buttons, carries the weight. Font size and weight are untouched.
+*/
+html body :is(td, [class*="colActions"]) :is(button, a):not(
+  [class*="linkCell"], [role="combobox"], [role="switch"], [role="tab"], [role="menuitem"],
+  [aria-pressed], [aria-haspopup], [aria-expanded], :has(> svg:only-child)
+) {
+  height: var(--control-h-sm) !important;
+  min-height: var(--control-h-sm) !important;
+}
+
+/* Square icon buttons: one shape and one hover everywhere. */
+html body :is(button, a):is(
+  [class$="__iconButton"], [class*="__iconButton "],
+  [class$="__trash"], [class*="__trash "]
+):not(:disabled, [aria-disabled="true"]):hover {
+  background-color: var(--surface-muted);
+  color: var(--text);
+}

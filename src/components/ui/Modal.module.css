@@ -29,8 +29,8 @@
   margin: auto;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: 0 16px 48px rgba(17, 20, 28, 0.16);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-modal);
   overflow: hidden;
   animation: popIn var(--motion) var(--ease-out);
 }
@@ -44,7 +44,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 18px 20px 14px 24px;
+  padding: 16px 16px 14px 24px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -55,8 +55,8 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--control-radius);
+  background: var(--surface-muted);
   color: var(--text-secondary);
 }
 
@@ -204,7 +204,7 @@
 
 @media (max-width: 650px) {
   .overlay { align-items: flex-end; padding: 0; overscroll-behavior: contain; }
-  .dialog { max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto 0 0; border-radius: 22px 22px 0 0; border-width: 1px 0 0; animation: sheetIn var(--motion) var(--ease-out); }
+  .dialog { max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto 0 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; border-width: 1px 0 0; animation: sheetIn var(--motion) var(--ease-out); }
   .header { position: relative; gap: 12px; padding: 18px 16px 12px; }
   .header::before { content: ""; display: block; position: absolute; top: 7px; left: 50%; right: auto; bottom: auto; width: 36px; height: 4px; border-radius: 4px; background: var(--border-strong); translate: -50% 0; z-index: 5; }
   .badge { width: 34px; height: 34px; }
@@ -222,14 +222,14 @@
   .lg, .xl { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
   .overlay[data-page] .header { gap: 10px; padding: 12px 14px 12px 8px; }
   .overlay[data-page] .header::before { display: none; }
-  .overlay[data-page] .header .back { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; }
+  .overlay[data-page] .header .back { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--control-radius); background: none; color: var(--text); cursor: pointer; }
   .overlay[data-page] .badge, .overlay[data-page] .header .closeBtn { display: none; }
   /* The header already dismisses the popup, so "Close" buttons are not repeated. */
   .overlay [data-dismiss] { display: none !important; }
 
   /* Confirmations: a compact card in the middle with two clear choices. */
   .overlay[data-variant="confirm"] { align-items: center; padding: 24px; }
-  .overlay[data-variant="confirm"] .dialog { max-width: 340px; margin: auto; border-width: 1px; border-radius: 22px; animation: popIn var(--motion) var(--ease-out); }
+  .overlay[data-variant="confirm"] .dialog { max-width: 340px; margin: auto; border-width: 1px; border-radius: var(--radius-xl); animation: popIn var(--motion) var(--ease-out); }
   .overlay[data-variant="confirm"] .header { flex-direction: column; gap: 10px; padding: 22px 20px 6px; background: none; border: 0; text-align: center; }
   .overlay[data-variant="confirm"] .header::before { display: none; }
   .overlay[data-variant="confirm"] .headText { flex: none; }

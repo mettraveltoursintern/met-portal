@@ -15,7 +15,7 @@
 .fileMeta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
 .fileMeta i { font-style: normal; }
 .done { display: inline-flex; align-items: center; gap: 5px; color: #0dbab4; font-weight: 500; }
-.trash.trash { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.trash.trash { flex: none; display: inline-grid; place-items: center; width: var(--control-h-sm); height: var(--control-h-sm); padding: 0; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--text-secondary); cursor: pointer; }
 .trash.trash:hover { background: var(--surface-muted); color: var(--brand); }
 .help { font-size: 12px; color: var(--text-secondary); }
 .error { font-family: var(--font-secondary); font-size: 12px; color: var(--danger); }

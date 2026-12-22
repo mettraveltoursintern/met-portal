@@ -2,7 +2,7 @@
 @media (min-width: 651px) {
   :is(body > [role="listbox"], [class*="sortMenu"], header [role="menu"], header [class*="__panel"], header [class*="__results"]) {
     border: 1px solid var(--border) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 12px 32px rgba(17, 20, 28, 0.12) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-menu) !important;
   }
 }

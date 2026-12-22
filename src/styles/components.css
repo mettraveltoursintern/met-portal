@@ -1,0 +1,114 @@
+/*
+  Shared component shapes: alerts, empty states, progress, upload zones, pagination.
+  Matches complete CSS-module class names (suffix match), like buttons.css, so every
+  page picks the design up without editing each module. Colours, fonts, sizes and weights
+  come from the existing tokens and are not changed here.
+*/
+
+/* ---- Alerts and notices: a soft fill and an icon. No outline on top of the fill. ---- */
+html body :is(
+  [class$="__msgError"], [class$="__msgSuccess"], [class$="__msgWarning"], [class$="__msgInfo"]
+) {
+  border-color: transparent;
+  border-radius: var(--control-radius);
+  padding: 12px 14px;
+}
+
+html body :is([class$="__notice"], [class$="__noticeCompact"], [class*="__notice "]) {
+  border: 0;
+  border-radius: var(--control-radius);
+}
+
+html body [class$="__fieldError"] {
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Empty states: one centred layout with a quiet icon, wherever text alone stood. ---- */
+html body [class$="__empty"]:not([class*="QuickSearch"]) {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-block: 40px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+html body [class$="__empty"]:not([class*="QuickSearch"], :has(svg, img, strong))::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  border-radius: var(--control-radius);
+  background-color: var(--surface-container);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23626d7c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* ---- Progress bars: slim track, rounded fill, smooth growth. ---- */
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-container);
+  accent-color: var(--brand);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--surface-container);
+  border-radius: 3px;
+}
+
+progress::-webkit-progress-value {
+  background: var(--brand);
+  border-radius: 3px;
+  transition: width var(--motion-fast) ease;
+}
+
+progress::-moz-progress-bar {
+  background: var(--brand);
+  border-radius: 3px;
+}
+
+/* ---- File upload zones: one dashed surface with hover, keyboard focus and drag states. ---- */
+html body :is([class$="__zone"], [class$="__referenceDrop"]) {
+  border-radius: var(--radius-lg);
+  border-color: var(--border-control);
+  background-color: var(--surface-muted);
+}
+
+html body :is([class$="__zone"], [class$="__referenceDrop"]):hover {
+  border-color: var(--brand);
+}
+
+html body :is([class$="__zone"], [class$="__referenceDrop"]):focus-within {
+  border-color: var(--brand);
+  box-shadow: var(--control-ring);
+}
+
+html body [class$="__file"] {
+  border-radius: var(--control-radius);
+}
+
+html body [class$="__thumb"] {
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Pagination: compact square steps that match the other small controls. ---- */
+html body :is([class$="__pageBtn"], [class$="__pageBtnActive"], [class*="__pageBtn "]) {
+  min-width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border-radius: var(--control-radius);
+}
+
+html body [class$="__pageBtn"]:not(:disabled, [aria-current="page"]):hover {
+  border-color: var(--text-muted);
+}
+
+html body [class$="__pageBtnActive"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}

@@ -52,16 +52,16 @@
   display: grid;
   gap: 2px;
   margin: 0;
-  padding: 8px;
+  padding: 4px;
   list-style: none;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(17, 20, 28, 0.16);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
   animation: menuIn var(--motion-fast) var(--ease-out);
 }
 
-.searchRow { position: sticky; top: -8px; z-index: 1; margin: -8px -8px 4px; padding: 8px; background: var(--bg); }
+.searchRow { position: sticky; top: -4px; z-index: 1; margin: -4px -4px 4px; padding: 8px; background: var(--bg); }
 .searchRow input { width: 100%; min-height: 36px; font-size: 13.5px; }
 .noMatch { padding: 12px 14px; font-size: 13px; color: var(--text-muted); text-align: center; }
 
@@ -70,10 +70,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 40px;
+  min-height: 36px;
   align-content: center;
-  padding: 9px 14px;
-  border-radius: var(--control-radius);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   color: var(--text);
   cursor: pointer;

@@ -33,7 +33,7 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  height: 38px;
+  height: var(--control-h);
   padding: 0 var(--space-md);
   border-radius: var(--control-radius);
   font-size: 13px;
