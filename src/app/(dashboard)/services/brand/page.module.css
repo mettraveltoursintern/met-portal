@@ -72,7 +72,7 @@
   align-items: end;
   padding: 24px 32px 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface-muted);
   overflow: hidden;
 }
@@ -152,7 +152,7 @@
   align-items: flex-start;
   gap: 8px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 16px;
   background: var(--surface-muted);
   color: var(--text-secondary);
@@ -181,7 +181,7 @@
   aspect-ratio: 1 / 1;
   object-fit: contain;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--bg);
 }
 

@@ -3,6 +3,14 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
     --brand-soft: rgba(237, 60, 130, 0.2);
+    --hover-tint: rgba(255, 255, 255, 0.06);
+    /* Shadows need more weight on a dark surface to read at all. */
+    --shadow-color: 0, 0, 0;
+    --elev-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+    --elev-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 14px -2px rgba(0, 0, 0, 0.45);
+    --elev-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+    --elev-4: 0 4px 8px rgba(0, 0, 0, 0.45), 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     --brand-strong: #ff9ec0;
     --brand-ice-aqua: rgba(13, 186, 180, 0.14);
     --brand-mint-green: rgba(13, 186, 180, 0.2);

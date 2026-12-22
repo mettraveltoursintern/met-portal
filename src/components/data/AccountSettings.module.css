@@ -31,7 +31,7 @@
 .heading p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); }
 
 /* ---- Profile header: one soft band, no outline ------------------------ */
-.hero { display: flex; align-items: center; gap: 24px; padding: 26px 28px; border-radius: 20px; background: var(--surface-muted); }
+.hero { display: flex; align-items: center; gap: 24px; padding: 26px 28px; border-radius: var(--radius-xl); background: var(--surface-muted); }
 .avatar { flex: none; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 5px var(--bg); color: #fff; font-family: var(--font-display); font-size: 29px; font-weight: 700; }
 .identity { flex: 1; min-width: 0; }
 .identity h2 { margin: 0; font-family: var(--font-display); font-size: 25px; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }

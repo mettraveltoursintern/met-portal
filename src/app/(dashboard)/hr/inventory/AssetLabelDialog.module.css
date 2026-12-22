@@ -1,8 +1,8 @@
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
 .selection,.preview{display:flex;flex-direction:column;gap:12px;min-width:0}
-.selection label{font-weight:600}.selection>input{width:100%;padding:10px;border:1px solid #d4dbe0;border-radius:6px;background:var(--surface,#fff);color:inherit}
+.selection label{font-weight:600}.selection>input{width:100%;padding:10px;border:1px solid #d4dbe0;border-radius: var(--radius-sm);background:var(--surface,#fff);color:inherit}
 .selectionActions{display:flex;gap:8px;flex-wrap:wrap}.selectionActions button,.secondary{padding:8px 12px;border:1px solid #d4dbe0;border-radius:var(--control-radius);background:var(--surface,#fff);color:inherit;cursor:pointer}
-.list{max-height:400px;overflow:auto;border:1px solid #d4dbe0;border-radius:8px}
+.list{max-height:400px;overflow:auto;border:1px solid #d4dbe0;border-radius: var(--radius-md)}
 .option{display:flex;align-items:flex-start;gap:9px;padding:12px;border-bottom:1px solid #e9ecf0;cursor:pointer}.option:last-child{border:0}.option input{margin-top:3px;accent-color:#ed3c82;flex:none}.option span{min-width:0}.option strong,.option small{display:block;overflow-wrap:anywhere}.option small{font-weight:400;color:#697586}.option .error{color:#b42318}
 .preview h3{font-size:16px;margin:0}.preview h3 small{font-size:12px;font-weight:400;margin-left:8px;color:#697586}.preview p{font-size:13px;color:#697586;margin:0}
 .grid{display:grid;gap:10px;max-height:450px;overflow:auto;align-items:start}

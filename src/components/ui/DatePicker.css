@@ -10,8 +10,8 @@
   padding: 12px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(17, 20, 28, 0.14);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-menu);
   color: var(--text);
   font-family: var(--font-sans);
   animation: metdp-in var(--motion-fast) var(--ease-out);
@@ -37,12 +37,12 @@
   transform: none;
   transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease;
 }
-.metdp.metdp button:hover:not(:disabled) { background: var(--brand-soft); }
+.metdp.metdp button:hover:not(:disabled) { background: var(--hover-tint); }
 .metdp.metdp button:disabled { opacity: 0.3; cursor: not-allowed; }
 
 .metdp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -12px; padding: 0 12px 10px; border-bottom: 1px solid var(--border); }
 .metdp.metdp .metdp-nav { flex: none; width: 34px; height: 34px; border-color: var(--border-control); background: var(--bg); color: var(--text-secondary); }
-.metdp.metdp .metdp-nav:hover:not(:disabled) { background: var(--brand-soft); color: var(--brand); }
+.metdp.metdp .metdp-nav:hover:not(:disabled) { background: var(--hover-tint); color: var(--brand); }
 .metdp-title { display: flex; justify-content: center; gap: 2px; min-width: 0; font-size: 14px; }
 .metdp.metdp .metdp-title button { height: 34px; padding: 0 7px; font-size: 14px; font-weight: 700; }
 .metdp-title strong { line-height: 34px; }
@@ -102,8 +102,8 @@ input[data-timefield] {
   padding: 12px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(17, 20, 28, 0.14);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-menu);
   color: var(--text);
   font-family: var(--font-sans);
   animation: metdp-in var(--motion-fast) var(--ease-out);
@@ -132,9 +132,9 @@ input[data-timefield] {
   transform: none;
   transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
 }
-.mettp.mettp .mettp-list button:hover:not(.selected) { background: var(--brand-soft); color: var(--brand); }
+.mettp.mettp .mettp-list button:hover:not(.selected) { background: var(--hover-tint); color: var(--brand); }
 .mettp.mettp .mettp-list button.selected { background: var(--brand-action); color: var(--brand-contrast); font-weight: 700; }
 .mettp-foot { display: flex; justify-content: space-between; margin: 10px -12px -4px; padding: 8px 12px 0; border-top: 1px solid var(--border); }
 .mettp.mettp .mettp-foot button { width: auto; min-height: 30px; padding: 0 10px; font-weight: 600; color: var(--brand); }
-.mettp.mettp .mettp-foot button:hover { background: var(--brand-soft); }
+.mettp.mettp .mettp-foot button:hover { background: var(--hover-tint); }
 @media (prefers-reduced-motion: reduce) { .mettp { animation: none; } }

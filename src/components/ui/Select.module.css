@@ -96,7 +96,8 @@
   overflow-wrap: anywhere;
 }
 
-.itemActive:not([aria-disabled="true"]) { background: var(--surface-muted); }
+/* The option under the pointer or keyboard: a neutral shade (the pink fill is kept for the selected option). */
+.itemActive:not([aria-disabled="true"]) { background: var(--hover-tint); }
 .itemText { display: grid; gap: 2px; min-width: 0; }
 .tick { flex: none; color: var(--brand); }
 .itemSelected,

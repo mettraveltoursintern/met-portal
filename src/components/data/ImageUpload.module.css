@@ -9,7 +9,7 @@
 .zoneTitle { font-size: 13.5px; font-weight: 600; color: var(--text); }
 .zoneHint { font-size: 12.5px; color: var(--text-secondary); }
 .file { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--bg); }
-.thumb { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: 10px; background: var(--surface-muted); }
+.thumb { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-lg); background: var(--surface-muted); }
 .fileInfo { flex: 1; min-width: 0; overflow: hidden; display: grid; gap: 3px; font-family: var(--font-secondary); }
 .fileName { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fileMeta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }

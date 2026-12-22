@@ -1,5 +1,5 @@
 /* One card: brand panel with the office details, map beside it. */
-.panel { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); box-shadow: 0 14px 40px rgba(17, 20, 28, 0.09); }
+.panel { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--bg); box-shadow: 0 14px 40px rgba(17, 20, 28, 0.09); }
 .info { display: flex; flex-direction: column; min-width: 0; padding: 36px 32px; background: var(--brand-action); color: var(--brand-contrast); }
 .info h2 { margin: 0; font-size: 26px; line-height: 1.2; color: #fff; }
 .region { margin: 6px 0 0; font-size: 14px; opacity: 0.85; }
@@ -26,7 +26,7 @@ a.social:hover { box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18); }
 }
 
 @media (max-width: 650px) {
-  .panel { border-radius: 16px; }
+  .panel { border-radius: var(--radius-xl); }
   .info { padding: 20px 18px; }
   .info h2 { font-size: 20px; }
   .rows { gap: 14px; margin: 18px 0; }

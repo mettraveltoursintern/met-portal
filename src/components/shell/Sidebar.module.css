@@ -73,7 +73,7 @@
 }
 
 .groupButton:hover {
-  background: rgba(17, 20, 28, 0.04);
+  background: var(--hover-tint);
 }
 
 .groupLabel {
@@ -142,7 +142,7 @@
 }
 
 .childLink:hover {
-  background: rgba(17, 20, 28, 0.04);
+  background: var(--hover-tint);
   color: var(--text);
 }
 

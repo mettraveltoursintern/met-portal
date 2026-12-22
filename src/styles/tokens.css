@@ -13,6 +13,8 @@
   /* Exact MET pink everywhere a primary/active/selected fill is drawn. */
   --brand-action: var(--brand);
   --brand-soft: rgba(237, 60, 130, 0.1);
+  /* Hover: a neutral, translucent shade (never the brand pink), visible on white and grey surfaces alike. */
+  --hover-tint: rgba(17, 20, 28, 0.04);
   --brand-contrast: #ffffff;
 
   /* Official secondary palette (MET Brand Guidelines 2025) */
@@ -65,9 +67,9 @@
   --text-title: 36px;
 
   /* Card interaction (shared by all cards) */
-  --card-transition: border-color var(--motion) var(--ease-out), box-shadow var(--motion) var(--ease-out), transform var(--motion) var(--ease-out), scale var(--motion-fast) ease;
+  --card-transition: border-color var(--motion-depth) var(--ease-out), box-shadow var(--motion-depth) var(--ease-out), transform var(--motion-depth) var(--ease-out), scale var(--motion-fast) ease;
   --card-hover-border: var(--border-strong);
-  --card-hover-shadow: 0 6px 18px rgba(17, 20, 28, 0.08);
+  --card-hover-shadow: var(--elev-2);
   --card-hover-lift: translateY(-1px);
   --card-focus-ring: 0 0 0 3px var(--brand-soft);
 
@@ -103,17 +105,28 @@
      SaaS template. --radius-full is reserved for actual circles
      (avatars, small icon badges) and small deliberate accents, never
      for pill buttons/filters. */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
   /* Dialogs and sheets. Menus and popovers use --radius-lg. */
-  --radius-xl: 12px;
+  --radius-xl: 8px;
   --radius-full: 999px;
 
-  /* Elevation: three steps, neutral shadow only. */
-  --shadow-sm: 0 1px 2px rgba(17, 20, 28, 0.06);
-  --shadow-menu: 0 8px 24px rgba(17, 20, 28, 0.12);
-  --shadow-modal: 0 20px 48px rgba(17, 20, 28, 0.18);
+  /* Elevation: layered, neutral shadows. A tight contact shadow plus a soft ambient one,
+     so surfaces read as slightly raised without looking heavy. */
+  --shadow-color: 17, 20, 28;
+  --elev-1: 0 1px 2px rgba(var(--shadow-color), 0.06), 0 1px 3px rgba(var(--shadow-color), 0.04);
+  --elev-2: 0 1px 2px rgba(var(--shadow-color), 0.06), 0 6px 14px -2px rgba(var(--shadow-color), 0.09);
+  --elev-3: 0 2px 4px rgba(var(--shadow-color), 0.06), 0 12px 28px -6px rgba(var(--shadow-color), 0.16);
+  --elev-4: 0 4px 8px rgba(var(--shadow-color), 0.08), 0 24px 48px -12px rgba(var(--shadow-color), 0.24);
+  /* A faint top highlight and a pressed (inset) shadow, for raised controls. */
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --pressed: inset 0 1px 3px rgba(var(--shadow-color), 0.22);
+  --shadow-sm: var(--elev-1);
+  --shadow-menu: var(--elev-3);
+  --shadow-modal: var(--elev-4);
+  /* Depth changes (lift, press, shadow) move quickly and quietly. */
+  --motion-depth: 180ms;
 
   /* Layout */
   --sidebar-w: 280px;

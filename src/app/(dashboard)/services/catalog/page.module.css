@@ -58,7 +58,7 @@
 
 .tableWrap {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 
 .table {

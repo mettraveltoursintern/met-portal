@@ -15,13 +15,23 @@ html body :is(button, a):is(
   border-color: var(--button-fill) !important;
   background-color: var(--button-fill) !important;
   color: var(--button-label) !important;
+  box-shadow: var(--elev-1), var(--edge-highlight) !important;
+  transition: background-color var(--motion-depth) ease, border-color var(--motion-depth) ease, box-shadow var(--motion-depth) ease, transform var(--motion-depth) var(--ease-out) !important;
 
   &:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
     --button-fill: var(--brand-hover);
+    box-shadow: var(--elev-2), var(--edge-highlight) !important;
+    transform: translateY(-1px);
   }
 
   &:active:not(:disabled, [aria-disabled="true"]) {
     --button-fill: var(--brand-active);
+    box-shadow: var(--pressed) !important;
+    transform: translateY(0);
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    box-shadow: none !important;
   }
 
   &:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) {
@@ -53,7 +63,7 @@ body :is(button, a):is(
   [class$="__outline"], [class*="__outline "]
 ):not(:disabled, [aria-disabled="true"]) {
   &:hover {
-    background-color: var(--brand-soft) !important;
+    background-color: var(--hover-tint) !important;
   }
 
   & > svg {

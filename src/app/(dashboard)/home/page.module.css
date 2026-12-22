@@ -29,7 +29,7 @@
   inset: 0;
   margin: 0 clamp(-40px, -3vw, -16px) 0 clamp(-40px, -3vw, -16px);
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   /* Wavy top edge — only the area below this curve is colored. Without
      this the gradient fills its whole box as a plain rectangle. */
   -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='none'><path d='M0,435 C200,355 360,475 580,415 C800,355 900,235 1120,265 C1300,290 1380,175 1440,125 L1440,600 L0,600 Z' fill='black'/></svg>");

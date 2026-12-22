@@ -38,7 +38,7 @@
 .chip[data-kind="request"] { background: rgba(13, 186, 180, 0.16); color: #087f7b; }
 .rowActions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .rowActions :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--control-radius); background: none; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 600; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
-.rowActions button:hover { background: var(--brand-soft); color: var(--brand); }
+.rowActions button:hover { background: var(--hover-tint); color: var(--brand); }
 .rowActions a.primary { border: 1px solid var(--border-control); color: var(--brand); }
 .rowActions a.primary:hover { border-color: var(--brand-action); background: var(--brand-action); color: var(--brand-contrast); }
 .when { display: grid; flex: none; justify-items: end; gap: 2px; font-size: 12px; color: var(--text-muted); text-align: right; }

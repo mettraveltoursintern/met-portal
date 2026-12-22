@@ -21,7 +21,7 @@
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 32px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 32px;
 }
 
@@ -63,7 +63,7 @@
   height: 34px;
   padding: 0 16px;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 500;
@@ -125,7 +125,7 @@
 .viewToggle {
   display: inline-flex;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -176,7 +176,7 @@
   gap: 24px;
   padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--bg);
   max-height: calc(100vh - 220px);
   overflow-y: auto;
@@ -192,7 +192,7 @@
   width: 26px;
   height: 26px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
   cursor: pointer;
@@ -287,7 +287,7 @@
   min-width: 0;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 
 .table {
@@ -387,7 +387,7 @@
   text-align: center;
   gap: 4px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 24px 16px;
   transition:
     border-color var(--motion-fast) ease,

@@ -1,11 +1,11 @@
 .wrap { position: relative; flex: none; }
 .avatar { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--brand-action); color: var(--brand-contrast); font-size: 12px; font-weight: 700; cursor: pointer; }
-.avatar:hover, .avatar[aria-expanded="true"] { background: var(--brand-hover); box-shadow: 0 0 0 3px var(--brand-soft); }
+.avatar:hover, .avatar[aria-expanded="true"] { background: var(--brand-hover); box-shadow: 0 0 0 3px var(--hover-tint); }
 .menu { position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: 280px; max-height: calc(100dvh - var(--topbar-h) - 16px); overflow-y: auto; padding: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-menu); animation: drop-in var(--motion-fast) var(--ease-out); transform-origin: top right; }
 
 /* Profile header, ruled off from the groups below it. */
 .who { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--radius-sm); color: var(--text); transition: background-color var(--motion-fast) ease; }
-.who:hover, .who:focus-visible { background: var(--surface-muted); }
+.who:hover, .who:focus-visible { background: var(--hover-tint); }
 .photo { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--bg); border-radius: 50%; background: var(--brand-action); box-shadow: 0 0 0 1.5px var(--brand-aqua-teal); color: #fff; font-size: 14px; font-weight: 700; }
 .lines { min-width: 0; display: grid; gap: 1px; }
 .lines strong, .lines span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -18,7 +18,7 @@
 .who + .group::before { content: ""; position: absolute; inset: -10px 0 auto; height: 1px; background: var(--border); }
 .item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: none; font-size: 14px; font-weight: 500; color: var(--text); text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--motion-fast) ease; }
 .item svg { flex: none; color: var(--text-secondary); }
-.item:hover, .item:focus-visible { background: var(--surface-muted); }
+.item:hover, .item:focus-visible { background: var(--hover-tint); }
 
 .toggle { flex: none; width: 40px; height: 23px; margin-left: auto; padding: 2px; border-radius: var(--radius-full); background: var(--border-control); transition: background-color var(--motion-fast) ease; }
 .toggle::after { content: ""; display: block; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(17, 20, 28, 0.25); transition: translate var(--motion-fast) ease; }

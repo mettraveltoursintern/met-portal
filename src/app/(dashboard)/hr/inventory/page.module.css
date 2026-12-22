@@ -35,7 +35,7 @@
   align-items: center;
   height: 38px;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -98,7 +98,7 @@
 
 .tableWrap {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 
 .table {
