@@ -10,18 +10,22 @@ import {useEmployees} from "@/lib/demo/hr";
 import {useDepartments} from "@/lib/demo/master";
 import {logRecordView} from "@/lib/activity-log";
 import {useProjectWorkspace} from "@/lib/project-management/storage";
-import {businessDate,canReschedule,scheduleWarnings,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,type Task,type Project,type Workflow,type ScheduleDates} from "@/lib/project-management/model";
+import {businessDate,canReschedule,scheduleWarnings,categories,conflicts,csvCell,dayDiff,metrics,nextCode,overdue,status,completed as isDone,type Task,type Project,type Workflow,type ScheduleDates} from "@/lib/project-management/model";
 import styles from "./page.module.css";
 import {GanttWorkspace} from "./GanttWorkspace";
 import {ReportWorkspace} from "./ReportWorkspace";
 import {buildReport,emptyFilters,type Report} from "@/lib/project-management/reports";
 import {useReportHistory} from "@/lib/project-management/report-history";
 import { DateInput } from "@/components/ui/DateInput";
+import {Dashboard,Pair,Card,KpiRow,Kpi,Delta,PlanDelta,Headline,ColumnChart,TintList} from "@/components/summary/Summary";
+import {count,compare} from "@/lib/executive-summary";
 import {Select} from "@/components/ui/Select";
 const tabs=["Gantt Chart","Master Task List","Progress Reports","Report History"] as const;
 type Tab=typeof tabs[number];
 const tones:Record<string,string>={Completed:"green","On-going":"brand",Blocked:"yellow","On hold":"yellow"};
 function download(name:string,body:string,mime:string){const url=URL.createObjectURL(new Blob([body],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+/** Tasks completed minus tasks due: behind is flagged, ahead or on track is not. */
+function scheduleChip(due:number|null,done:number){if(due===null)return <Delta tone="neutral">Nothing due</Delta>;const d=done-due;return d===0?<Delta tone="good">On track</Delta>:<Delta tone={d<0?"bad":"good"} dir={d<0?"down":"up"}>{Math.abs(d)} {d<0?"behind":"ahead"}</Delta>;}
 export default function ProjectManagementPage(){
  const {data,error,save}=useProjectWorkspace();
  const [employees]=useEmployees(),[departments]=useDepartments();
@@ -52,6 +56,11 @@ export default function ProjectManagementPage(){
  const projectName=(id:string)=>data.projects.find(p=>p.id===id)?.name||"Unknown project";
  const scope=data.tasks.filter(t=>!project||t.projectId===project);
  const stats=metrics(scope,data.tasks,today);
+ const timeline=(()=>{const live=scope.filter(t=>t.workflow!=="closed"&&t.workflow!=="cancelled"),due=live.filter(t=>t.end<=today),done=live.filter(isDone),by=(name:string)=>live.filter(t=>status(t,data.tasks)===name).length;
+  const c=compare(due.length||null,done.length,"completion");
+  return {live:live.length,due:due.length,done:done.length,late:live.filter(t=>overdue(t,today)).length,compare:c,mix:{Completed:by("Completed"),"On-going":by("On-going"),Pending:by("Pending"),Blocked:by("Blocked"),"On hold":by("On hold")},
+   projects:data.projects.filter(p=>!project||p.id===project).map(p=>{const mine=live.filter(t=>t.projectId===p.id);if(!mine.length)return null;const dueHere=mine.filter(t=>t.end<=today).length,avg=Math.round(mine.reduce((n,t)=>n+t.progress,0)/mine.length);return {key:p.id,label:p.name,name:p.name,tasks:mine.length,avg,plan:dueHere||null,actual:mine.filter(isDone).length};}).filter((r):r is NonNullable<typeof r>=>r!==null)};})();
+ const worstProject=timeline.projects.slice().sort((a,b)=>(a.actual-(a.plan??0))-(b.actual-(b.plan??0))||a.avg-b.avg)[0]?.key;
  const visible=scope.filter(t=>(!assignee||t.assigneeId===assignee)&&(!filter||(filter==="Overdue"?overdue(t,today):status(t,data.tasks)===filter))&&(!query||[t.title,t.code,owner(t.assigneeId),projectName(t.projectId)].join(" ").toLowerCase().includes(query.toLowerCase().trim())));
 
  function edit(t?:Task){
@@ -90,6 +99,26 @@ export default function ProjectManagementPage(){
    <NestedTabsContext.Provider value={1}><CompactTabs label="Task status" value={filter||"all"} onChange={v=>{setFilter(v==="all"?"":v);if(tab==="Progress Reports"||tab==="Report History")setTab("Gantt Chart");}} items={[{value:"all",label:"Total",count:stats.total},{value:"Completed",label:"Completed",count:stats.done},{value:"On-going",label:"On-going",count:stats.ongoing},{value:"Overdue",label:"Overdue",count:stats.overdue}]}/></NestedTabsContext.Provider>
    <div className={styles.overall}><span>Progress</span><span className={styles.track} role="progressbar" aria-label="Overall project progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.progress??undefined}><i style={{width:(stats.progress??0)+"%"}}/></span><strong>{stats.progress===null?"N/A":stats.progress+"%"}</strong></div>
   </div>
+  {(tab==="Gantt Chart"||tab==="Master Task List")&&timeline.live>0&&<Dashboard label="Schedule summary">
+   <Card title="Schedule" subtitle={"As of "+today+" · closed and cancelled tasks excluded"}>
+    <KpiRow label="Schedule figures">
+     <Kpi label="Completed against due" value={timeline.done+" of "+timeline.due} delta={<PlanDelta plan={timeline.due||null} actual={timeline.done} basis="completion"/>}/>
+     <Kpi label="Schedule" value={timeline.compare.variance===null?"Nothing due":timeline.compare.variance===0?"On track":Math.abs(timeline.compare.variance)+(timeline.compare.variance<0?" behind":" ahead")} tone={timeline.compare.variance!==null&&timeline.compare.variance<0?"bad":undefined} note="Tasks completed minus tasks due"/>
+     <Kpi label="Overdue" value={count(timeline.late)} tone={timeline.late>0?"bad":undefined} note="Past their target date"/>
+     <Kpi label="Blocked or on hold" value={count(timeline.mix.Blocked+timeline.mix["On hold"])} note={timeline.mix.Blocked+" blocked · "+timeline.mix["On hold"]+" on hold"}/>
+     <Kpi label="Average progress" value={stats.progress===null?"—":stats.progress+"%"} note={timeline.live+" active tasks"}/>
+    </KpiRow>
+   </Card>
+   {timeline.projects.length>0&&<Pair>
+    <Card title="Progress by project" subtitle="Average task progress">
+     <Headline value={stats.progress===null?"—":stats.progress+"%"} sub={"Across "+timeline.live+" active tasks"} compare={<><Delta tone={timeline.late>0?"bad":"good"}>{timeline.late} overdue</Delta></>}/>
+     <ColumnChart name="Average progress by project" max={100} columns={timeline.projects.map(x=>({key:x.key,label:x.label,value:x.avg,display:x.avg+"%",highlight:x.key===worstProject}))} average={stats.progress===null?undefined:{value:stats.progress,label:"Avg "+stats.progress+"%"}}/>
+    </Card>
+    <Card title="Due against done" subtitle="Tasks due by today, by project">
+     <TintList items={timeline.projects.map(x=>({key:x.key,tint:x.plan!==null&&x.actual<x.plan?"pink" as const:"mint" as const,title:x.label,meta:(x.plan??0)+" due · "+x.actual+" done · "+x.tasks+(x.tasks===1?" task":" tasks"),badge:scheduleChip(x.plan,x.actual)}))}/>
+    </Card>
+   </Pair>}
+  </Dashboard>}
   {tab!=="Progress Reports"&&tab!=="Report History"?<>
    <div className={styles.panel+(expanded?" "+styles.expanded:"")} aria-label={expanded?"Expanded project workspace":"Project workspace"}>
     <div className={styles.toolbar}>

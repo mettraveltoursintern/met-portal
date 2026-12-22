@@ -1,0 +1,119 @@
+/*
+  Executive summary, dashboard-card style. A soft grey canvas holds white cards with thin borders
+  and 8px corners; figures are divided by hairlines; charts use soft rounded columns with the
+  current period in MET pink. Colours are the existing MET tokens and secondary tints.
+*/
+
+/* Type scale for the summaries. Desktop values here; tablet and phone steps at the end of the file. */
+.dashboard {
+  --sum-kpi: 24px; --sum-head: 28px; --sum-title: var(--text-subheading); --sum-label: 13px; --sum-small: 12px;
+  --sum-body: 14px; --sum-pill: 12px; --sum-bar: 12px; --sum-axis: 12px; --sum-tag: 11px;
+}
+.dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; padding: 14px; border-radius: var(--radius-lg); background: var(--surface-muted); }
+.pair { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; min-width: 0; }
+
+.card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--elev-1); }
+.cardHead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 16px; }
+.cardTitle { margin: 0; font-size: var(--sum-title); font-weight: 600; line-height: 1.3; }
+.cardSub { margin: 2px 0 0; font-size: var(--sum-label); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.cardAside { display: flex; align-items: center; gap: 8px; font-size: var(--sum-small); color: var(--text-secondary); }
+
+.note { margin: 0; font-size: var(--sum-label); line-height: 1.5; color: var(--text-secondary); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- Key figures ---------------------------------------------------------------- */
+.kpiClip { overflow: hidden; border-top: 1px solid var(--border); }
+.kpis { display: flex; flex-wrap: wrap; margin: -1px 0 0 -25px; }
+.kpi { flex: 1 1 auto; min-width: 150px; display: grid; align-content: start; gap: 6px; padding: 14px 24px 2px; border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
+.kpi dt { font-size: var(--sum-label); color: var(--text-secondary); }
+.kpiLine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+.kpiValue { font-size: var(--sum-kpi); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpiValue[data-tone="bad"] { color: var(--status-red-fg); }
+.kpiValue[data-wrap] { font-size: var(--sum-body); white-space: normal; max-width: 24ch; }
+.kpiNote { margin: 0; font-size: var(--sum-small); line-height: 1.4; color: var(--text-secondary); }
+
+/* ---- Delta pill ------------------------------------------------------------------- */
+.delta { --tone: var(--status-gray-fg); display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent); border-radius: 6px; background: var(--status-gray-bg); color: var(--tone); font-size: var(--sum-pill); font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.delta[data-tone="good"] { --tone: var(--status-green-fg); background: var(--status-green-bg); }
+.delta[data-tone="bad"] { --tone: var(--status-red-fg); background: var(--status-red-bg); }
+.tri { display: inline-block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; }
+.tri[data-dir="up"] { border-bottom: 5px solid currentColor; }
+.tri[data-dir="down"] { border-top: 5px solid currentColor; }
+
+/* ---- Headline figure ------------------------------------------------------------------ */
+.headline { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.headValue { margin: 0; font-size: var(--sum-head); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.headSub { margin: 4px 0 0; font-size: var(--sum-label); color: var(--text-secondary); }
+.headCompare { display: flex; align-items: center; gap: 8px; padding-top: 4px; font-size: var(--sum-label); color: var(--text-secondary); }
+
+/* ---- Column chart ----------------------------------------------------------------------- */
+.chart { flex: 1 1 auto; display: flex; margin: 0; min-width: 0; }
+.plot { position: relative; flex: 1; display: flex; justify-content: center; gap: 14px; }
+.plot[data-avg] { padding-left: 84px; }
+.col { flex: 1 1 0; max-width: 92px; min-width: 0; display: flex; flex-direction: column; }
+.colTrack { flex: 1; display: flex; align-items: flex-end; min-height: 0; }
+/* Resting columns: a hairline and a faint top highlight. The highlighted column is lifted with a soft shadow. */
+.colBar { display: flex; justify-content: center; align-items: flex-start; width: 100%; padding-top: 8px; border-radius: 8px 8px 4px 4px; background: var(--surface-muted); box-shadow: inset 0 0 0 1px var(--border), inset 0 1px 0 rgba(255, 255, 255, 0.7); transition: height var(--motion) var(--ease-out), box-shadow var(--motion-depth) ease; }
+.colBar em { font-size: var(--sum-bar); font-style: normal; font-weight: 500; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.colBar[data-on] { background: var(--brand); box-shadow: var(--elev-2), inset 0 -4px 0 var(--brand-active), var(--edge-highlight); }
+.colBar[data-on] em { color: var(--brand-contrast); font-weight: 600; }
+.colLabel { flex: none; height: 36px; padding-top: 6px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--sum-axis); line-height: 1.25; text-align: center; color: var(--text-secondary); overflow-wrap: break-word; hyphens: auto; }
+.colLabel[data-on] { color: var(--text); font-weight: 700; }
+/* Average: a dashed line across the plot, with a pointed tag on the left. */
+.avg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--text-muted); pointer-events: none; }
+.avgTag { position: absolute; left: 0; top: 0; transform: translateY(-50%); padding: 2px 12px 2px 7px; border-radius: 3px 0 0 3px; background: var(--text); color: var(--bg); font-size: var(--sum-tag); font-weight: 600; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%); }
+
+/* ---- Tinted list --------------------------------------------------------------------------- */
+.listWrap { display: grid; gap: 8px; min-width: 0; }
+.listGroup { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--sum-small); color: var(--text-secondary); }
+.listGroup::after { content: ""; flex: 1; border-top: 1px dashed var(--border-strong); }
+.list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-muted); transition: filter var(--motion-fast) ease; }
+.item[data-tint="mint"] { background: var(--brand-mint-green); }
+.item[data-tint="ice"] { background: var(--brand-ice-aqua); }
+.item[data-tint="pink"] { background: var(--brand-soft); }
+.item[data-tint="plain"] { background: var(--surface-muted); box-shadow: inset 0 0 0 1px var(--border); }
+.item:hover { filter: brightness(0.98); }
+.itemText { display: grid; gap: 2px; min-width: 0; }
+.itemTitle { font-size: var(--sum-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.itemMeta { font-size: var(--sum-small); line-height: 1.4; color: var(--text-secondary); }
+.itemEnd { flex: none; display: grid; justify-items: end; gap: 4px; }
+.itemValue { font-size: var(--sum-body); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---- Statement ------------------------------------------------------------------------------- */
+.statement { display: grid; margin: 0; font-size: var(--sum-body); }
+.sLine { display: grid; grid-template-columns: minmax(140px, 1.3fr) minmax(60px, 1fr) 50px minmax(112px, auto); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.sLine:last-child { border-bottom: 0; }
+.sLine[data-kind="total"] { font-weight: 600; border-top: 1px solid var(--text-muted); }
+.sLine dt { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.op { flex: none; width: 10px; color: var(--text-secondary); }
+.sNote { display: block; font-size: var(--sum-small); font-weight: 400; color: var(--text-secondary); }
+.sBar { position: relative; height: 8px; margin: 0; border-radius: 4px; background: var(--surface-muted); box-shadow: inset 0 1px 2px rgba(var(--shadow-color), 0.08); overflow: hidden; }
+.sBar span { display: block; height: 100%; border-radius: 4px; box-shadow: var(--edge-highlight); }
+.sBar span[data-tone="used"] { background: var(--brand); }
+.sBar span[data-tone="firm"] { background: var(--brand-blush-pink); }
+.sBar span[data-tone="done"] { background: var(--brand-aqua-teal); }
+.sBar span[data-tone="over"] { background: var(--danger); }
+.sShare { margin: 0; text-align: right; font-size: var(--sum-small); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.sAmount { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sAmount[data-bad] { color: var(--status-red-fg); }
+
+/* ---- Narrow screens ----------------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .dashboard { --sum-kpi: 21px; --sum-head: 25px; --sum-title: 17px; }
+}
+@media (max-width: 1000px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .dashboard { --sum-kpi: 19px; --sum-head: 22px; --sum-title: var(--text-subheading); --sum-label: 12px; --sum-small: 11.5px; --sum-body: 13px; --sum-pill: 11px; --sum-bar: 10.5px; --sum-axis: 11px; --sum-tag: 10px; }
+}
+@media (max-width: 650px) {
+  .dashboard { padding: 10px; gap: 10px; }
+  .card { padding: 16px; }
+  .plot { gap: 8px; }
+  .plot[data-avg] { padding-left: 70px; }
+  .sLine { grid-template-columns: minmax(0, 1fr) 44px auto; row-gap: 6px; }
+  .sLine dt { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .colBar { transition: none; } }
